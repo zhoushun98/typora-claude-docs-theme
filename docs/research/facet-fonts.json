@@ -1,0 +1,113 @@
+{
+ "key": "fonts",
+ "summary": "Anthropic 的四款字体都在 name 表里写明 Copyright Anthropic PBC：Sans/Interface 由 Typologique 设计，Serif/Mono 由 BSPK 设计，两家都与品牌代理机构 Geist 合作。这些字体不能打包。文档页正文用 anthropicSans，实际文件是 Anthropic Interface，属于理性的 neo-grotesque：双层 a、单层 g、平头 t，x-height 与大写高之比为 0.75。所有 prose 标题和首页大标题用 anthropicSerif（data-prose-heading-font=serif，字重 520，暗色模式 480）。它的 x-height 大（0.54），反差中等（约 2.2），衬线带弧托、向下渐宽。代码用 anthropicMono：双层 g、i/l 带底座、0 中间带点、不用连字。中文没有专门字体，正文和衬线栈都回落到 Hiragino Sans 或苹方，也就是黑体。推荐组合：正文 Inter（备选 Geist），标题 Source Serif 4（备选 Literata、Noto Serif 或系统 New York），代码 IBM Plex Mono（备选 SF Mono），中文正文和标题都用苹方，并把 PingFang SC 排在 Hiragino 前面。",
+ "tokens": [
+  {
+   "name": "body-sans（替代 anthropicSans = Anthropic Interface）",
+   "light": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif",
+   "dark": "\"Geist\"（与原字体指标最接近，本机 vercel 主题已有 Geist[wght].woff2，62,596 B）/ \"Instrument Sans\" / system-ui（SF Pro，零依赖）",
+   "source": "为什么像：字形结构与原字体一致（双层 a、单层 g、G 带横杠、平头 t）。实测比值（原字体 → Inter）：x-height 0.525→0.546，大写高 0.700→0.728，x-height/大写高 0.750→0.750，n 字宽 0.583→0.591，c 开口 0.356→0.386，与原字体的加权距离 2.39（Geist 1.95，Instrument Sans 1.76，SF Pro 2.42）。Inter 有 opsz 14–32 轴，能对应原字体 opsz 12–16 / Display 16–48 的设计思路；wght 100–900 能覆盖站点用到的 400/435/500/520/580/600。授权 SIL OFL 1.1。Google Fonts 可变 woff2：latin 71K，加上 latin-ext 共 202K。做法：复制到主题子目录用 @font-face 打包。若要对齐 x-height，size-adjust 约 96%（按 x-height 算出的推测值，需要预览微调）"
+  },
+  {
+   "name": "display-sans（替代 anthropicSansDisplay，仅 UI 标题 .text-title/.text-display 使用）",
+   "light": "与 body-sans 相同的 \"Inter\" 家族，靠 font-optical-sizing:auto 在大字号时自动选到 opsz≈32 的 Display 切",
+   "dark": "\"Geist\"",
+   "source": "原字体 opsz 16–48，默认 48。CSS 默认开启 \"ss01\" 1 和 \"ss02\" 1。GSUB 解析结果：ss02 把双层 g 换成单层 g，ss01 改的是 a 底部的尾巴。开启后结构与 Interface 一致，所以同一家族即可。文档页的 prose h1–h3 走衬线，不用 Display"
+  },
+  {
+   "name": "heading-serif（替代 anthropicSerif / --cds-font-voice；所有 prose 标题和首页 52px font-light 大标题）",
+   "light": "\"Source Serif 4\", ui-serif, \"New York\", Georgia, \"PingFang SC\", \"Hiragino Sans GB\", serif",
+   "dark": "\"Literata\"（opsz 7–72，196K）/ \"Noto Serif\"（比例最接近，218K）/ ui-serif = New York（系统零依赖，但 wght 最低 400，做不出首页 300 的细体）",
+   "source": "原字体特征：x-height 0.540、大写高 0.720、反差 2.23、轴线略斜（-12.7‰em）、n 字宽 0.641、opsz 16–48、wght 300–800。Source Serif 4 实测：x-height 0.492、大写高 0.670、反差 1.89、字宽 0.643（几乎一样）、开口 0.425（原 0.414）、加权距离 3.55；有 opsz 8–60 和 wght 200–900 轴，能精确做出 520、暗色 480、首页 300。它的 x-height 偏小，size-adjust 约 108–110% 可让 x-height 和大写高同时对齐（推测值）。Noto Serif 的高度和字宽几乎相同（0.536/0.714/0.645），衬线也带弧托，但气质更朴实。Literata 距离 3.14，轴线倾斜（-17）更接近。Source Serif、Literata、Charter 的底衬更平直，原字体是带弧托的渐宽衬线（ASCII 栅格观察，属近似判断）。授权均为 SIL OFL 1.1。Source Serif 4 可变 woff2：latin 119K，加上 latin-ext 共 218K。做法：打包"
+  },
+  {
+   "name": "mono（替代 anthropicMono）",
+   "light": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, \"PingFang SC\", monospace",
+   "dark": "ui-monospace = SF Mono（系统零依赖，指标距离最小 1.66，但 g 是单层、0 带斜杠）/ \"JetBrains Mono\"（54K 可变）/ \"Geist Mono\"（本机 vercel 主题已有 62,216 B）",
+   "source": "原字体：双层 g、a 带尾刺、i/l 带底座、0 中间带点、字宽 0.600em、x-height 0.54、GSUB 里没有 calt。IBM Plex Mono 的结构几乎一致（双层 g、i/l 带底座、点心 0、a 带尾刺），开口 0.442（原 0.435），x-height 0.516，加权距离 2.31。JetBrains Mono、SF Mono、Geist Mono、Roboto Mono 都是单层 g，l 的形态也不同。授权 SIL OFL 1.1。Google Fonts 静态 400/500/600，latin+latin-ext 共 55K，斜体 400 另约 19K。做法：打包"
+  },
+  {
+   "name": "code-font-features",
+   "light": "font-variant-ligatures: none; font-feature-settings: \"calt\" 0, \"liga\" 0;",
+   "dark": "",
+   "source": "站点原规则 code,pre,kbd,samp{font-variant-ligatures:none;font-feature-settings:\"calt\" 0, \"liga\" 0}。如果用 JetBrains Mono 或 Fira Code，必须用这条关掉编程连字"
+  },
+  {
+   "name": "cjk-body",
+   "light": "\"PingFang SC\"（排在拉丁字体之后、Hiragino 之前）, \"Hiragino Sans GB\", \"Noto Sans CJK SC\", \"Source Han Sans SC\", \"Microsoft YaHei\"",
+   "dark": "\"Noto Sans SC\" / 思源黑体（OFL，体积大，不打包，依赖用户自装）",
+   "source": "站点的 sans 栈是 system-ui … Hiragino Sans, PingFang TC, PingFang SC，没有专门的中文字体。苹方（系统 AssetsV2/PingFang.ttc）覆盖 20,516 个 CJK 统一汉字，样例句子全部覆盖。Hiragino Sans W3 只覆盖 10,767 个，缺“缓这们为说时对发过还让请这样简汉测试”等简体字。原站中文页的 html 是 lang=\"en-US\"，字体栈里 Hiragino 在前，推测会出现日文字形与苹方混排，不建议照搬。苹方是系统字体、Apple 授权，不能打包，只靠系统提供。中文行高参考站点规则 :lang(zh){--cds-leading-prose:1.375rem}"
+  },
+  {
+   "name": "cjk-heading",
+   "light": "\"PingFang SC\"（忠实还原：原站衬线栈里的中文也回落到黑体）",
+   "dark": "\"Songti SC\"（风格化：系统 Supplemental/Songti.ttc，覆盖 7,103 个 CJK 字，常用字够用）/ \"Noto Serif SC\" 或 \"Source Han Serif SC\"（OFL，但 Google Fonts 切成 101 片，约 3.03MB/字重，不建议打包）",
+   "source": "anthropicSerif 栈：Georgia, …, Times, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans CJK JP, PingFang TC, …, PingFang SC, …, serif，全是黑体，没有宋体或明朝体。苹方只有 100–600 的离散字重，520 会落到 Medium 500"
+  },
+  {
+   "name": "cjk-mono",
+   "light": "\"PingFang SC\"（等宽栈末尾的回落）",
+   "dark": "\"LXGW WenKai Mono\"（本机 vercel 主题已有，19MB，楷体风格与原站不符，不推荐）",
+   "source": "原站等宽栈没有中文字体，代码注释中的中文会回落到系统黑体"
+  },
+  {
+   "name": "italic-sans",
+   "light": "Inter Italic（可变，Google Fonts latin+latin-ext 共 221K；或复制 vercel 主题里的 InterVariable-Italic.woff2，380,904 B）",
+   "dark": "不打包斜体，交给 WebKit 合成斜体",
+   "source": "原站为 Sans/Serif/Mono 各配了独立斜体文件（如 AnthropicSans_Italic_Variable、AnthropicSerif_Italic_Variable）。中文没有斜体。授权 OFL 1.1"
+  },
+  {
+   "name": "方案A-纯系统字体零依赖",
+   "light": "正文 -apple-system/system-ui（SF Pro）｜标题 ui-serif（New York）→ Georgia｜代码 ui-monospace（SF Mono）→ Menlo｜中文 PingFang SC",
+   "dark": "",
+   "source": "体积 0。Typora 1.14.15 for macOS 用系统 WebKit（Frameworks 里只有 Sparkle.framework，没有 Electron），ui-serif、ui-monospace、font-optical-sizing 都能用。缺点：只在 macOS 上成立；New York 最低字重 400，做不出首页 300；SF Mono 是单层 g、斜杠 0；New York 偏传统。整体相似度最低"
+  },
+  {
+   "name": "方案B-打包开源 woff2（推荐，最像）",
+   "light": "Inter（正体+斜体可变）+ Source Serif 4（opsz,wght）+ IBM Plex Mono 400/500/600 + 系统 PingFang SC",
+   "dark": "",
+   "source": "含 latin-ext 约 202+221+218+55 ≈ 696K；只要 latin 约 71+78+119+30 ≈ 298K。字体放在 themes/<主题名>/fonts/，附 OFL.txt，用 @font-face url(\"./<主题名>/fonts/…\") 引用（vercel.css 也是这样引用 ./vercel/Geist[wght].woff2）。跨平台一致，字形结构与指标最接近。建议用主题专属的 family 名，避免和用户本机装的同名字体冲突"
+  },
+  {
+   "name": "方案C-混合（少量打包）",
+   "light": "正文 Geist（从 vercel 主题复制，62,596 B）或 system-ui｜标题打包 Source Serif 4（119K，含 ext 218K）｜代码 ui-monospace（SF Mono）｜中文 PingFang SC",
+   "dark": "",
+   "source": "约 180–280K。观感上与原站差距最大的是衬线标题，所以只打包衬线；无衬线和等宽靠 Geist 或系统字体，SF 和 Geist 与原字体的指标距离都在 2.4 以内。不要跨主题直接引用 ../vercel/ 路径，复制一份更稳"
+  }
+ ],
+ "evidence": [
+  "3xgxqk93k3ccw.css: @font-face{font-feature-settings:\"dlig\" 0, \"pnum\" 1;unicode-range:U+0-A3,U+A5-3C8,U+3CA-DFFF,U+E140-10FFFF;font-family:anthropicSans;src:url(../media/AnthropicInterface_Variable.p.3ekoa4bk15g_7.woff2)format(\"woff2\");font-display:swap;font-weight:300 800;font-style:normal}",
+  "3xgxqk93k3ccw.css: @font-face{font-feature-settings:\"dlig\" 0;unicode-range:U+A4,U+E000-E13F;font-family:anthropicSansRomanFallback;src:url(../media/AnthropicSans_Roman_Variable-s.1xbi9ae2qm606.woff2)…}",
+  "3xgxqk93k3ccw.css: @font-face{font-feature-settings:\"dlig\" 0, \"ss01\" 1, \"ss02\" 1;unicode-range:U+0-3C8,U+3CA-10FFFF;font-family:anthropicSansDisplay;src:url(../media/AnthropicSansMicro_Display_Variable.3synzsrmpq6cz.woff2)…}",
+  "3xgxqk93k3ccw.css: .Iptpla_variable{--font-anthropic-serif:\"anthropicSerif\", \"anthropicSerif Fallback\", Georgia, Arial Hebrew, Noto Sans Hebrew, Times New Roman, Times, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans CJK JP, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, PingFang SC, Microsoft YaHei, …, serif}",
+  "3xgxqk93k3ccw.css: .FrpeUG_variable{--font-anthropic-sans:\"anthropicSans\", anthropicSansRomanFallback, anthropicSansRomanFallback Fallback, system-ui, Segoe UI, Roboto, Helvetica, Arial, Hiragino Sans, PingFang TC, PingFang SC, Apple SD Gothic Neo, …, sans-serif}",
+  "3xgxqk93k3ccw.css: .LaA-xG_variable{--font-anthropic-mono:\"anthropicMono\", \"anthropicMono Fallback\", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace}",
+  "2cd114lk_gj01.css: --cds-font-sans:var(--font-anthropic-sans,var(--cds-font-system)), var(--cds-font-system) | --cds-font-voice:var(--font-anthropic-serif,ui-serif), ui-serif, Georgia, \"Times New Roman\", serif | --cds-font-mono:var(--cds-font-mono-override,) var(--font-anthropic-mono,\"SF Mono\"), \"SF Mono\", ui-monospace, Menlo, Consolas, monospace",
+  "page-content.html (zh-CN 页同样): <div data-cds=\"Prose\" data-prose-font=\"sans\" data-prose-heading-font=\"serif\" data-prose-spacing=\"lg\" class=\"prose … docs-prose\">",
+  "2cd114lk_gj01.css: .prose[data-prose-heading-font=serif]{--_prose-font-heading:var(--_prose-face-serif);--_prose-font-heading-display:var(--_prose-font-heading);--_prose-heading-weight:var(--cds-prose-weight-heading-serif,520);…} ; .prose{…--_prose-face-serif:var(--cds-font-voice,ui-serif, Georgia, \"Times New Roman\", serif);--_prose-font-body:var(--_prose-face-sans);…}",
+  "2cd114lk_gj01.css: .cds-root{--cds-prose-weight-heading-serif:520;…} ; [data-mode=dark] .cds-root…{--cds-prose-axis-wght-heading-serif:\"wght\" 480,}",
+  "home.html: <h1 class=\"font-voice text-[52px] font-light leading-[1.1] text-primary whitespace-pre-line\">Start building",
+  "0yuzads_mjbiw.css: .font-mono,[class*=font-mono],code,pre,kbd,samp{font-variant-ligatures:none;font-feature-settings:\"calt\" 0, \"liga\" 0}",
+  "2cd114lk_gj01.css: .cds-root:lang(zh),.cds-root:lang(ja),.cds-root:lang(ko){--cds-leading-prose:1.375rem} ; .cds-root{--cds-font-size-prose:.9375rem;--cds-leading-prose:1.3125rem}；zh-CN 页实测 <html … lang=\"en-US\" … data-font=\"anthropic\">，页面内没有其他 lang 属性",
+  "woff2 name/fvar（内存解析）: AnthropicInterface → name1 'Anthropic Interface Beta 26-303', name8 'Typologique inc.', name9 'Typologique x Geist x Anthropic', axes wght 300-900, GRAD -40-200, opsz 12-16; upm 2000, xHeight 1050, capHeight 1400",
+  "woff2 name/fvar: AnthropicSansMicro_Display → 'Anthropic Sans Beta 26-245-1 Display', Typologique, opsz 16-48 (def 48); AnthropicSerif_Roman → 'Anthropic Serif Variable Text', name8 'BSPK LLC', name9 'BSPK x Geist x Anthropic', wght 300-800, opsz 16-48; AnthropicMono_Roman_Web → 'Anthropic Mono Web', BSPK, wght 300-800, GSUB 无 calt；所有文件 name0 'Copyright 2025-2026 Anthropic PBC'",
+  "GSUB 解析: Display ss01 只影响 'a'（尾巴）、ss02 只影响 'g'（默认双层 → 单层）；Interface ss02 'g'（单层 → 双层，站点未开启）",
+  "字形指标（原字体 vs 候选，加权距离 DIST）: AnthropicInterface xh=.525 cap=.700 o_w/h=.903 O_w/h=.953 contr=1.173 n_adv=.583 c_apert=.356 | Inter xh=.546 cap=.728 … DIST=2.39 | Geist DIST=1.95 | Instrument Sans DIST=1.76 | SF Pro DIST=2.42",
+  "字形指标: AnthropicSerif xh=.540 cap=.720 contr=2.234 stress=-12.7 n_adv=.641 | Source Serif 4 xh=.492 cap=.670 contr=1.886 n_adv=.643 DIST=3.55 | Literata DIST=3.14 | Noto Serif xh=.536 cap=.714 n_adv=.645 DIST=3.20 | Domine DIST=2.18 | Georgia 4.25 | Charter 4.64",
+  "字形指标: AnthropicMono xh=.540 cap=.720 O_w/h=.633 c_apert=.435 n_adv=.600 | SF Mono DIST=1.66 | Spline Sans Mono 2.04 | IBM Plex Mono 2.31 (c_apert=.442) | JetBrains Mono 2.39 | Geist Mono 3.14；ASCII 渲染：Anthropic Mono 与 IBM Plex Mono 都是双层 g、点心 0、l/i 带底座",
+  "/Applications/Typora.app/Contents/Frameworks 只有 Sparkle.framework（没有 Electron），版本 1.14.15，说明用的是系统 WebKit；系统 fvar：NewYork.ttf opsz 12-256 (def 256), wght 400-1000；SFNS.ttf opsz 17-96 (def 28), wght 1-1000",
+  "cmap 覆盖: ヒラギノ角ゴシック W3.ttc CJK=10767，缺 '缓这们为说时对发过还让请这样简汉测试'；PingFang.ttc CJK=20516 全覆盖；Songti.ttc CJK=7103 全覆盖；LXGWWenKai-Regular.ttf CJK=20992",
+  "Google Fonts 体积（latin + latin-ext，可变）: Inter 71K+131K=202K；Inter Italic 78K+143K=221K；Geist 29K+16K=45K；Source Serif 4 119K+98K=218K；Literata 108K+88K=196K；Noto Serif 36K+182K=218K；Newsreader 213K；IBM Plex Mono 400/500/600 共 55K；JetBrains Mono 54K；Geist Mono 37K；Noto Serif SC wght400 共 101 片 3.03MB",
+  "~/Library/Fonts 为空，/Library/Fonts 只有 Arial Unicode 软链；vercel.css: @font-face{font-family:\"Geist\";src:url(\"./vercel/Geist[wght].woff2\") format(\"woff2\")} ；vercel/ 目录内：Geist[wght].woff2 62596B、GeistMono[wght].woff2 62216B、InterVariable-Italic.woff2 380904B、LXGWWenKai-Regular.ttf 16301638B、LXGWWenKaiMono-Regular.ttf 19155468B"
+ ],
+ "open_questions": [
+  "当前处于 plan 模式，没有把任何字体下载到 /tmp/claude-docs-recon/extra/。所有 name、GSUB、glyf 都是 curl 输出到内存后解析的。实施阶段需要从 Google Fonts 或上游仓库下载 woff2，并附上 OFL.txt。",
+  "用户能否接受主题自带约 0.3MB（只要 latin）到 0.7MB（含 latin-ext）的字体？是否需要在 Windows 版 Typora 上也一致？这决定选方案 A、B 还是 C。",
+  "中文标题要忠实还原（黑体，原站就是这样）还是风格化（宋体，配合拉丁衬线）？",
+  "原站中文实际是 Hiragino Sans 和苹方混排，这是根据字体栈顺序加 cmap 覆盖推出来的，没有在浏览器截图里验证过。",
+  "size-adjust 的数值（Inter 约 96%、Source Serif 4 约 108–110%）只是按 x-height 比例算的推测值，需要在 Typora 里实际预览后微调。",
+  "New York 的默认实例是 opsz=256，测出的反差数据不可信，没有参与排名。SF Pro 的测量用的是默认 opsz 28，不代表正文字号下的字宽。",
+  "衬线形态（带弧托、向下渐宽 vs 平直 slab）是在 ASCII 栅格（约 26 行/em）上看出来的，属于近似判断。",
+  "Typora 会不会给 #write 设置 lang 属性还不清楚；如果不会，中文行高的 :lang(zh) 规则不会生效，主题需要直接设置中文行高。"
+ ]
+}

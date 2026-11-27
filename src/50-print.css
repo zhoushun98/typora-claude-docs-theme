@@ -1,0 +1,74 @@
+/* ==========================================================================
+   50-print：打印 / 导出 PDF（@media print）与导出 HTML（.typora-export）
+   本分片负责：
+   - 导出 HTML / 图片时，#write 的版心宽度和左右边距与编辑区一致；
+   - 打印时取消版心上限、左右边距收窄（仿站点 article 的 print:max-w-none）；
+   - 打印时给行内 code 补 .5px 边框（站点只在 print 下把 --_inline-code-kept-line 设为 .5px）；
+   - 代码卡片、alert 尽量不在块内分页（表格容器的纸面不裁切由 base.css 的 @media print figure{overflow-x:visible} 负责）；
+   - 暗色主题打印时把 night 配色的 mermaid 图反相成浅底深字；
+   - 隐藏编辑态的交互元素（代码块语言标签栏 pre.md-fences::before 保留）。
+   其余颜色不在这里处理：暗色主题打印时的亮色 token 由 scripts/build.sh 追加到暗色文件末尾。
+   背景（Typora 源码取证）：打印和导出 PDF 都走导出流程，DOM 为
+   body.typora-export.typora-print > .typora-export-content > #write；macOS 下 Typora 还会在主题之后
+   注入 @media print{@page{margin:0} body.typora-export{padding:0} #write{padding:0}}，
+   页边距由打印面板 / 导出设置提供。本文件的打印规则与之保持一致。
+   导出 HTML 里 alert 标题是普通文本，样式已写在 .md-alert-text 上（30-blocks），这里无需处理。
+   ========================================================================== */
+
+/* 导出 HTML / 图片：与 10-base 的 #write 取同一组变量（64rem，含左右各 2rem）。
+   特异性 (1,1,0) 压过 base.css 的 .for-image #write{padding-left/right:8px}，导出图片也不收窄 */
+.typora-export #write {
+  max-width: var(--claude-page-width);
+  padding-left: var(--claude-page-padding-x);
+  padding-right: var(--claude-page-padding-x);
+}
+
+@media print {
+  /* 站点 article 的 print:max-w-none：纸面不设版心上限。左右 padding 收窄为 0，
+     与 macOS 打印注入的 #write{padding:0} 一致（页边距由打印设置提供）。
+     :root 把特异性提到 (1,1,0)，并且写在上面的 .typora-export #write 之后，打印时由这里生效；
+     上下 padding 已被 base.css 的 #write{padding-top/bottom:0!important} 清零，这里不碰 */
+  :root #write {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 站点 code:not(pre code){border:var(--_inline-code-kept-line) solid var(--cds-border)}，
+     kept-line 打印时为 .5px：浅底可能印不出来，靠细边框保留轮廓。
+     特异性 (1,0,3) 高于 20-code 的 #write code，排除代码块里的 code */
+  #write code:not(pre code) {
+    border: .5px solid var(--claude-border);
+  }
+
+  /* 代码卡片和 alert 尽量不在块内分页（base.css 只给 .md-fences 写了 page-break-inside:avoid）。
+     不加 !important：Typora 导出时会给超过 13 行的代码块写内联 page-break-inside:unset，
+     长代码块仍可跨页，避免整块挤到下一页、留下大片空白 */
+  #write pre.md-fences,
+  #write .md-alert {
+    break-inside: avoid;
+  }
+
+  /* mermaid：暗色主题用 night 配色渲染（打印块里不切换 --mermaid-theme，见 build.sh），白纸上连线和文字几乎看不见。
+     --claude-print-mermaid-filter 只在暗色 token 里是 invert(1) hue-rotate(180deg)，亮色为 none。
+     导出 DOM 为 div.md-diagram-panel[lang=mermaid] > svg；只命中最外层 svg，避免嵌套 svg 被反相两次 */
+  #write .md-diagram-panel[lang="mermaid" i] > svg {
+    filter: var(--claude-print-mermaid-filter, none);
+  }
+
+  /* 编辑态交互元素不进纸面（只是兜底：正常打印走导出 DOM，本就没有这些节点）：
+     代码块语言输入框、表格工具条、HTML 块悬浮栏、h3–h6 焦点标签。
+     语言标签栏是 pre.md-fences::before，不在此列，保留 */
+  #write .code-tooltip,
+  #write .ty-table-edit,
+  #write .md-rawblock-tooltip,
+  #write :is(h3, h4, h5, h6).md-focus::before {
+    display: none;
+  }
+
+  /* [TOC] 的「更新」提示条：base-control.css 在 .md-toc.md-focus 下写了 display:block!important，
+     只能同样用 !important 才能隐藏 */
+  #write .md-toc-tooltip {
+    display: none !important;
+  }
+}

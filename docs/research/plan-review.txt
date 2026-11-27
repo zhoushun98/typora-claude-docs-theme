@@ -1,0 +1,196 @@
+failed []
+
+========= typora-internals
+
+## [major/high] 暗色入口的 `@import ... print` 在 HTML/图片导出时会丢掉 media 限定，导出的暗色 HTML 整体变成亮色
+FIX: 不要用带 media 的 @import。install.sh 构建时生成 `claude-docs/print-light.css`，内容为 `@media print{ :root{…亮色 token…} }`（可从 tokens-light.css 包一层得到），暗色入口改为 `@import "claude-docs/print-light.css";`，不带 media。也可以直接把两个入口构建成单文件，@media print 写在文件内。import 路径一律加引号：导出正则只认 `['"]…['"]`，`@import url(x.css)` 不会被内联。验证第 6 条要补上「暗色主题导出 HTML 仍为暗色」。
+
+## [major/high] 系统当前是深色模式，Typora 实际显示的是 darkTheme；计划的截图切换方法对不上，亮色主题截不到
+FIX: 按「当前生效的是 darkTheme」来改：截亮色时临时写 `darkTheme "Claude Docs"`（或 `useSeparateDarkTheme 0` 再配合 theme），截暗色时写 `darkTheme "Claude Docs Dark"`。截图前用 `defaults read -g AppleInterfaceStyle` 判断该改哪个键。回滚时写回 theme=Github、darkTheme=Night、useSeparateDarkTheme=1。
+
+## [major/high] Typora 给每个代码块都设了 lang 属性，`pre.md-fences[lang]::before` 会给无语言的代码块也画一条空标签栏
+FIX: 选择器改为 `#write pre.md-fences:not([lang=""]):not(.md-fences-advanced)::before`，用 Typora 自己加的类来排除图表和数学代码块，不再枚举 lang 值（枚举不覆盖大小写变体、尾随空格和 math）。sample.md 加一个带 info-string 选项的代码块和一个 math 代码块。
+
+## [major/high] 规格 g 节的字体 url 写法放进计划的 claude-docs/fonts.css 后会解析成错误路径，字体静默回落
+FIX: 步骤 1 修订规格时把字体路径改为相对 fonts.css 的 `url("fonts/<file>.woff2")`。静态检查增加一项：解析 fonts.css 中的每个 url，确认对应文件在 claude-docs/fonts/ 下存在。实测时在 Web Inspector 里查 `document.fonts`，确认各字体状态为 loaded。
+
+## [major/medium] Typora 不会自动重载主题；重选同一个主题也不会重新加载，计划的「改 → install → 截图」循环缺少刷新步骤
+FIX: 在计划里写明刷新方式：(a) 最可靠的是每轮退出并重开 Typora（可用 `osascript -e 'quit app "Typora"'`），开始迭代前一次性征得用户同意整个循环，不要每轮都问；(b) 让用户开启调试模式，用 Web Inspector 实时改样式，确定后再回写源码；(c) 如果用「切换主题再切回」，要先实测能不能拿到新内容，不能默认有效。
+
+## [minor/high] HTML 导出剥离 @font-face 的正则要求右花括号后紧跟换行，否则会把本机绝对路径写进导出文件；PDF 实际会带上字体
+FIX: fonts.css 每个 @font-face 单独成块，以 `}\n` 结尾，文件末尾保留换行，不要压缩到一行。静态检查加一条：`grep -c '}$'` 与 @font-face 数量一致。README 的「已知差异」写清楚：HTML 导出会回落到系统字体，PDF 会使用打包字体。
+
+## [minor/high] --mermaid-theme 用 neutral/dark 时 --mermaid-font-family 完全不生效
+FIX: 暗色用 `--mermaid-theme: night`（dark 配色，且读取字体变量）。亮色要么接受 neutral 加 sans-serif，要么用自定义值（如 `claude-docs`），同时用 hex 定义 --node-fill、--cluster-fill、--node-text-color；不定义 --node-fill 时 primaryColor 为空，可能报错并回落到 default。
+
+## [minor/high] alert 标题在导出时是普通文本，不走 ::after；标题样式必须写在 .md-alert-text 上，并逐项覆盖 base.css
+FIX: 标题的字号、字重、颜色、字距写在 `#write .md-alert-text` 上，`::after` 只调 margin，这样编辑态和导出一致。font-weight 700 按字重策略改为 600。验证中加一项：导出 HTML 里 alert 标题的样式与编辑态一致。
+
+## [minor/high] 用户开着代码块行号（show_line_numbers_for_fence=1），计划的卡片、标签栏和验证都没有考虑行号
+FIX: 卡片规则必须带 `#write`（如 `#write pre.md-fences`，特异性 1,1,1），否则左 padding 会被上面两条压掉，而且 mock-cm 状态和初始化后的状态不同，会产生位移。在当前开着行号的状态下实测，检查 gutter 背景和边线、行号颜色、标签栏与行号列的对齐；关闭行号的状态也测一遍。
+
+## [minor/low] --bg-color 放在子文件里，可能赶不上 Typora 只做一次的背景亮度检测
+FIX: 把 `:root{--bg-color:…}`（以及 html/body 的 background）直接写进两个入口文件，或者干脆把入口构建成单文件，这也能顺带解决第一条的 print 问题。实测时冷启动 Typora，检查暗色主题下标题栏是否为深色。
+
+## [minor/high] 选择复制安装的理由不成立：WKWebView 可以读整个文件系统，软链接能用
+FIX: 复制本身没有问题，可以保留，但要把理由改为「部署产物与源码隔离」。如果想缩短开发循环，可以把 themes/claude-docs、两个入口文件软链接到 项目目录，install 只负责拼 core.css；配合上面的刷新方式，省掉每轮的 rsync。
+
+-- verified_ok:
+  * 主题名映射：原生 readTheme 去掉 .css 后用 capitalizedString 处理并把 - 换成空格，claude-docs.css 显示为 "Claude Docs"，claude-docs-dark.css 显示为 "Claude Docs Dark"。偏好里存的是显示名（与现有的 Github/Night 一致）。JS setTheme 用 `replace(/\s*([A-Z])/g,"-$1").replace(/^-/,"").toLowerCase()` 还原为 claude-docs / claude-docs-dark，所以 defaults 写 "Claude Docs" / "Claude Docs Dark" 是对的。
+  * 主题枚举不递归：原生用 contentsOfDirectoryAtPath:error: 加正则 `^[^\sA-Z]+\.css`，并用 hasSuffix 排除 .user.css。claude-docs/ 子目录里的 fonts.css、core.css 等不会出现在菜单里，old-themes/ 目录也印证了这一点。
+  * 主题 CSS 通过 `<link id="theme_css" href="file://<currentThemeFolder>/<name>.css">` 加载，不是注入 <style>。@import 的相对路径以入口文件所在的主题目录为基准；子文件里的 url() 以子文件自身为基准。
+  * 带 media 的 @import 在编辑器和 PDF 导出（forPrint 走 <link>）中都按规范生效，只有 HTML/图片导出的文本内联路径会丢掉 media（见第一条）。
+  * pre.md-fences 的 ::before / ::after 没有被 Typora 占用（base/base-control/mac/codemirror.css 里都没有相关规则）。h3–h6 的 md-focus:before 只作用于标题。
+  * 语言输入框 `.md-fences .code-tooltip{position:absolute;right:0;bottom:-2.5em;float:right;background:inherit}` 挂在代码块右下角外侧，与顶部的 ::before 标签栏不冲突；计划禁止 overflow:hidden 是正确的。
+  * 加载顺序为 base.css → base-control.css → mac.css → codemirror.css → 主题 → base.user.css → {theme}.user.css，主题可以覆盖 codemirror.css 的 gutter 和 filler 默认值。
+  * useCustomFontSize 开启时 setTheme 会把 html 的内联 font-size 设为 customFontSize，导出时也带 `font-size:… !important`，所以 html{font-size:15px} 配合 rem 的方案成立。
+  * --mermaid-theme 确实存在，从 body 的计算样式读取，转成小写并去掉引号。
+
+========= fidelity
+
+## [major/high] strong、行内 code、链接下划线写死为压平色，在 alert、标题、链接里颜色出错（加粗比正文还浅）
+FIX: core 里改用混色，不再引用固定 token：`#write :is(strong,b){color:color-mix(in oklab, currentColor 50%, var(--claude-text-strong))}`、`#write th :is(strong,b){color:inherit}`；`#write code{color:color-mix(in oklab, currentColor 50%, var(--claude-text-strong))}`，彩色 alert 里另外覆盖为 currentColor；`#write a{text-decoration-color:color-mix(in srgb, currentColor 40%, transparent)}`，hover 时改为 currentColor。macOS WebKit 从 Safari 16.2 起支持 color-mix，『core 无字面颜色』这条检查不受影响。`--claude-text-emphasis` 只保留作打印或导出时的回退值。sample.md 补齐对应用例：alert 内加粗、标题内 code、链接内 code、warning 内链接。
+
+## [major/high] 填充和边框 token 若用压平 hex，叠加后会消失：alert 和表头里的行内 code 对比度只有 1.009
+FIX: tokens 分两类写。会叠在其他面上的一律用原值 alpha：fill-subtle rgba(11,11,11,.05) / rgba(255,255,255,.05)、fill-hover #0000000d / #ffffff13、fill-selected #0000001a / #ffffff26、border #00000014 / #ffffff0a、border-line、border-strong、mark-bg、warning/danger/accent/success-bg。只有 --bg-color、--side-bar-bg-color、surface-code、surface-popover 用不透明 hex。补上 `#write th kbd{background:transparent}`。验证第 1 条的 grep 再加一条：fill-* 和 border-* 的取值必须带 alpha。
+
+## [major/high] `pre.md-fences[lang]` 会命中所有代码块（无语言时 lang 为空串）；图表和数学块应按 class 排除；标签栏的字体与文案没给定
+FIX: 选择器改为 `#write pre.md-fences:not([lang='']):not(.md-fences-advanced)::before`。卡片的排除条件也换成 `.md-fences-advanced`：关掉图表开关后 mermaid 会回到普通代码，此时仍应显示卡片。标签样式明确写出：`font:400 .8rem/1.0625rem var(--claude-font-sans); font-variation-settings:normal; color:var(--claude-text); padding:4px 16px; margin:-16px -16px 16px; border-bottom:1px solid var(--claude-border)`。常见语言用 content 做映射：python→Python、typescript/ts→TypeScript、javascript/js→JavaScript、json→JSON、bash/sh/shell→Shell、yaml→YAML、html→HTML、css→CSS、sql→SQL、go→Go；text 和 plaintext 不显示；其余回落到 attr(lang)。HTML 的 lang 属性选择器本身大小写不敏感。
+
+## [major/high] 用户开着代码块行号，计划只给行号配了色，没处理行号对卡片内边距的影响；规格对 CodeMirror 内边距的描述也不对
+FIX: 修正规格：上下方向不用扣 4px；左右方向要么把 `.cm-s-inner .CodeMirror-line` 的 padding 设为 0，要么卡片左右 padding 改为 12px，这样文字起点才是站点的 16px。core 里给 `.md-fences-with-lineno` 单写一支：卡片 padding-left 8px，gutter 右对齐、宽约 2rem，行号与代码间距约 1rem（用 linenumber 的 padding-right 或 gutters 的 margin-right 实现），并让 mock-cm 状态的左内边距与初始化后一致。验证时 sample 和截图在「行号开/关」×「自动换行开/关（#write.fences-no-line-wrapping）」四种组合下各跑一遍；只有「无行号」的截图能直接和原站比。
+
+## [major/medium] `font-variation-settings` 会继承，暗色正文的 "wght" 360 会把 Typora 自带的粗体元素压细
+FIX: 不要在 `#write` 或 p 这类容器上设 font-variation-settings。把每个粗体元素的轴值列出来单独写，例如 `#write :is(.md-alert-text,.md-def-name,.md-toc-h1 .md-toc-inner,dt,summary,b,strong){font-variation-settings:var(--claude-fvs-strong)}`，标题内的 strong 用标题轴值或更高的值。静态检查加一条：base.css 和 base-control.css 中所有作用于 #write 内、font-weight≥600 的选择器，在主题里都要有对应的轴值。sample.md 补 alert 标题、[TOC]、脚注定义，并在暗色下截图检查。
+
+## [major/medium] 本机按家族名解析的苹方是可变字体（wght 100–600），「font-variation-settings 只影响拉丁字形」这个研究前提可能不成立
+FIX: 在步骤 3 之前加一个小实测：临时主题里只放一段中文，分别设 font-weight 400/520/600 和 font-variation-settings "wght" 360/500，截图比较笔画粗细。如果中文确实跟着变，有两个选择。(a) 接受和原站一样的行为（原站也是这套轴值加苹方回落），但单独调高 strong 和 th 的轴值（例如亮 600 / 暗 560），保证中文强调看得出来。(b) 用 @font-face 别名把中文钉到静态面：`@font-face{font-family:'ClaudeDocs CJK';src:local('PingFangSC-Regular');font-weight:100 449;unicode-range:<CJK 与全角标点>}`，Medium 对应 450–549，Semibold 对应 550–900，在字体栈里排在 'PingFang SC' 之前。静态面不受 font-variation-settings 影响。
+
+## [major/high] 漏了站点根元素上的 `font-synthesis:none`，中文 *强调* 会被合成伪斜体
+FIX: 在 `html`（或 `#write` 和 `#typora-source .CodeMirror`）上设 `font-synthesis:none`，WebKit 支持这个属性。sample.md 增加中文 `*强调*`、`***粗斜***`、行内 code 加粗、斜体 code 等用例，截图确认中文保持直立。
+
+## [major/medium] 行高放大到 1.6 后，其余间距照搬站点会把节奏压扁；建议数值如下
+FIX: 引入一个变量 `--claude-flow`，建议取 1.125rem（≈16.9px，即 1rem × 1.6/1.4 取整），所有间距按站点系数从它派生。段落以及 pre、figure、blockquote、.md-alert 的上间距 = 1×flow = 1.125rem；h1 = 3×flow = 3.375rem，h2 = 2.5×flow = 2.8125rem，h3 = 2×flow = 2.25rem，h4–h6 = 1.667×flow ≈ 1.875rem；标题后第一个块 = .667×flow = .75rem；列表、表格、hr 之后 = 2×flow = 2.25rem；alert 和 blockquote 内部块间距 = .75×flow ≈ .85rem。列表项间距不套系数，取 .5rem（7.5px），可保持 1.83 的项间/行间比。alert 行高改为 1.6（14px 时为 22.4px）；表格 th/td 行高改为 1.5（22.5px，接近站点中文的 22px）。h1/h2 的 1.25 保持不变，如果中文标题常换行，可以放到 1.3。截图迭代时只调 --claude-flow 这一个值。
+
+## [minor/high] 暗色对比度：代码卡片几乎看不出来，mark 和搜索命中上的正文不达标，代码里的选区偏弱
+FIX: 只在暗色下做小幅偏离原站的调整：代码卡片外框、标签栏分割线、表格外框改用 #ffffff14（8%，对页面 1.24，对卡片 1.27），hr 等页面级细线保持原值；`#write mark` 和搜索命中加 `color:var(--claude-text-strong)`；`.cm-s-inner .CodeMirror-selected` 在暗色下用 #264f78，正文选区仍用 #1d3755。alert 底色保持原站值，只有截图里确实看不出边界时，才把暗色 neutral 底升到 #ffffff12。README 的「与原站差异」里写明这几处。
+
+## [minor/high] base.css 默认带下外边距，Typora 又给 hr 和表格套了一层容器，规格里的相邻选择器需要按 Typora 结构重写
+FIX: 在 10-base.css 开头统一把下外边距清零：`#write :is(p,h1,h2,h3,h4,h5,h6,figure,blockquote,ul,ol,pre,.md-alert,.md-math-block,.md-rawblock,.md-htmlblock,.md-toc,.footnotes-area){margin-bottom:0}`，li 内的 p 和 blockquote 也一起处理。「之后 2×flow」写成 `#write :is(ul,ol,figure.md-table-fig,.md-hr) + *`。首元素写成 `#write > :first-child, #write > pre.md-meta-block:first-child + *{margin-top:0}`，覆盖有 YAML front matter 的文档。标题后选择器里要包含 figure.md-table-fig、.md-alert、.md-math-block。
+
+## [minor/medium] 漏了 `<details>`/`<summary>`：研究结果里有数值，规格没写进去
+FIX: 在 30-blocks.css 加上 `#write details` 和 `summary` 的样式（边框用 alpha 形式的 border token，summary 的字重沿用 strong 的轴值处理），sample.md 加一个折叠块用例。
+
+-- verified_ok:
+  * 抓取 tool-use/overview 抽查，结果只在内存中分析：引用的 4 份 CSS 与 prompt-caching 页相同；Prose 同样是 data-prose-font=sans、data-prose-heading-font=serif、data-prose-spacing=lg，标题为衬线；html 只有 data-theme=claude、没有 data-cds-theme，确实走未主题化中性灰；2 个 callout 都是 neutral Aside（bg-surface-1、ground-fill-banner-neutral、无边框、无标题行，只有图标加正文）；4 个代码卡片都是 `overflow-hidden rounded-card border bg-surface-2`，都带头部（tab 或 Output、JSON 标签）。规格结论在这一页同样成立
+  * 规格「行内 code 屏幕上无边框」正确：`--_inline-code-kept-line:.5px` 只在 `@media print,(forced-colors:active)` 下定义；facet-code 说屏幕上有 0.5px 边框是错的
+  * hr 用 1px 正确：`--cds-toolbar-line:1px`，`max(1px,.5px)` 结果为 1px
+  * 普通 Markdown 表格在站点上是不带 class 的 `<table>`，docs-table 只用于定价类特殊表格，规格的表格数值适用
+  * Typora 中 alert 的 DOM：div.md-alert.md-alert-{type}；标题是首个 `<p>` 里的 span.md-alert-text，后面跟 md-softbreak（.md-p 为 pre-wrap，所以显示为换行）；导出时 div 额外带类型类（如 note），标题文字取自 `getComputedStyle(::after).content`
+  * Typora 表格 DOM 是 figure.md-table-fig > table.md-table，首行放在 thead，单元格内容包在 span.td-span 里，单元格内没有块级间距问题
+  * base.css 中 `*{box-sizing:border-box}`，所以 #write max-width 896px 已包含左右各 32px 内边距，正文列是 832px
+  * 选区色和 mark 色的压平计算正确：#257de0 25% 叠白为 #c9dff7，30% 叠 #191919 为 #1d3755；#fbb315 33% 叠 #191919 为 #644c18
+  * 正文和链接对比度都达标：亮色 #666/#fff 5.74，暗色 #9c9c9c/#191919 6.40，链接 7.01 / 7.29；各 alert 文字对各自底色都在 5.5 以上
+
+========= cjk-fonts
+
+## [major/high] 苹方在本机 WebKit 里是连续字重；font-weight:600 加 font-variation-settings 会把轴值同时作用到中文，并触发合成粗体
+FIX: 有两种改法，任选其一：
+
+(A) 最简：完全不用 font-variation-settings 调 wght，直接写目标字重：h 520 / 暗 480，strong 500 / 460，th 580 / 540，正文 400。拉丁字体精确落到这些值，中文按同一数值连续插值（520 介于 Medium 和 Semibold 之间）。这些值都小于 600，不会触发合成粗体。暗色正文想让拉丁用 360、中文保持 400，就用下面 B 的别名法。
+
+(B) 想保留「中文 600、拉丁 520」：用同一个 woff2 声明「单值字重」的别名 family，再关掉字重合成。这个写法已在 WebKit 实测通过：拉丁墨量与 520 完全相同（6384.1），中文墨量与真 600 完全相同（9881.5），没有合成粗体。
+@font-face{font-family:"ClaudeDocs Serif H520";src:url("./fonts/ss4-latin.woff2") format("woff2");font-weight:520;unicode-range:…}
+@font-face{font-family:"ClaudeDocs Serif H480";…;font-weight:480}
+@font-face{font-family:"ClaudeDocs Inter S500";…;font-weight:500}
+#write h1{font-family:"ClaudeDocs Serif H520","PingFang SC",…;font-weight:600;font-synthesis-weight:none}
+font-synthesis-weight:none 必须写：不写的话，拉丁字体会被合成加粗（实测拉丁墨量 8763、宽度多 5%）。只写这一个 longhand，不要写 font-synthesis:none，以免中文 em 失去合成斜体。亮色和暗色在 tokens 里切换 family 名即可，字体文件不增加。
+
+另外，把「研究结论：直接写 520/360 会让苹方落到 Semibold/Light」从规格 g 节和 15 号坑里删掉。
+
+## [major/high] font-variation-settings 会继承，并压过所有后代元素的 font-weight，Typora 自带的粗体元素会变细
+FIX: 不要在 #write 或 body 上设 font-variation-settings。最好按上一条整体放弃用 wght 轴控制字重。如果坚持用轴，就只在叶子选择器（p、li、td 等）上设，并给所有 font-weight≥600 的元素统一回写：#write :is(strong,b,th,dt,summary,.md-alert-text,.md-toc-h1 .md-toc-inner,.md-blockmeta){font-variation-settings:var(--claude-wght-strong)}。同时在 grep 检查里加一条：core.css 中每个 font-weight 规则都要有对应的 fvs，否则报错。
+
+## [major/high] 排除 unicode-range 不能让引号变成全角：苹方的“”‘’和 · 默认是比例宽度，排除 ‘’ 反而会把英文撇号弄坏
+FIX: Inter 和 Source Serif 4（正体、斜体）latin 子集的最终 unicode-range 如下。它排除 · — “ ” …，保留 ‘ ’，好让英文撇号继续由拉丁字体渲染：
+U+0000-00B6, U+00B8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2013, U+2015-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD
+
+latin-ext 保持原样。
+
+要让“”真正变成全角，需要再加一个专用 face（WebKit 支持 @font-face 的 font-feature-settings 描述符和 local()，实测 “ 宽度为 100）：
+@font-face{font-family:"ClaudeDocs CJK Quote";src:local("PingFangSC-Regular");font-weight:400;unicode-range:U+201C-201D;font-feature-settings:"fwid" 1}
+@font-face{…;src:local("PingFangSC-Medium");font-weight:500;…}
+@font-face{…;src:local("PingFangSC-Semibold");font-weight:600;…}
+把它放在 sans 和 serif 两个栈的最前面（mono 栈不放）。不要在元素上写 fwid，那样会作用到所有回落到苹方的字符。
+
+在 README 里写明这个代价：英文里的“quoted”也会变成全角，开引号前会出现大空隙。如果用户不能接受，就只排除 …—（以及可选的 ·），接受“”约 0.54em 的苹方比例宽度。
+
+## [minor/medium] 苹方排到 -apple-system 前面后，箭头、数学符号、希腊字母会落到苹方渲染，箭头变成 1em 宽
+FIX: 有两种办法：
+(1) 备选路径改成主路径：从 rsms/inter 上游的可变字体用 pyftsubset 自己做子集，在 latin 之外加上 U+0370-03FF、U+2190-21FF、U+2200-22FF（体积增加有限）。注意自做子集要保留 fvar 的 opsz 和 wght 轴。
+(2) 或者在栈里苹方之后、-apple-system 之前插一个只覆盖这些区段的 @font-face，例如 src:local(".AppleSystemUIFont") 或 local("SF Pro Text")，unicode-range 设为 U+2190-21FF, U+2200-22FF, U+0370-03FF。这条要实测 local() 能否命中。
+在样例文档里加一行「A → B，x ≤ y，α/λ」作为回归用例。
+
+## [minor/medium] size-adjust 没进计划；按实测字高，Inter 建议 96%，Source Serif 4 建议 107%，不需要额外调基线
+FIX: 在 fonts.css 的 Inter（正体和斜体、latin 和 latin-ext）@font-face 里加 size-adjust:96%，Source Serif 4 加 size-adjust:107%，Plex Mono 不加。在实测迭代步骤里加一项：中英混排标题和正文各截一张图，目视确认大写字母高度接近汉字字面的约 77%。注意 size-adjust 也会缩放 ascent/descent，凡是 line-height:normal 的地方（例如 Typora UI 中借用正文字体栈的部件），行高会跟着变。
+
+## [minor/high] Plex Mono 是静态字体，会让「有 fvar 轴」的校验失败；字体总体积已接近 1MB
+FIX: fetch-fonts.sh 的校验按家族区分：Inter 和 Source Serif 4 断言 fvar 同时含 wght 和 opsz，Plex Mono 断言 OS/2.usWeightClass 分别为 400/500/600。URL 从 CSS 响应里解析，不要写死（当前版本号分别是 v20、v15、v23）。如果想给体积留余量，可以去掉 Source Serif 4 斜体的 latin-ext（110 KB），标题里出现带变音符号的斜体字母概率很低。
+
+## [minor/medium] antialiased 会让中文正文明显变细；Typora 的 base.css 已经全局设了 antialiased，计划里再写一遍并没有效果
+FIX: 不改用户定下的色值，改用平滑方式补偿：亮色主题写 #write{-webkit-font-smoothing:auto}，必须显式覆盖 base.css；代码块和 UI 可以继续用 antialiased。暗色主题保留 antialiased，避免浅色字在深底上发虚，但把正文 token 提到约 #a8a8a8（WCAG 7.39，APCA −53.9）。如果坚持 #9c9c9c，就改用 auto。在验证步骤 4 的像素取样里加一项：对比中文段落笔画核心的灰度，不能只取背景和 token 色。
+
+-- verified_ok:
+  * Google Fonts CSS2 API 用 Chrome UA 可以访问（经本机代理）。Inter 的 ital、opsz、wght，Source Serif 4 的 ital、opsz、wght，以及 IBM Plex Mono 的 400/500/600 正体和 400 斜体都能拿到，latin 和 latin-ext 两个子集的 woff2 都能下载
+  * 「PingFang SC 排在 -apple-system 之前」这个顺序是必要的。如果走 system-ui 回落链，中文会落到可变的 .PingFangUITextSC（wght 100–900），而它会响应 font-variation-settings：sys400 加 'wght' 200 时墨量从 8318 降到 4684。显式写 PingFang SC、且字重为 400 时，fvs 不会影响中文
+  * 暗色正文用 400 加 "wght" 360 不会让中文变细：WebKit 在字重 400 时选中静态的 Regular（墨量相同，都是 8386.6 或 4932.2）。不过这依赖 AssetsV2 里的静态苹方资产存在
+  * Inter 与苹方的 em dash 都是 1em 且首尾相接，「——」不会断开。按计划排除 U+2014 后，衬线标题里的「——」实测宽 2em
+  * 这个 WebKit 版本支持以下特性：unicode-range、size-adjust（实测 1.5 倍）、@font-face 的 font-feature-settings 描述符、按 family 名或 PostScript 名的 local()、font-synthesis-weight。不支持 @font-face 的 font-variation-settings 描述符（解析时被丢弃）
+  * 拉丁 web 字体（font-weight 描述符为 100 900 区间）在 font-weight 600 加 fvs 时不会被合成加粗，问题只出在苹方
+  * 中英混排的基线和垂直居中不需要额外调整：Inter 和 Source Serif 4 的行盒中心与汉字中线（0.357em）相差都在 0.02em 以内
+  * Typora 编辑页 index.html 写的是 <html lang="en">，所以 :lang(zh) 规则不会生效。计划直接写中文行高 1.6 是对的
+  * 实验文件都在 /tmp/claude-docs-recon/extra/（t1.html、t2.html、pf-weights2.png、t1.png、gf/*.woff2），没有改动 Typora 偏好和主题目录
+
+========= verification
+
+## [major/high] 系统外观当前是深色，计划的亮/暗截图切换方法会截错主题
+FIX: 按当前深色外观重写步骤：拍亮色图时临时设 `darkTheme "Claude Docs"`（或 `useSeparateDarkTheme -bool false` 加 `theme "Claude Docs"`）；拍暗色图时设 `darkTheme "Claude Docs Dark"`。每次切换都按「退出 → defaults write → 启动」执行。最终状态设为 theme="Claude Docs"、darkTheme="Claude Docs Dark"、useSeparateDarkTheme=1。回滚清单加上 useSeparateDarkTheme，原值为 1。执行前先用 `defaults read -g AppleInterfaceStyle` 确认外观，不要假设是亮色。
+
+## [major/high] `@import ... print` 在 Typora 导出中会丢掉 media 条件，暗色主题导出的 HTML 会变成亮色
+FIX: 不要用带 media 条件的 @import 来实现打印回退。改为由 install.sh 生成 `claude-docs/tokens-print.css`，内容是 `@media print { :root { …亮色 token… } }`（直接用 tokens-light.css 的声明体包一层），暗色入口用不带 media 条件的 `@import "claude-docs/tokens-print.css";` 引入。这样内联后 @media print 仍然保留：导出的 HTML 在屏幕上保持暗色，PDF 打印时是亮色。也可以直接在 install 时把入口构建成单文件，并把 print 块写在文件内。验证 6 增加一条：用暗色主题导出 HTML，在浏览器里确认屏幕上是暗色。
+
+## [major/high] `screencapture -l` 只能截到窗口可见的第一屏，sample.md 的大部分内容截不到，且代码块是滚动到可见时才渲染
+FIX: 把样例拆成若干个每个不超过一屏的文件（如 preview/01-typography.md、02-code.md、03-blocks.md、04-alerts.md、05-diagrams.md、06-prompt-caching.md），用一条 `open -a Typora preview/0*.md` 全部打开，再按窗口标题逐个截图。每次截图前等 2–3 秒，让 CodeMirror 模式、MathJax 和 mermaid 渲染完成。如果坚持用单文件，需要先征得用户同意，再用 System Events 或 CGEvent 发送 Page Down 或滚轮事件，每次滚动后等待再截图。
+
+## [major/high] Typora 有多个 CG 窗口，并且会恢复上次的文档，按 owner 取窗口 ID 会截到空白条或别的文档
+FIX: 选窗口时依次过滤：`kCGWindowOwnerName == "Typora"`、`kCGWindowLayer == 0`、`kCGWindowIsOnscreen` 为真、`kCGWindowName` 等于目标文件名（如 "02-code.md"），找不到就报错退出，不要退而取第一个。用 `kCGWindowListOptionOnScreenOnly` 来减少隐藏窗口。当前 `CGPreflightScreenCaptureAccess()` 返回 True，kCGWindowName 能拿到；如果以后权限丢失，标题字段会消失，这时应当报错，而不是去猜窗口。
+
+## [major/high] 原站全页截图高约 22.7k px、DPR 为 1，没法用来目视对照，倍率也和 Typora 的 2x 截图对不上
+FIX: 不再依赖全页图。写一个小脚本，最好用 Python，命令是 `uv run --with playwright==1.62.0`，复用缓存的 chromium-1234。设置 `deviceScaleFactor=2`、`viewport 1440×900`、`color_scheme`，对 h1 加首段、带链接的段落、第一个代码块、表格、callout 分别做 `locator.screenshot()`。如果只用 CLI，就加 `--device "Desktop Chrome HiDPI" --viewport-size "1440,900"`（device 先应用，viewport 随后覆盖，DPR 为 2），并去掉 `--full-page`。注意这个 device 的 UA 是 Windows，站点会因此去掉 `data-mac`，影响 `.mac:hidden` 元素，所以要再加 `--user-agent` 传 Mac Chrome UA。
+
+## [minor/high] 迭代时重新 install 后正在运行的 Typora 不会重新加载主题，每轮都要重启
+FIX: 开始时向用户一次性申请「迭代期间可以反复退出、重启 Typora」，或者请用户先关闭自己的文档。快速迭代改在 Playwright WebKit 中进行（下一条），Typora 只用来做阶段性确认，每次确认都按「退出 → install → 启动 → 等待 → 截图」执行。
+
+## [minor/medium] 有比 screencapture 更可靠的路线：用 Playwright WebKit 搭测试页做快速迭代，再用 Typora 自带的 Web Inspector 精确核对
+FIX: 在 preview/ 下放一个测试页 harness.html：按 Typora 的顺序 link 上述 app 自带 CSS 和主题入口，body 用 Typora 导出的 sample HTML 中的 `#write` 部分（去掉 `typora-export` class）。用 `uv run --with playwright==1.62.0` 驱动 WebKit 做 2x 元素截图，迭代时不需要屏幕录制权限，也不用重启 Typora。最终确认在 Typora 内完成，并请用户打开 Help 菜单中的 Enable Debug，用 Inspect Element 核对字体实际命中（苹方与 Inter 按 unicode-range 分流）、font-variation-settings 和颜色计算值，代替像素取样。
+
+## [minor/medium] Pillow 直接读 screencapture 的 PNG，得到的是显示器色彩空间的值，与 sRGB token 对不上
+FIX: 取样前先转换色彩空间：`sips -m "/System/Library/ColorSync/Profiles/sRGB Profile.icc" in.png --out in-srgb.png`，或在 Pillow 里用 `ImageCms.profileToProfile` 加嵌入的 icc_profile 转成 sRGB。颜色是否正确优先用 Web Inspector 的 computed value 判断，像素取样只做粗略检查。
+
+## [minor/high] csstree-validator 对计划用到的现代语法没有误报，但对 @page margin 等会误报，也查不出选择器拼写错误
+FIX: 运行 `timeout 60 npx -y csstree-validator -r json claude-docs/ claude-docs*.css`，用 allowlist 过滤上述已知误报后再判断失败。另外加一项真实引擎检查：用 Playwright WebKit 加载主题入口，遍历 styleSheets（包括 CSSImportRule.styleSheet），统计每个文件的 cssRules 数量，和源码里的规则数（或 csstree AST 的 Rule 节点数）对比，数量不一致就说明有规则被 WebKit 丢弃。
+
+## [minor/high] Playwright 命令应固定版本：不带版本号会联网把 npx 缓存升级到 1.65.1
+FIX: 固定版本，命令示例：`timeout 120 npx -y playwright@1.62.0 screenshot --device "Desktop Chrome HiDPI" --viewport-size "1440,900" --color-scheme dark --wait-for-timeout 2500 --user-agent "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36" https://platform.claude.com/docs/en/build-with-claude/prompt-caching /tmp/claude-docs-recon/shots/dark.png`。如果写脚本，用 Python：`uv run --with playwright==1.62.0`，用户 venv 中已有 1.62.0 驱动，对应 chromium-1234 和 webkit-2336。
+
+-- verified_ok:
+  * 原站在 headless 下可以正常访问：curl 使用 HeadlessChrome UA 返回 HTTP 200（server: cloudflare，cf-cache-status: BYPASS，没有 challenge）；用缓存的 chromium-1234 实测，status 200，没有 challenge iframe，也没有弹窗，document.fonts.status 为 loaded
+  * --color-scheme dark 对原站有效：站点脚本在没有 localStorage 时设 data-mode=system，CSS 用 `@media screen and (prefers-color-scheme:dark){:where([data-mode=system]) …}`；实测 body 背景为 rgb(25,25,25)，即 #191919
+  * 主题显示名映射正确：Preferences.js 用 `replace(/(^|-|_)(\w)/g,…)` 把 claude-docs 显示为 "Claude Docs"；main.js 的 setTheme 在 macOS 上用 `e.replace(/\s*([A-Z])/g,"-$1").replace(/^-/,"").toLowerCase()` 把 "Claude Docs Dark" 映射为 claude-docs-dark.css，入口以 `file://`+currentThemeFolder 加载，@import 的相对路径以主题目录为基准
+  * 导出 HTML/PDF 时，@import 的 .css 会被递归读入并内联（问题只在丢掉 media 条件和剥掉 @font-face，见发现 2）
+  * --bg-color 必须不透明的判断正确：setTheme 读取 `getComputedStyle(document.body).backgroundColor`，值全为 0 时回退为 [255,255,255,0]，再通过 window.setBackground 交给原生代码
+  * 自定义字号会覆盖主题的 html 字号：setTheme 中 `document.body.parentElement.style.fontSize = customFontSize+"px"` 是内联样式，主题用 rem 时会跟着缩放
+  * Typora 正在运行，并打开着用户正在编辑的文档，计划写的「先请用户保存并同意退出」是必要的；Typora 没有沙盒（偏好文件在 ~/Library/Preferences/abnerworks.Typora.plist），按「退出 → defaults write → 启动」的顺序修改是稳妥的
+  * 截图权限已具备：终端宿主是 /System/Applications/Utilities/Terminal.app（父进程链为 zsh → claude → -zsh → login → Terminal），`CGPreflightScreenCaptureAccess()` 返回 True，CGWindowList 能拿到 kCGWindowNumber、owner 和 kCGWindowName；辅助功能 `AXIsProcessTrusted()` 也返回 True
+  * Playwright 浏览器缓存可以复用：1.62.0 对应 chromium 和 headless-shell 1234 及 webkit-2336，1.65.1 对应 1255 及 webkit-2388，都已缓存，并带 INSTALLATION_COMPLETE 标记；screenshot 命令本身不会触发浏览器下载
+  * csstree-validator 对 color-mix、oklab、:is、:where、@import print、var() 用在 font-variation-settings、::highlight 都没有误报，WebKit 26.5 中 CSS.supports 对这些特性也都返回 true（但 text-spacing-trim 返回 false）

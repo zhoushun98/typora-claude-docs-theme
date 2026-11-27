@@ -1,0 +1,2846 @@
+/* Claude Docs for Typora（亮色）
+   还原 platform.claude.com/docs 的阅读样式。本文件由 scripts/build.sh 生成，请修改 src/ 下的源码。
+   字体：Inter、Source Serif 4、IBM Plex Mono（SIL OFL 1.1，见 claude-docs/fonts/）。 */
+
+/* ==========================================================================
+   字体声明（由 tools/gen_fonts_css.py 生成，请勿手改）
+   Inter / Source Serif 4 / IBM Plex Mono 均为 SIL OFL 1.1，授权文本见 claude-docs/fonts/OFL-*.txt
+   ========================================================================== */
+
+/* 中文引号：用本机苹方的全角字形（fwid），只接管 U+201C-201D */
+@font-face {
+  font-family: "ClaudeDocs CJK Quote";
+  src: local("PingFangSC-Regular");
+  font-style: normal;
+  font-weight: 1 449;
+  font-display: swap;
+  unicode-range: U+201C-201D;
+  font-feature-settings: "fwid" 1;
+}
+@font-face {
+  font-family: "ClaudeDocs CJK Quote";
+  src: local("PingFangSC-Medium");
+  font-style: normal;
+  font-weight: 450 549;
+  font-display: swap;
+  unicode-range: U+201C-201D;
+  font-feature-settings: "fwid" 1;
+}
+@font-face {
+  font-family: "ClaudeDocs CJK Quote";
+  src: local("PingFangSC-Semibold");
+  font-style: normal;
+  font-weight: 550 1000;
+  font-display: swap;
+  unicode-range: U+201C-201D;
+  font-feature-settings: "fwid" 1;
+}
+
+/* 中文加粗：正文 strong 的中文部分固定用苹方 Semibold，与拉丁字重解耦 */
+@font-face {
+  font-family: "ClaudeDocs CJK Strong";
+  src: local("PingFangSC-Semibold");
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+00B7, U+2014, U+2026, U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
+/* 正文：Inter（完整可变字体，opsz + wght） */
+@font-face {
+  font-family: "ClaudeDocs Inter";
+  src: url("claude-docs/fonts/inter-roman.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00B6, U+00B8-2013, U+2015-201B, U+201E-2025, U+2027-2E7F, U+FB00-FB06, U+FEFF, U+FFFD;
+  size-adjust: 96%;
+}
+@font-face {
+  font-family: "ClaudeDocs Inter";
+  src: url("claude-docs/fonts/inter-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00B6, U+00B8-2013, U+2015-201B, U+201E-2025, U+2027-2E7F, U+FB00-FB06, U+FEFF, U+FFFD;
+  size-adjust: 96%;
+}
+
+/* 标题：Source Serif 4（可变 opsz + wght） */
+@font-face {
+  font-family: "ClaudeDocs Source Serif";
+  src: url("claude-docs/fonts/ss4-italic-latin-ext.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "ClaudeDocs Source Serif";
+  src: url("claude-docs/fonts/ss4-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0000-00B6, U+00B8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2013, U+2015-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "ClaudeDocs Source Serif";
+  src: url("claude-docs/fonts/ss4-normal-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "ClaudeDocs Source Serif";
+  src: url("claude-docs/fonts/ss4-normal-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0000-00B6, U+00B8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2013, U+2015-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  size-adjust: 107%;
+}
+
+/* 代码：IBM Plex Mono（静态 400/500/600 + 400 斜体；代码里引号保持等宽，不挖标点） */
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-400-italic-latin-ext.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-400-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-400-normal-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-400-normal-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-500-normal-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-500-normal-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-600-normal-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "ClaudeDocs Plex Mono";
+  src: url("claude-docs/fonts/plexmono-600-normal-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+   Claude Docs —— 亮色 token
+   数值依据 docs/design-spec.md（站点 platform.claude.com/docs 的「未主题化」中性灰配色）。
+   约定：
+   - 会叠在其他面上的 fill / border / 半透明背景一律写带 alpha 的原值；
+   - 必须不透明的只有 --bg-color、侧栏、代码卡片、弹层这类「底面」；
+   - 分片（10…50）里不写字面颜色，全部引用这里的变量。
+   ========================================================================== */
+:root {
+  /* ---- 底面（不透明） ---- */
+  --claude-bg: #ffffff;
+  --claude-surface-code: #ffffff;          /* 代码卡片 */
+  --claude-surface-popover: #ffffff;       /* 弹层、下拉、对话框 */
+  --claude-surface-sidebar: #ffffff;       /* 侧栏与页面同色，只靠右边线区分 */
+
+  /* ---- 文字 ---- */
+  --claude-text: #666666;                  /* 正文（站点 text-secondary #0009） */
+  --claude-text-strong: #191919;           /* 标题、th、alert 文字（text-primary #000000e6） */
+  --claude-text-emphasis: #404040;         /* 源码模式的代码文字（40-ui .cm-s-typora-default .cm-comment / .cm-code） */
+  --claude-text-muted: #888888;            /* 行号、删除线、语法字符（text-muted #0007） */
+  --claude-text-label: #666666;            /* 代码卡片标签栏文字（text-stays-secondary） */
+
+  /* ---- 线（带 alpha） ---- */
+  --claude-border: rgba(0, 0, 0, 0.08);            /* #00000014：表格行线、侧栏分割线、kbd */
+  --claude-border-card: rgba(0, 0, 0, 0.08);       /* 代码卡片、表格外框、标签栏分割线 */
+  --claude-border-line: rgba(0, 0, 0, 0.10);       /* hr、blockquote 左线 */
+  --claude-border-strong: rgba(11, 11, 11, 0.20);  /* 虚线框、拖拽占位 */
+
+  /* ---- 填充（带 alpha） ---- */
+  --claude-fill-subtle: rgba(11, 11, 11, 0.05);    /* 表头、neutral alert、kbd、YAML */
+  --claude-fill-hover: rgba(0, 0, 0, 0.05);        /* 行内 code 底、hover 行（#0000000d） */
+  --claude-fill-selected: rgba(0, 0, 0, 0.10);     /* 当前项、激活 tab（#0000001a） */
+  --claude-fill-primary: #191919;                  /* 大纲指示条、主按钮 */
+  --claude-on-primary: #ffffff;
+
+  /* ---- 强调色 ---- */
+  --claude-accent: #1757ac;                        /* 链接 */
+  --claude-accent-fill: #257de0;                   /* 复选框、焦点环 */
+  --claude-accent-bg: rgba(37, 125, 224, 0.12);    /* IMPORTANT alert 底 */
+  --claude-accent-text: #1757ac;                   /* IMPORTANT alert 文字 */
+  --claude-warning-bg: rgba(251, 179, 21, 0.12);
+  --claude-warning-text: #895902;
+  --claude-danger-bg: rgba(220, 60, 61, 0.12);
+  --claude-danger-text: #a42528;
+  --claude-success-bg: rgba(16, 161, 34, 0.14);   /* 备用（design-spec 表中标为备用，当前未引用） */
+  --claude-success-text: #006c10;                  /* 备用 */
+  --claude-brand: #d97757;                         /* 品牌陶土色，备用，当前未引用 */
+
+  /* ---- 高亮、选区、搜索 ---- */
+  --claude-mark-bg: rgba(251, 179, 21, 0.33);
+  --claude-mark-text: currentColor;
+  --claude-mark-link: #1757ac;                     /* 高亮里的链接、脚注引用 */
+  --claude-selection: #c9dff7;
+  --claude-code-selection: #c9dff7;
+  --claude-search-hit-bg: rgba(251, 179, 21, 0.33);
+  --claude-search-hit-text: currentColor;
+  --claude-scrollbar: rgba(11, 11, 11, 0.35);
+
+  /* ---- 代码（GitHub Light，取自站点 Shiki 输出） ---- */
+  --claude-code-fg: #1f2328;
+  --claude-code-keyword: #cf222e;
+  --claude-code-operator: #cf222e;
+  --claude-code-string: #0a3069;
+  --claude-code-number: #0550ae;
+  --claude-code-atom: #0550ae;
+  --claude-code-comment: #6e7781;
+  --claude-code-def: #8250df;
+  --claude-code-variable: #1f2328;
+  --claude-code-variable-2: #1f2328;
+  --claude-code-type: #953800;
+  --claude-code-builtin: #0550ae;
+  --claude-code-property: #1f2328;
+  --claude-code-json-key: #116329;
+  --claude-code-tag: #116329;
+  --claude-code-bracket: #1f2328;
+  --claude-code-attribute: #0550ae;
+  --claude-code-meta: #8250df;
+  --claude-code-qualifier: #8250df;
+  --claude-code-header: #0550ae;
+  --claude-code-quote: #116329;
+  --claude-code-link: #0a3069;
+  --claude-code-hr: #6e7781;
+  --claude-code-error: #82071e;
+  --claude-code-negative: #82071e;
+  --claude-code-positive: #116329;
+  --claude-code-linenumber: rgba(0, 0, 0, 0.467);
+  --claude-code-matching-bracket-bg: rgba(0, 0, 0, 0.10);
+
+  /* ---- 字体 ---- */
+  --claude-font-sans: "ClaudeDocs CJK Quote", "ClaudeDocs Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --claude-font-serif: "ClaudeDocs CJK Quote", "ClaudeDocs Source Serif", "PingFang SC", ui-serif, Georgia, "Hiragino Sans GB", "Noto Sans CJK SC", serif;
+  --claude-font-strong: "ClaudeDocs CJK Quote", "ClaudeDocs Inter", "ClaudeDocs CJK Strong", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --claude-font-mono: "ClaudeDocs Plex Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+
+  /* ---- 字重（直接写 font-weight，不用 font-variation-settings） ---- */
+  --claude-weight-body: 400;
+  --claude-weight-heading: 520;
+  --claude-weight-th: 580;
+  --claude-weight-strong: 600;             /* alert 标题、summary、定义名等 UI 加粗 */
+  --claude-weight-strong-latin: 500;       /* 正文 strong 的拉丁部分：站点 strong 实际渲染为 medium；中文经 CJK Strong face 固定 Semibold */
+  --claude-weight-ui-active: 500;          /* 大纲、文件树当前项 */
+
+  /* ---- 节奏 ---- */
+  --claude-flow: 1.125rem;                 /* 1rem × 1.6/1.4：行高 1.6 下的块间距基准 */
+  --claude-line-height: 1.6;
+  --claude-font-smoothing: auto;           /* 亮色让中文 #666 不发虚 */
+  --claude-radius: 8px;
+  --claude-radius-card: 12px;
+
+  /* ---- 代码块（站点 13px / 19px，按 15px 根字号换算成 rem） ---- */
+  --claude-code-size: .8667rem;
+  --claude-code-leading: 1.4615;
+  --claude-code-gutter: calc(2 * .6 * var(--claude-code-size) + 1rem);   /* 行号列：两位数字（Plex Mono 字宽 .6em）+ 左右内边距 */
+
+  /* ---- 版心（站点 article.lg:max-w-4xl.lg:p-8；编辑区、导出、源码模式共用） ---- */
+  --claude-page-width: 64rem;              /* 用户要求加宽：1024px（16px 根字号），含左右内边距，正文列 960px；用 rem 写，随「自定义字号」等比缩放 */
+  --claude-page-padding-x: 2rem;
+
+  /* ---- 原生控件配色：复选框、输入框等表单控件按此绘制 ---- */
+  --claude-color-scheme: light;
+
+  /* ---- Typora 原生变量 ----
+     能对应上 --claude-* 的一律引用（Typora 用 getComputedStyle 读取，拿到的是替换后的值）；
+     --bg-color 保持字面值：Typora 原生代码会把它缓存成冷启动时的窗口底色。 */
+  --bg-color: #ffffff;
+  --text-color: var(--claude-text-strong);
+  --side-bar-bg-color: var(--claude-surface-sidebar);
+  --control-text-color: var(--claude-text);
+  --control-text-hover-color: var(--claude-text-strong);
+  --item-hover-bg-color: var(--claude-fill-hover);
+  --item-hover-text-color: inherit;
+  --active-file-bg-color: var(--claude-fill-selected);
+  --active-file-text-color: var(--claude-text-strong);
+  --active-file-border-color: transparent;
+  --window-border: 1px solid rgba(0, 0, 0, 0.08);
+  --border-color: #ebebeb;
+  --primary-color: var(--claude-accent-fill);
+  --primary-btn-border-color: var(--claude-fill-primary);
+  --primary-btn-text-color: var(--claude-on-primary);
+  --focus-ring-color: var(--claude-accent-fill);
+  --select-text-bg-color: var(--claude-selection);
+  --select-text-font-color: auto;
+  --md-char-color: var(--claude-text-muted);
+  --meta-content-color: var(--claude-text-muted);
+  --heading-char-color: #cecece;
+  --blur-text-color: #cecece;
+  --search-select-bg-color: #fbb315;
+  --search-select-text-color: #191919;
+  --rawblock-edit-panel-bd: var(--claude-fill-subtle);
+  --panel-border-color: #cecece;
+  --drag-placeholder-color: #cecece;
+  --table-border-color: #cecece;
+  --active-toggle-btn-color: var(--claude-fill-selected);
+  --monospace: var(--claude-font-mono);
+
+  /* ---- mermaid ----
+     Typora 读取 --mermaid-theme 后去掉引号，把结果当作 mermaid 主题名：
+     - 内置名（default / neutral / base …）会忽略下面这些变量；
+     - 其他非空名（如 claude-docs）mermaid 不认识，会回落到 default，紫色节点不变；
+     - 空串时 Typora 改用 theme:"base"，并把 --node-fill 等变量作为 themeVariables 传入，只有这样配色和字体才会生效。
+     所以这里写空字符串 ""。 */
+  --mermaid-theme: "";
+  --mermaid-font-family: var(--claude-font-sans);
+  --mermaid-background: #ffffff;
+  --node-fill: #f3f3f3;
+  --cluster-fill: #fafafa;
+  --node-text-color: #191919;
+  --claude-print-mermaid-filter: none;     /* 亮色打印不处理；build.sh 生成暗色打印块时会剔掉这一行 */
+}
+
+/* ==========================================================================
+   10-base：正文基础排版
+   负责：html / body / #write 容器（版心、字体、颜色、行高、平滑、font-synthesis-weight）；
+   全局块间距体系（清零 base.css 的下外边距，统一用 margin-top 表达块与块的关系，
+   含 pre.md-fences、figure.md-table-fig、.md-alert、.md-math-block、details、.md-hr 的外边距）；
+   标题（含 h3–h6 的焦点标签）、段落、列表、blockquote、hr、链接、strong / em / del / mark / kbd、
+   图片、上下标、脚注、details / summary。
+   依据 docs/design-spec.md §0.2、§0.3、§1 c 节（站点 .prose[data-prose-spacing=lg] 分支）。
+
+   块间距的特异性约定：
+   - 间距规则一律写成 `#write :where(…)` / `#write > :where(…)`，特异性固定为 (1,0,0)：
+     足以压过 bootstrap / base.css / base-control.css 里不带 ID 的默认值，
+     又能让其他分片（例如 30-blocks 的 alert 内部间距 `#write div.md-alert > *`）用任意类选择器覆盖。
+   - 同为 (1,0,0) 的规则之间靠书写顺序决定先后，所以本文件里间距规则的顺序有意义，不要随意调换。
+   - 只在「流式上下文」里施加间距：#write 的直接子元素，以及 li、blockquote、details、
+     HTML 块容器的直接子元素。这样不会误伤 CodeMirror 的 pre.CodeMirror-line、mermaid 标签里的 <p>、
+     [TOC] 里的 p.md-toc-content 等内部结构。
+   - .md-alert 本身的外边距在这里给；alert 内部的块间距归 30-blocks（#write div.md-alert > *，1,1,1），
+     这里不再重复，以免两处取值不同。
+   ========================================================================== */
+
+
+/* ---- 根元素 ---------------------------------------------------------------- */
+
+/* 站点 --cds-font-size-prose:.9375rem（15px）。全部尺寸用 rem，
+   Typora「自定义字号」会在 html 上写内联 font-size，整套排版随之缩放；
+   字体换成 sans 栈，让 UI 与站点导航一样用无衬线（覆盖 base.css 的 Helvetica Neue）；
+   color-scheme 跟随 token（亮 light / 暗 dark）：WebKit 按它绘制原生复选框、输入框，
+   暗色下未勾选的任务复选框不再是白色方块（页面底色由 base.css 的 html{background:var(--bg-color)} 决定，不受影响） */
+html {
+  font-size: 16px;               /* 用户要求比站点（15px）大一号；全部尺寸用 rem，整体等比放大 */
+  font-family: var(--claude-font-sans);
+  color-scheme: var(--claude-color-scheme);
+}
+
+/* Typora（macOS）冷启动时，原生代码会用偏好里缓存的上一次底色写 body 内联样式：
+   document.body.style.backgroundColor = …; document.body.style.setProperty('--bg-color', …)
+   只有通过菜单切换主题（setTheme）才会清掉。缓存色来自别的主题时（例如关着 Typora 切换了系统外观），
+   content 区会读到错误的 --bg-color。这里用 !important 钉住（压过非 important 的内联样式），
+   setTheme 读到正确的 body 底色后，也会把缓存改回本主题的颜色。 */
+body {
+  --bg-color: var(--claude-bg) !important;
+  background-color: var(--claude-bg) !important;
+}
+
+
+/* ---- #write 版心 ----------------------------------------------------------- */
+
+/* 站点 article.lg:max-w-4xl.lg:p-8 为 896px（正文列 832px）；按用户要求加宽到 64rem（16px 下 1024px，正文列 960px），
+   含左右各 2rem 内边距（base.css 全局 border-box）。
+   覆盖 base-control.css 的 #write{padding-left/right:30px}（同为 1,0,0，靠加载顺序）；
+   padding-top 不动（打字机模式要用 !important 改它）。
+   正文色 text-secondary、行高 1.6（中文友好，见 §0.3）、平滑方式由 token 区分亮暗；
+   font-synthesis-weight:none 防止苹方被合成加粗，但保留 font-synthesis-style 给中文 *强调* 合成斜体 */
+#write {
+  max-width: var(--claude-page-width);
+  padding-left: var(--claude-page-padding-x);
+  padding-right: var(--claude-page-padding-x);
+  font-family: var(--claude-font-sans);
+  font-weight: var(--claude-weight-body);
+  color: var(--claude-text);
+  line-height: var(--claude-line-height);
+  -webkit-font-smoothing: var(--claude-font-smoothing);
+  font-synthesis-weight: none;
+  overflow-wrap: break-word;
+}
+
+
+/* ==========================================================================
+   全局块间距（flow 节奏）：站点 margin-block-start 为 flow 的倍数、margin-block-end 为 0。
+   --claude-flow = 1.125rem（站点 15px × 1.6/1.4）。
+   ========================================================================== */
+
+/* hr 先归零外边距（bootstrap 给了上下 20px），左右缩进站点的 .375em；
+   上间距在下面的流式规则里按 2×flow 给，div.md-hr 和 .footnotes-area 里的 hr 保持 0 */
+#write :where(hr) {
+  margin: 0 .375em;
+}
+
+/* 1. 清零下外边距：base.css 给 p/h1–h6/.md-rawblock 上下 1rem、figure 1.2em、blockquote 1rem、
+      .md-alert 16px、li p .5rem，UA 给 ul/ol/pre/dl 1em；站点只用上间距，这里统一把下间距归零 */
+#write > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, details, figure, pre.md-fences, pre.md-meta-block,
+    .md-alert, .md-math-block, .md-rawblock, .md-htmlblock, .md-toc, .md-hr, hr, .footnotes, .footnotes-area, .md-diagram-panel),
+#write :where(li, blockquote, details, .md-htmlblock-container) > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl,
+    blockquote, details, figure, pre.md-fences, .md-alert, .md-math-block, .md-rawblock, .md-htmlblock, .md-toc, .md-hr, hr,
+    .md-diagram-panel) {
+  margin-bottom: 0;
+}
+
+/* base.css 的 #write li>figure:last-child{margin-bottom:.5rem}（1,1,2）单独压掉，列表项之间的距离交给 li + li */
+#write li > figure:last-child {
+  margin-bottom: 0;
+}
+
+/* 2. 普通块的上间距 = 1×flow：站点 p,ul,ol,dl,blockquote,pre,table,figure,details{margin-block-start:flow}；
+      Typora 特有的 alert、数学块、HTML 块、[TOC]、脚注定义、导出后的图表面板也按普通块处理 */
+#write > :where(p, ul, ol, dl, blockquote, details, figure, pre.md-fences, pre.md-meta-block, .md-alert, .md-math-block,
+    .md-rawblock, .md-htmlblock, .md-toc, .footnotes, .md-diagram-panel),
+#write :where(.md-htmlblock-container) > :where(p, ul, ol, dl, blockquote, details,
+    figure, pre.md-fences, .md-alert, .md-math-block, .md-rawblock, .md-htmlblock, .md-toc, .md-diagram-panel) {
+  margin-top: var(--claude-flow);
+}
+
+/* 分割线（编辑态 div.md-hr，导出态裸 hr）上间距 2×flow：站点 hr{margin-block:calc(flow * x-break) 0}，x-break=2；
+   导出 HTML 末尾的脚注区以 hr 开头，同样按分割线处理。
+   li 内的间距由 §6 统一为 .5rem，blockquote / details 内由 §7 统一（含分割线），这里和上一条都不再列出它们 */
+#write > :where(.md-hr, hr, .footnotes-area),
+#write :where(.md-htmlblock-container) > :where(.md-hr, hr) {
+  margin-top: calc(var(--claude-flow) * 2);
+}
+
+/* 3. 标题上间距：站点 --_prose-h1-space 3、h2 2.5、h3 2、h4–h6 1.667（× flow） */
+#write :where(h1) {
+  margin-top: calc(var(--claude-flow) * 3);
+}
+
+/* h2：2.5×flow */
+#write :where(h2) {
+  margin-top: calc(var(--claude-flow) * 2.5);
+}
+
+/* h3：2×flow */
+#write :where(h3) {
+  margin-top: calc(var(--claude-flow) * 2);
+}
+
+/* h4–h6：1.667×flow */
+#write :where(h4, h5, h6) {
+  margin-top: calc(var(--claude-flow) * 1.667);
+}
+
+/* 4. 标题后的第一个块：站点 :is(h1…h6)+X{margin-block-start:calc(flow * .667)}；
+      Typora 里表格是 figure.md-table-fig、callout 是 .md-alert、<details> 在编辑态包在 .md-htmlblock 里 */
+#write :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol, dl, blockquote, details, figure, pre.md-fences, .md-alert,
+    .md-math-block, .md-htmlblock) {
+  margin-top: calc(var(--claude-flow) * .667);
+}
+
+/* 5. 列表、表格、分割线之后的块：站点 :is(ul,ol,dl)+X / table+X / hr+X 取 2×flow（x-break / x-after-table）；
+      导出 HTML 的表格只有 figure.table-figure（编辑态两个类都有），分割线是裸 hr */
+#write :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + * {
+  margin-top: calc(var(--claude-flow) * 2);
+}
+
+/* 后面接标题时取 max(2, 标题系数)：h3–h6 的系数不超过 2，上一条已满足；h1、h2 改回自己的 3 / 2.5 */
+#write :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + :where(h1) {
+  margin-top: calc(var(--claude-flow) * 3);
+}
+
+/* 同上，h2 取 2.5×flow */
+#write :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + :where(h2) {
+  margin-top: calc(var(--claude-flow) * 2.5);
+}
+
+/* 连续的脚注 / 链接定义（编辑态 div.footnotes）紧挨着排，与 base.css 的 .footnotes+.footnotes{margin-top:0} 一致 */
+#write :where(.footnotes + .footnotes) {
+  margin-top: 0;
+}
+
+/* HTML 块：外层 div.md-htmlblock 已经按块间距排好，容器里第一个元素（常见是 <details>）不再叠一层上间距 */
+#write :where(.md-htmlblock-container > :first-child) {
+  margin-top: 0;
+}
+
+/* 6. 列表项：站点 li{margin-block-start:calc(flow * .333)}，行高放大到 1.6 后改为固定 .5rem（§0.3），
+      第一项的上间距与 ul 的上间距折叠，所以只写 li + li */
+#write :where(li + li) {
+  margin-top: .5rem;
+}
+
+/* 列表项内部的段落、嵌套列表、代码块等也按 .5rem 排（Typora 的 li 总是包着 p）；
+   任务列表的 input 是绝对定位，不参与，留给 30-blocks 定位 */
+#write :where(li > :not(input)) {
+  margin-top: .5rem;
+}
+
+/* 列表项内第一个块贴顶；任务列表里 input 后面的那个 p 才是视觉上的第一块。
+   覆盖 base.css li>:first-child 之外，还要压过上面几条同特异性的规则（靠顺序） */
+#write :where(li > :not(input):first-child, li > input:first-child + *) {
+  margin-top: 0;
+}
+
+/* 7. blockquote 与 details 内部：站点盒内 --_prose-flow 降为 flow-base（.75 倍），这里统一 .75×flow */
+#write :where(blockquote, details) > * {
+  margin-top: calc(var(--claude-flow) * .75);
+}
+
+/* 盒内列表、表格、分割线之后：站点盒内 x-break / x-after-table 为 1.5，乘 .75 即 1.125×flow（与 alert 内部一致） */
+#write :where(blockquote, details) > :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + * {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 盒内分割线自身的上间距，同为 1.125×flow */
+#write :where(blockquote, details) > :where(.md-hr, hr) {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 盒内标题：站点盒内 h1–h6 一律取 h4 的 1.667，乘 .75 即 1.25×flow */
+#write :where(blockquote, details) > :where(h1, h2, h3, h4, h5, h6) {
+  margin-top: calc(var(--claude-flow) * 1.25);
+}
+
+/* 盒内第一个块贴顶（覆盖 base.css blockquote>:first-child 之外，也压过上面的标题 / 列表间距） */
+#write :where(blockquote, details) > :where(:first-child) {
+  margin-top: 0;
+}
+
+/* 8. 文档首块上间距为 0：站点 header 内首个 h1 为 0；(1,1,0) 压过上面所有 (1,0,0) 的间距规则 */
+#write > :first-child {
+  margin-top: 0;
+}
+
+/* 有 YAML front matter 时，它后面的第一个内容块也当作文档首块 */
+#write > pre.md-meta-block:first-child + * {
+  margin-top: 0;
+}
+
+/* 同时由 YAML 块的下外边距把正文隔开（取列表 / 表格之后的 2×flow）。
+   YAML 块的外边距只在这里给，30-blocks 只管它的外观 */
+#write > pre.md-meta-block:first-child {
+  margin-bottom: calc(var(--claude-flow) * 2);
+}
+
+
+/* ==========================================================================
+   标题
+   ========================================================================== */
+
+/* 站点 data-prose-heading-font=serif：h1–h6 全部用衬线、字重 520（暗色 480，见 token）、text-primary 色，无下边线 */
+#write :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--claude-font-serif);
+  font-weight: var(--claude-weight-heading);
+  color: var(--claude-text-strong);
+}
+
+/* h1：站点 --_prose-h1-size 1.75em、leading 1.25（覆盖 base.css 的 2rem） */
+#write h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+/* h2：1.375em / 1.25（覆盖 base.css 的 1.8rem） */
+#write h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+/* h3：1.125em / 1.3（覆盖 base.css 的 1.6rem） */
+#write h3 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+/* h4：1em / 1.3（覆盖 base.css 的 1.4rem） */
+#write h4 {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* h5：.875em / 1.3（覆盖 base.css 的 1.2rem） */
+#write h5 {
+  font-size: .875rem;
+  line-height: 1.3;
+}
+
+/* h6：同 h5 字号，但颜色是 text-secondary（站点 docs-prose 的 primary 规则不含 h6） */
+#write h6 {
+  font-size: .875rem;
+  line-height: 1.3;
+  color: var(--claude-text);
+}
+
+/* 标题里的加粗用 700：标题本身已经是 520，strong 的 600 拉不开层次（§0.3） */
+#write :is(h1, h2, h3, h4, h5, h6) :is(strong, b) {
+  font-weight: 700;
+  font-family: inherit;   /* 不用正文 strong 的无衬线字体栈，标题里的加粗保持衬线 */
+}
+
+/* h3–h6 获得焦点时左侧的「h3」小标签（base-control.css，0,1,2）：
+   不再用 left:-1.64rem 硬定位，改为贴在标题左缘外 .5rem（right:100% + .5rem），标签多宽都不会压到正文；
+   字体换成 sans、字号换成 rem，颜色仍取 Typora 的 --heading-char-color（token 里已按亮暗设好） */
+#write :is(h3, h4, h5, h6).md-focus::before {
+  left: auto;
+  right: calc(100% + .5rem);
+  padding: 1px 3px;
+  border-radius: 4px;
+  font-family: var(--claude-font-sans);
+  font-size: .6rem;
+  font-weight: var(--claude-weight-body);
+  font-style: normal;
+  line-height: 1;
+  color: var(--heading-char-color);
+}
+
+/* 标签与首行垂直居中：标签高 .6rem + 2px 内边距 + 2px 边框；h3 首行高 1.125rem × 1.3 = 1.4625rem */
+#write h3.md-focus::before {
+  top: calc((1.4625rem - .6rem) / 2 - 2px);
+}
+
+/* h4 首行高 1rem × 1.3 = 1.3rem */
+#write h4.md-focus::before {
+  top: calc((1.3rem - .6rem) / 2 - 2px);
+}
+
+/* h5、h6 首行高 .875rem × 1.3 = 1.1375rem（覆盖 base-control 给 h5/h6 的 top:0） */
+#write :is(h5, h6).md-focus::before {
+  top: calc((1.1375rem - .6rem) / 2 - 2px);
+}
+
+
+/* ==========================================================================
+   列表
+   ========================================================================== */
+
+/* 站点 ul,ol{padding-inline-start:2em}（UA 默认 40px） */
+#write :where(ul, ol) {
+  padding-left: 2em;
+}
+
+/* 站点 li{padding-inline-start:.5em}；任务列表项保持 Typora 的 padding-left:0（复选框靠负 margin 挂在左侧） */
+#write :where(li:not(.task-list-item)) {
+  padding-left: .5em;
+}
+
+/* 无序列表第一层 disc（站点 ul{list-style-type:disc}） */
+#write ul {
+  list-style-type: disc;
+}
+
+/* 第二层 circle（站点 ul>li>ul） */
+#write ul > li > ul {
+  list-style-type: circle;
+}
+
+/* 第三层及更深 square（站点 ul>li>ul>li>ul） */
+#write ul > li > ul > li > ul {
+  list-style-type: square;
+}
+
+/* 有序列表第一层 decimal */
+#write ol {
+  list-style-type: decimal;
+}
+
+/* 第二层 lower-alpha（站点 ol>li>ol） */
+#write ol > li > ol {
+  list-style-type: lower-alpha;
+}
+
+/* 第三层及更深 lower-roman（站点 ol>li>ol>li>ol） */
+#write ol > li > ol > li > ol {
+  list-style-type: lower-roman;
+}
+
+/* 标记色：站点 li::marker{color:var(--cds-prose-marker-color, text-secondary)}，
+   在 note/tip 这类文字更深的容器里也保持正文灰；彩色 alert 由 30-blocks 改回 currentColor，
+   专注模式下由 40-ui 改为跟随 li 的淡化色 */
+#write li::marker {
+  color: var(--claude-text);
+}
+
+
+/* ==========================================================================
+   引用块
+   ========================================================================== */
+
+/* 站点 blockquote{border-inline-start:4px solid border-line-muted;margin-inline:.5em 0;padding-inline-start:1em;
+   color:text-secondary}，无背景。上下外边距由上面的块间距体系给（覆盖 base.css 的 margin:1rem 0 和 UA 的 40px） */
+#write blockquote {
+  margin-left: .5em;
+  margin-right: 0;
+  padding: 0 0 0 1em;
+  border-left: 4px solid var(--claude-border-line);
+  background: transparent;
+  color: var(--claude-text);
+}
+
+
+/* ==========================================================================
+   分割线
+   ========================================================================== */
+
+/* 站点 hr{border:0;border-block-start:1px solid border-line-muted}；覆盖 bootstrap 的 1px #eee。
+   外边距见上面的块间距部分 */
+#write hr {
+  height: 0;
+  border-width: 1px 0 0;  /* 只留上边线；用 longhand 写，等价于 border:0 + border-top，便于 CSSOM 校验 */
+  border-style: solid;
+  border-color: var(--claude-border-line);
+  background: transparent;
+}
+
+
+/* ==========================================================================
+   链接
+   ========================================================================== */
+
+/* 站点 a{color:text-accent;text-decoration-line:underline;text-underline-offset:3px;
+   text-decoration-color:color-mix(currentColor 40%, transparent)}。下划线色用 currentColor 混色，
+   彩色 alert 把链接改成文字色时会自动跟随；用 longhand，避免 text-decoration 简写把颜色和粗细重置 */
+#write a {
+  color: var(--claude-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: color 60ms cubic-bezier(.165, .84, .44, 1), text-decoration-color 60ms cubic-bezier(.165, .84, .44, 1);
+}
+
+/* 站点 hover / focus 时下划线变为实色 currentColor */
+#write a:hover {
+  text-decoration-color: currentColor;
+}
+
+
+/* ==========================================================================
+   行内强调
+   ========================================================================== */
+
+/* 站点 strong 名义上是 600，但 .docs-prose 把它压到 medium：拉丁实际渲染为 wght 500（暗 460）。
+   中文 500 和 400 几乎看不出差别，所以字体栈里加一个只覆盖中文的 CJK Strong face，固定用苹方 Semibold。
+   颜色 color-mix(in oklab, currentColor 50%, text-primary)：正文里约为 #404040，在标题、alert、链接里也能跟随所在文字色 */
+#write :is(strong, b) {
+  font-weight: var(--claude-weight-strong-latin);
+  font-family: var(--claude-font-strong);
+  color: color-mix(in oklab, currentColor 50%, var(--claude-text-strong));
+}
+
+/* 表头里的加粗：站点用 :not(th *) 排除了表头，字重、字体与表头一致（580 / 540）；
+   表头本身已是 text-primary，再混色没有意义，颜色也直接继承（§0.3） */
+#write th :is(strong, b) {
+  font-weight: inherit;
+  font-family: inherit;
+  color: inherit;
+}
+
+/* 本身已加粗的 summary、定义名、alert 标题里，再嵌套的加粗沿用外层字重，不会反而变细 */
+#write :is(summary, .md-def-name, .md-alert-text) :is(strong, b) {
+  font-weight: inherit;
+  font-family: inherit;
+}
+
+/* 站点 em,i{font-style:italic}；拉丁用 Inter / Source Serif 的真斜体，中文靠合成斜体（#write 上没关 font-synthesis-style） */
+#write :is(em, i) {
+  font-style: italic;
+}
+
+/* 站点删除线：文字保持正文色，线色 text-muted */
+#write :is(del, s) {
+  text-decoration-color: var(--claude-text-muted);
+}
+
+/* 站点 mark{background:bg-highlight;border-radius:2px;padding-inline:.125em}；覆盖 base.css 的 #ff0 / #000。
+   文字色亮色为 currentColor，暗色取 text-strong（原站正文灰在黄底上对比度不足，见 tokens-dark） */
+#write mark {
+  padding: 0 .125em;
+  border-radius: 2px;
+  background: var(--claude-mark-bg);
+  color: var(--claude-mark-text);
+}
+
+/* 光标进入 ==高亮== 时露出的 == 标记：base.css 写死 #000，暗色下看不见，改为跟随高亮文字色 */
+#write mark .md-meta {
+  color: inherit;
+}
+
+/* 高亮里的链接与脚注引用：暗色 accent 在黄色底上对比度只有 3.38，改用更浅的蓝（亮色与 accent 相同）；
+   (1,1,2) 低于彩色 alert 的 (1,2,1)，alert 里仍跟随 alert 文字色 */
+#write mark :is(a, sup.md-footnote) {
+  color: var(--claude-mark-link);
+}
+
+/* 站点 kbd：mono .8125em、1px border、下边 2px、radius 8px、alpha-1 底、padding .0625em .375em；
+   覆盖 base.css 的白底、#adb3b9 边框、内外阴影和 #242729 文字色 */
+#write kbd {
+  margin: 0;
+  padding: .0625em .375em;
+  font-family: var(--claude-font-mono);
+  font-size: .8125em;
+  font-weight: var(--claude-weight-body);
+  font-variant-ligatures: none;
+  color: inherit;
+  background: var(--claude-fill-subtle);
+  border-width: 1px 1px 2px;  /* 下边 2px，模拟按键厚度 */
+  border-style: solid;
+  border-color: var(--claude-border);
+  border-radius: var(--claude-radius);
+  box-shadow: none;
+  vertical-align: baseline;
+}
+
+
+/* ==========================================================================
+   图片
+   ========================================================================== */
+
+/* 站点 img{max-width:100%;height:auto}，无圆角、无边框；height 交给 base.css 的 img:not([height]) */
+#write img {
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+/* 图片源码 ![]() 展开时的文字：base-control 写死 #5B469B 紫色，暗色下对比度不足，改用 Typora 的源码内容色 */
+#write .md-image > .md-meta {
+  color: var(--meta-content-color);
+}
+
+
+/* ==========================================================================
+   上下标与脚注
+   ========================================================================== */
+
+/* 站点 sup,sub{font-size:.75em;line-height:0}：不撑高行盒 */
+#write :is(sup, sub) {
+  font-size: .75em;
+  line-height: 0;
+}
+
+/* 脚注引用：去掉 base.css 的灰底（rgba(238,238,238,.7)）、#555 和圆角，改为站点的蓝色下划线链接样式。
+   编辑态 sup 里没有 <a>，下划线直接画在 sup 上 */
+#write sup.md-footnote {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--claude-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* 导出态 sup.md-footnote > a：颜色跟随 sup，自己不再画下划线（sup 的下划线会传递下来，避免叠出两条半透明线） */
+#write sup.md-footnote a {
+  color: inherit;
+  text-decoration-line: none;
+}
+
+/* 编辑态的脚注 / 链接定义块（div.footnotes）：base.css 给 .9rem + opacity .8，改为站点脚注区的 .875 字号和正文色 */
+#write .footnotes {
+  font-size: .875rem;
+  color: var(--claude-text);
+  opacity: 1;
+}
+
+/* 定义名 [^1]: 的字重：base-control 写 700，统一为 strong 字重 */
+#write .md-def-name {
+  font-weight: var(--claude-weight-strong);
+}
+
+/* 定义名前的 [ / [^：base-control 只写了 #C7C5C5，没有走变量，暗色下太亮；改用 Typora 的标记字符色 */
+#write .md-def-name::before {
+  color: var(--md-char-color);
+}
+
+/* 空定义的占位提示：base-control 写死 #ddd，同样改用标记字符色 */
+#write .md-def-content > span:first-child:empty::after {
+  color: var(--md-char-color);
+}
+
+/* 导出 HTML 末尾的脚注区：站点 .footnotes{font-size:.875em;color:text-secondary}；覆盖 base.css 的 #888 和底部内边距 */
+#write .footnotes-area {
+  padding-bottom: 0;
+  font-size: .875em;
+  color: var(--claude-text);
+}
+
+/* 脚注区顶部的 hr 就是分隔线（颜色、粗细沿用上面的 hr 规则），和第一条脚注之间留出间距 */
+#write .footnotes-area > hr {
+  margin-bottom: .75em;
+}
+
+/* 每条脚注：base.css 给 .7em 会在 .875em 的基础上再缩一次，改回 1em；条目间距 .5em */
+#write .footnote-line {
+  margin-top: .5em;
+  font-size: 1em;
+  color: var(--claude-text);
+}
+
+
+/* ==========================================================================
+   details / summary（HTML 块；站点同类组件见 facet-components 的 details 条目）
+   ========================================================================== */
+
+/* 站点 details：1px 边框、圆角 8px、内边距约 .5em .875em；这里按 §0.7 取 8px 16px，边框用卡片线色（暗色更清楚）。
+   上外边距由块间距体系给（1×flow），内部块间距 .75×flow */
+#write details {
+  padding: 8px 16px;
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* summary：strong 字重、text-primary 色，可点击 */
+#write summary {
+  cursor: pointer;
+  font-weight: var(--claude-weight-strong);
+  color: var(--claude-text-strong);
+}
+
+/* ==========================================================================
+   20-code.css —— 代码分片
+   负责：
+   - 行内 code（#write code）；
+   - 代码卡片 pre.md-fences：背景、边框、圆角、内边距、字体（外边距归 10-base）；
+     CodeMirror 初始化前（.mock-cm）与初始化后两种状态的文字起点对齐；
+   - 顶部语言标签栏（pre.md-fences::before）及常见语言的显示名映射；
+   - 行号分支（.md-fences-with-lineno）与 gutter；
+   - 自动换行关闭（#write.fences-no-line-wrapping）时的横向滚动；
+   - .cm-s-inner 语法高亮（GitHub Light / VS Code Dark+，全部走 --claude-code-* 变量）；
+   - CodeMirror 附属部件：gutter、filler、光标、选区、匹配括号；
+   - 语言输入框 .code-tooltip。
+   亮 / 暗只靠 tokens 切换，本文件不写模式判断。
+   特异性参照：base.css / base-control.css / mac.css / codemirror.css（Typora 1.14.15）。
+   ========================================================================== */
+
+
+/* ---------- 行内 code ---------- */
+
+/* 站点 .docs-prose :not(pre)>code：mono .9em、4px 圆角、fill-hover 底，屏幕上无边框；
+   颜色取 currentColor 与 text-strong 各半（站点 color-mix 写法），line-height:1 避免撑高行。
+   上下内边距由站点的 1px 改为 0：Plex Mono 的 hhea 内容区是 1.3em，比站点 anthropicMono 约高 .19em，
+   去掉上下 1px 抵消（WebKit 不支持字体声明里的 ascent-override）。
+   压过 base.css 的 code{}（0,0,1）。彩色 alert 内改 currentColor 由 30-blocks 覆盖 */
+#write code {
+  font-family: var(--claude-font-mono);
+  font-size: .9em;
+  line-height: 1;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--claude-fill-hover);
+  color: color-mix(in oklab, currentColor 50%, var(--claude-text-strong));
+  font-variant-ligatures: none;
+}
+
+/* HTML 块里手写的 <pre><code>：不套行内 code 的底色和内边距（站点 pre code 同样重置） */
+#write pre > code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+
+/* ---------- 代码卡片 pre.md-fences ---------- */
+
+/* 站点代码卡片 rounded-card border bg-surface-2：12px 圆角、1px 发丝边、16px 内边距；
+   mono 13px / 19px，关闭连字。图表与数学（.md-fences-advanced）不画卡片。
+   特异性 1,2,1：压过 .md-fences{font-size:.9rem;background:inherit}、
+   .md-fences.md-fences-with-lineno{padding-left:0} 和 .md-fences.mock-cm.md-fences-with-lineno。
+   不设 overflow:hidden：语言输入框挂在卡片右下角外侧 */
+#write pre.md-fences:not(.md-fences-advanced) {
+  background: var(--claude-surface-code);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius-card);
+  padding: 16px;
+  font-family: var(--claude-font-mono);
+  font-size: var(--claude-code-size);
+  line-height: var(--claude-code-leading);
+  color: var(--claude-code-fg);
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;  /* 站点全局 antialiased；代码是近黑色，不会像正文中文那样发虚 */
+  tab-size: 4;                          /* 与 Typora 默认 codeIndentSize=4 一致，mock-cm 的制表符宽度不跳变 */
+}
+
+/* 图表 / 数学块进入编辑态时露出的源码编辑器：沿用代码字号与行高，面板本身归 30-blocks。
+   只写在 .CodeMirror 上，不动 pre 的字号（.md-fences-math 渲染公式依赖 1em） */
+#write pre.md-fences.md-fences-advanced > .CodeMirror {
+  font-size: var(--claude-code-size);
+  line-height: var(--claude-code-leading);
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+
+/* 初始化后的编辑器默认前景（站点 .shiki 前景）；代码块、数学块、HTML 块的 .cm-s-inner 共用 */
+#write .CodeMirror.cm-s-inner {
+  color: var(--claude-code-fg);
+}
+
+/* base.css 的 .CodeMirror pre{padding:0 4px} 清零，让初始化后的文字起点与 mock-cm 一致，都在卡片 16px 处。
+   同时命中 CodeMirror 测量 paddingH 用的那个 pre，选区矩形的左右边界不会偏 4px */
+#write pre.md-fences .CodeMirror.cm-s-inner pre {
+  padding: 0;
+}
+
+/* 自动换行关闭：长行在 .CodeMirror-scroll 内横向滚动，.CodeMirror 自带 overflow:hidden，卡片不被撑宽。
+   与 codemirror.css 默认值相同，显式写出防止其他规则改动；mock-cm 状态由 base.css 的 overflow-x:auto 负责 */
+#write.fences-no-line-wrapping pre.md-fences .CodeMirror-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+
+/* ---------- 语言标签栏 ---------- */
+
+/* 站点卡片头部（语言名 + 下分割线）：贴住卡片上沿，左右撑满。
+   行高 1.8667rem（15px 根字号下 28px）：站点头部 py-1 里还有 28px 的复制按钮（h-control--sm），
+   头部高度由它撑起，4 + 28 + 4 + 1px 分割线；主题没有按钮，用行高还原同样的高度，文字垂直居中。
+   :where() 排除无语言、纯文本和图表 / 数学块，自身不增加特异性（1,1,2），常见语言的显示名映射因此能覆盖 content。
+   height:auto 压过 mac.css li>pre:first-child::before{height:0}，代码块位于列表项开头时不会被压扁 */
+#write pre.md-fences:where(:not([lang=""], [lang="text" i], [lang^="text " i], [lang="plaintext" i], [lang^="plaintext " i], [lang="txt" i], [lang^="txt " i], .md-fences-advanced))::before {
+  content: attr(lang);
+  display: block;
+  height: auto;
+  margin: -16px -16px 16px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--claude-border-card);
+  font: 400 .8rem/1.8667rem var(--claude-font-sans);
+  color: var(--claude-text-label);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 行号分支：卡片左内边距是 8px，标签栏左侧负 margin 同步收窄，仍从卡片左缘画到右缘。
+   只有上面那条规则会生成 ::before，这里不必重复排除列表（1,2,2 压过 1,1,2） */
+#write pre.md-fences.md-fences-with-lineno::before {
+  margin-left: -8px;
+}
+
+/* 行号分支的 mock-cm 状态：左内边距预留了 gutter 宽度（见下文），标签栏负 margin 取同一个值 */
+#write pre.md-fences.mock-cm.md-fences-with-lineno::before {
+  margin-left: calc(-8px - var(--claude-code-gutter) - 1px);
+}
+
+/* 常见语言的显示名（站点标签用正式名称）。lang 属性选择器加 i 不区分大小写；
+   ^="x " 兼容 ```python {.numberLines} 这类带选项的 info string。其余语言回落到 attr(lang) */
+#write pre.md-fences:is([lang="python" i], [lang^="python " i], [lang="py" i], [lang^="py " i])::before { content: "Python"; }
+#write pre.md-fences:is([lang="typescript" i], [lang^="typescript " i], [lang="ts" i], [lang^="ts " i])::before { content: "TypeScript"; }
+#write pre.md-fences:is([lang="javascript" i], [lang^="javascript " i], [lang="js" i], [lang^="js " i])::before { content: "JavaScript"; }
+#write pre.md-fences:is([lang="json" i], [lang^="json " i])::before { content: "JSON"; }
+#write pre.md-fences:is([lang="bash" i], [lang^="bash " i], [lang="sh" i], [lang^="sh " i], [lang="shell" i], [lang^="shell " i], [lang="zsh" i], [lang^="zsh " i])::before { content: "Shell"; }
+#write pre.md-fences:is([lang="yaml" i], [lang^="yaml " i], [lang="yml" i], [lang^="yml " i])::before { content: "YAML"; }
+#write pre.md-fences:is([lang="html" i], [lang^="html " i])::before { content: "HTML"; }
+#write pre.md-fences:is([lang="css" i], [lang^="css " i])::before { content: "CSS"; }
+#write pre.md-fences:is([lang="sql" i], [lang^="sql " i])::before { content: "SQL"; }
+#write pre.md-fences:is([lang="go" i], [lang^="go " i], [lang="golang" i], [lang^="golang " i])::before { content: "Go"; }
+#write pre.md-fences:is([lang="rust" i], [lang^="rust " i], [lang="rs" i], [lang^="rs " i])::before { content: "Rust"; }
+#write pre.md-fences:is([lang="java" i], [lang^="java " i])::before { content: "Java"; }
+#write pre.md-fences:is([lang="c" i], [lang^="c " i])::before { content: "C"; }
+#write pre.md-fences:is([lang="cpp" i], [lang^="cpp " i], [lang="c++" i], [lang^="c++ " i])::before { content: "C++"; }
+#write pre.md-fences:is([lang="markdown" i], [lang^="markdown " i], [lang="md" i], [lang^="md " i])::before { content: "Markdown"; }
+#write pre.md-fences:is([lang="diff" i], [lang^="diff " i])::before { content: "Diff"; }
+#write pre.md-fences:is([lang="toml" i], [lang^="toml " i])::before { content: "TOML"; }
+#write pre.md-fences:is([lang="xml" i], [lang^="xml " i])::before { content: "XML"; }
+#write pre.md-fences:is([lang="dockerfile" i], [lang^="dockerfile " i])::before { content: "Dockerfile"; }
+
+
+/* ---------- 行号分支 ---------- */
+
+/* 开启行号时卡片左内边距收到 8px，gutter 紧随其后（1,3,1，压过 base.css 的 0 / 8px） */
+#write pre.md-fences.md-fences-with-lineno:not(.md-fences-advanced) {
+  padding-left: 8px;
+}
+
+/* CodeMirror 初始化前没有 gutter，左内边距直接预留 gutter 宽度：
+   8px + 两位数字列 --claude-code-gutter（2 × .6em × 代码字号，等宽数字约 .6em，加 1rem 间距）+ CodeMirror 计算时的 1px。
+   100 行以上的代码块初始化后会再右移一个数字宽，属可接受的近似 */
+#write pre.md-fences.mock-cm.md-fences-with-lineno:not(.md-fences-advanced) {
+  padding-left: calc(8px + var(--claude-code-gutter) + 1px);
+}
+
+/* gutter 列至少容纳两位行号：CodeMirror 按 gutter 实测宽度确定行号列宽，
+   这样 1–99 行的代码块列宽固定，与上面 mock-cm 预留的宽度是同一个变量 --claude-code-gutter */
+#write pre.md-fences .cm-s-inner .CodeMirror-linenumbers {
+  min-width: var(--claude-code-gutter);
+}
+
+/* 行号：右对齐、text-muted 色，与代码间距 1rem（padding-right，计入 CodeMirror 的列宽计算）。
+   box-sizing 改回 content-box：base.css 的 *{border-box} 会让 padding 吃掉 CodeMirror 写入的内容宽度，
+   数字溢出后变成左对齐。压过 codemirror.css 的 padding 0 3px 0 5px、#999 与 base-control 的 padding-left:6px */
+#write .cm-s-inner .CodeMirror-linenumber {
+  box-sizing: content-box;
+  padding: 0 1rem 0 0;
+  min-width: 0;
+  text-align: right;
+  color: var(--claude-code-linenumber);
+}
+
+
+/* ---------- CodeMirror 附属部件 ---------- */
+
+/* gutter 无右边线（覆盖 codemirror.css 的 1px #ddd）。
+   背景用 inherit 而不是 transparent：沿 .CodeMirror-scroll → .CodeMirror 继承到卡片底色，看起来与透明相同；
+   关闭自动换行横向滚动时，固定的 gutter 仍能遮住从下面滚过的代码 */
+#write .cm-s-inner .CodeMirror-gutters {
+  border-right: 0;
+  background: inherit;
+}
+
+/* filler 默认 #fff，暗色下会在右下角露出白块 */
+#write .cm-s-inner .CodeMirror-gutter-filler,
+#write .cm-s-inner .CodeMirror-scrollbar-filler {
+  background: transparent;
+}
+
+/* 光标与代码前景同色；覆盖 base-control 的 .CodeMirror div.CodeMirror-cursor{1px solid #000}（0,2,1） */
+#write .cm-s-inner .CodeMirror-cursor {
+  border-left: 1px solid var(--claude-code-fg);
+}
+
+/* 多光标的次光标：覆盖 base-control 写死的 silver */
+#write .cm-s-inner div.CodeMirror-secondarycursor {
+  border-left-color: var(--claude-text-muted);
+}
+
+/* 代码选区：base-control 用 --select-text-bg-color 并带 !important，这里也必须 !important。
+   暗色用 VS Code Dark+ 的选区色（--claude-code-selection）。
+   排除 .cm-search-hit，保留「当前搜索命中」的 --search-select-* 配色 */
+#write .cm-s-inner .CodeMirror-selected:not(.cm-search-hit),
+#write .cm-s-inner .CodeMirror-selectedtext:not(.cm-search-hit) {
+  background: var(--claude-code-selection) !important;
+}
+
+/* 匹配括号：替换 codemirror.css 的 #0f0，只加底色、文字色不变。
+   不用 !important，放在语法高亮之前：没有 token 类的括号回到前景色，带 token 类的括号由后面同特异性的规则保留原色 */
+#write .cm-s-inner .CodeMirror-matchingbracket {
+  color: inherit;
+  background: var(--claude-code-matching-bracket-bg);
+}
+
+
+/* ---------- 语法高亮（站点 Shiki → CodeMirror 5，见 design-spec §1 d） ---------- */
+
+/* 关键字：GitHub lk / Dark+ d4 */
+#write .cm-s-inner .cm-keyword {
+  color: var(--claude-code-keyword);
+}
+
+/* 运算符：GitHub lk；Dark+ 无专门色，回到前景 */
+#write .cm-s-inner .cm-operator {
+  color: var(--claude-code-operator);
+}
+
+/* 字符串、模板串和正则：l3 / dn（CM 区分不出正则，统一用字符串色） */
+#write .cm-s-inner .cm-string,
+#write .cm-s-inner .cm-string-2 {
+  color: var(--claude-code-string);
+}
+
+/* 数字：l1 / di */
+#write .cm-s-inner .cm-number {
+  color: var(--claude-code-number);
+}
+
+/* true / null / None 等常量：l1 / d4；.cm-constant 是 Typora 写死 #268bd2 的同类 token，一并接管 */
+#write .cm-s-inner .cm-atom,
+#write .cm-s-inner .cm-constant {
+  color: var(--claude-code-atom);
+}
+
+/* 注释：lg / d7，不加斜体（两套站点主题都不斜） */
+#write .cm-s-inner .cm-comment {
+  color: var(--claude-code-comment);
+}
+
+/* 函数、类的定义名：li / dt；.cm-defined 是 Typora 写死 #b58900 的同类 token */
+#write .cm-s-inner .cm-def,
+#write .cm-s-inner .cm-defined {
+  color: var(--claude-code-def);
+}
+
+/* 普通标识符：亮色即前景，暗色 dc */
+#write .cm-s-inner .cm-variable {
+  color: var(--claude-code-variable);
+}
+
+/* 局部变量、参数：dc */
+#write .cm-s-inner .cm-variable-2 {
+  color: var(--claude-code-variable-2);
+}
+
+/* 类型、类名：lj / d2（CM 5.26 用 variable-3，新版用 type） */
+#write .cm-s-inner .cm-variable-3,
+#write .cm-s-inner .cm-type {
+  color: var(--claude-code-type);
+}
+
+/* 内置函数（print 等）：l1 / dt */
+#write .cm-s-inner .cm-builtin {
+  color: var(--claude-code-builtin);
+}
+
+/* 成员访问、CSS 属性名：dc */
+#write .cm-s-inner .cm-property {
+  color: var(--claude-code-property);
+}
+
+/* JSON 键：CM json 模式给键同时加 string 和 property 两个类（0,3,0 压过上面两条），对应 l5 / dc */
+#write .cm-s-inner .cm-string.cm-property {
+  color: var(--claude-code-json-key);
+}
+
+/* XML / HTML 标签名：l5 / d4 */
+#write .cm-s-inner .cm-tag {
+  color: var(--claude-code-tag);
+}
+
+/* 尖括号 < > </：CM 给它们同时加 tag 和 bracket 两个类，本条放在 .cm-tag 之后才能生效（d9 灰） */
+#write .cm-s-inner .cm-bracket {
+  color: var(--claude-code-bracket);
+}
+
+/* 属性名：l1 / dc */
+#write .cm-s-inner .cm-attribute {
+  color: var(--claude-code-attribute);
+}
+
+/* 装饰器、预处理指令 */
+#write .cm-s-inner .cm-meta {
+  color: var(--claude-code-meta);
+}
+
+/* CSS 类选择器等 */
+#write .cm-s-inner .cm-qualifier {
+  color: var(--claude-code-qualifier);
+}
+
+/* 代码块里 markdown 的标题：加粗，覆盖 codemirror.css 的 #00f 与 700 */
+#write .cm-s-inner .cm-header {
+  color: var(--claude-code-header);
+  font-weight: var(--claude-weight-strong);
+}
+
+/* markdown 引用 */
+#write .cm-s-inner .cm-quote {
+  color: var(--claude-code-quote);
+}
+
+/* markdown 链接（下划线沿用 codemirror.css 的 .cm-link） */
+#write .cm-s-inner .cm-link {
+  color: var(--claude-code-link);
+}
+
+/* markdown 分割线 */
+#write .cm-s-inner .cm-hr {
+  color: var(--claude-code-hr);
+}
+
+/* 错误与非法字符：覆盖 codemirror.css 未限定作用域的 color:red */
+#write .cm-s-inner .cm-error,
+#write .cm-s-inner .cm-invalidchar {
+  color: var(--claude-code-error);
+}
+
+/* diff 删除行：覆盖 codemirror.css 的 #d44 */
+#write .cm-s-inner .cm-negative {
+  color: var(--claude-code-negative);
+}
+
+/* diff 新增行：覆盖 codemirror.css 的 #292 */
+#write .cm-s-inner .cm-positive {
+  color: var(--claude-code-positive);
+}
+
+/* 不匹配的括号：错误色，替换 #f22。span 让特异性到 1,2,1，带 token 类的括号也能被标红 */
+#write .cm-s-inner span.CodeMirror-nonmatchingbracket {
+  color: var(--claude-code-error);
+}
+
+
+/* ---------- 语言输入框 .code-tooltip ---------- */
+
+/* 挂在卡片右下角外侧的语言输入框：弹层底色、1px 卡片边、8px 圆角、去阴影，字体与标签栏一致。
+   覆盖 base-control 的 .code-tooltip{background:inherit;border-radius:2px;box-shadow;font-size:.8em} 与
+   .md-fences .code-tooltip{padding:0 20px}。图表块的输入框也走这条，位置保持 Typora 默认 */
+#write pre.md-fences > .code-tooltip {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  box-shadow: none;
+  padding: 0 8px;
+  font-family: var(--claude-font-sans);
+  font-size: .8rem;
+  color: var(--claude-text);
+}
+
+/* 普通代码卡片：右缘与卡片外边框对齐（right:0 只到 padding 盒），上缘离卡片下边框 4px。
+   不用默认的 bottom:-2.5em：加了边框后输入框会压住卡片下边线 */
+#write pre.md-fences:not(.md-fences-advanced) > .code-tooltip {
+  top: calc(100% + 1px + 4px);
+  bottom: auto;
+  right: -1px;
+}
+
+/* 输入框本身不再画聚焦边框（base-control 用 --primary-color），聚焦态改由外框表示 */
+#write pre.md-fences > .code-tooltip .ty-input {
+  border-color: transparent;
+}
+
+/* 聚焦时外框换成强调色，相当于站点的焦点环 */
+#write pre.md-fences > .code-tooltip:focus-within {
+  border-color: var(--claude-accent-fill);
+}
+
+/* ==========================================================================
+   30-blocks.css —— 编辑区里的块级组件
+   负责（选择器一律以 #write 开头）：
+   - 表格 figure.md-table-fig > table.md-table：圆角外框、表头底色、行线，以及 .ty-table-edit 工具条；
+   - GitHub Alert div.md-alert 的内部样式：底色、文字、圆角、内边距、标题行、图标、内部块间距；
+   - 任务列表：复选框定位与配色、完成项删除线；
+   - YAML Front Matter pre.md-meta-block；
+   - [TOC] 目录块 .md-toc（仿站点右侧 "On this page"）；
+   - 数学块、HTML 块的编辑面板（.md-rawblock-*、.md-mathblock-panel、.md-htmlblock-panel）；
+   - 图表面板 .md-diagram-panel（mermaid / flow / sequence / math 围栏的预览）；
+   - HTML 注释 .md-comment。
+   不负责：这些块自身的外边距（由 10-base 的 flow 体系统一管理），代码卡片与语言输入框 .code-tooltip（20-code），
+   弹层类 UI（40-ui）。
+   亮 / 暗只通过 tokens 切换，本文件不写模式判断，也不写字面颜色。
+   ========================================================================== */
+
+
+/* ---- 表格 ------------------------------------------------------------------ */
+
+/* 表格规则都用 :where(:not(.md-grid-board …)) 排除表格工具条「调整表格」弹层里的网格 table.md-grid-board：
+   它挂在 figure 内的 .ty-table-edit 里，也在 #write 下，只靠 .md-reset（0,1,0）重置，会被下面的 (1,0,1) 规则撑大、加框。
+   :where() 不增加特异性，各规则之间的先后关系不变。 */
+
+/* 站点 :where(.prose) table：100% 宽，1px 外框加 8px 圆角；做圆角必须用 separate 模式。
+   (1,0,1) 压过 base.css 的 table{border-collapse:collapse}、figure>table 与 bootstrap 的同名规则。 */
+#write table:where(:not(.md-grid-board)) {
+  width: 100%;
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* 站点 th,td{padding:.4375em .75em;vertical-align:top}；行高按 §0.5 取 1.5（中文约 22.5px）。
+   border:0 先清空，行线在下面单独画（separate 模式下线要逐格写）。 */
+#write :is(th, td):where(:not(.md-grid-board *)) {
+  padding: .4375em .75em;
+  vertical-align: top;
+  line-height: 1.5;
+  border: 0;
+}
+
+/* 站点 th：alpha-1 灰底、加粗、text-primary 色；text-align 不写，保留 Typora 写在单元格上的对齐 */
+#write th {
+  background: var(--claude-fill-subtle);
+  font-weight: var(--claude-weight-th);
+  color: var(--claude-text-strong);
+}
+
+/* 表头左上角跟随外框圆角（8px 减去 1px 边框 = 7px），否则表头底色会从圆角里露出来 */
+#write table > thead > tr:first-child > th:first-child {
+  border-top-left-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 表头右上角，同上 */
+#write table > thead > tr:first-child > th:last-child {
+  border-top-right-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 站点 thead 下边线：1px --cds-border（覆盖 base.css 的 table tr th{border-bottom:0}） */
+#write thead > tr:last-child > :is(th, td) {
+  border-bottom: 1px solid var(--claude-border);
+}
+
+/* 站点 td:where(tbody>tr:not(:first-child)>td){border-block-start:1px solid var(--cds-border)}：
+   表体第二行起画上边线；没有斑马纹 */
+#write tbody > tr:not(:first-child) > :is(th, td):where(:not(.md-grid-board *)) {
+  border-top: 1px solid var(--claude-border);
+}
+
+/* 只有表头、没有表体行的表格：表头去掉下边线（否则和外框叠成双线） */
+#write table:not(:has(> tbody > tr)) > thead > tr:last-child > th {
+  border-bottom: 0;
+}
+
+/* 同上，表头同时占住下面两个圆角：左下 */
+#write table:not(:has(> tbody > tr)) > thead > tr:last-child > th:first-child {
+  border-bottom-left-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 同上：右下 */
+#write table:not(:has(> tbody > tr)) > thead > tr:last-child > th:last-child {
+  border-bottom-right-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 拖动行 / 列时 Typora 用 .typora-on-moving 画占位底色（base-control 0,1,1），
+   不能被上面 #write th 的表头底色盖掉 */
+#write .typora-on-moving > th,
+#write th.typora-on-moving {
+  background-color: var(--drag-placeholder-color);
+}
+
+/* §0.5：单元格里的 kbd 去掉底色，避免在表头的 alpha 底色上再叠一层 */
+#write :is(th, td) kbd {
+  background: transparent;
+}
+
+/* 表格上方的编辑工具条保持 base-control 的透明底：它绝对定位在表格上方，盖在上一块（常是标题）的下半部分，
+   给不透明底会抹掉那部分文字；给按钮单独加底也会挡住标题开头，所以这里不设背景 */
+
+
+/* ---- GitHub Alert ---------------------------------------------------------- */
+
+/* 站点 aside[data-cds=Aside]：无描边（覆盖 base.css 的 border-left:.25em solid #000）、12px 圆角、
+   py 12 / px 16、14px 文字；行高按 §0.6 取 1.6。底色和文字色走 --a-bg / --a-text，按类型切换。
+   外边距由 10-base 管。(1,1,0) 压过 base.css 的 .md-alert（0,1,0）和 .md-alert.md-alert-note 等（0,2,0）。 */
+#write .md-alert {
+  --a-bg: var(--claude-fill-subtle);
+  --a-text: var(--claude-text-strong);
+  border: 0;
+  border-radius: var(--claude-radius-card);
+  padding: 12px 16px;
+  font-size: .9333rem;
+  line-height: var(--claude-line-height);
+  background: var(--a-bg);
+  color: var(--a-text);
+}
+
+/* NOTE / TIP：站点 neutral Aside，alpha-1 灰底加 text-primary 文字（比正文深），链接保持蓝色 */
+#write .md-alert:is(.md-alert-note, .md-alert-tip) {
+  --a-bg: var(--claude-fill-subtle);
+  --a-text: var(--claude-text-strong);
+}
+
+/* IMPORTANT：对应站点 CSS 里的 accent 变体（ground-fill-accent，页面上未见实例，属推测） */
+#write .md-alert.md-alert-important {
+  --a-bg: var(--claude-accent-bg);
+  --a-text: var(--claude-accent-text);
+}
+
+/* WARNING：站点 <Warning>，ground-fill-warning 加 text-warning */
+#write .md-alert.md-alert-warning {
+  --a-bg: var(--claude-warning-bg);
+  --a-text: var(--claude-warning-text);
+}
+
+/* CAUTION：对应站点 CSS 里的 danger 变体（layers-1-danger，属推测） */
+#write .md-alert.md-alert-caution {
+  --a-bg: var(--claude-danger-bg);
+  --a-text: var(--claude-danger-text);
+}
+
+/* 彩色类型的链接：站点 [--cds-text-link-color:var(--cds-text-warning)] 等，链接跟随文字色；
+   下划线色由 10-base 的 color-mix(currentColor 40%) 自动跟随 */
+#write .md-alert:is(.md-alert-important, .md-alert-warning, .md-alert-caution) a {
+  color: inherit;
+}
+
+/* 彩色类型的行内 code：站点 [--cds-prose-code-color:currentColor]（pre 里的代码块不受影响） */
+#write .md-alert:is(.md-alert-important, .md-alert-warning, .md-alert-caution) :not(pre) > code {
+  color: inherit;
+}
+
+/* 彩色类型的列表标记：站点 [--cds-prose-marker-color:currentColor]；neutral 类型沿用 10-base 的 --claude-text */
+#write .md-alert:is(.md-alert-important, .md-alert-warning, .md-alert-caution) li::marker {
+  color: inherit;
+}
+
+/* 内部块间距：站点盒内 --_prose-flow 降为 .75 倍（11.25px），这里取 .75×flow；
+   下外边距一并清零，防止最后一块的 margin 和 alert 内边距叠加。
+   alert 内部间距只在本文件给（10-base 的流式上下文不含 .md-alert）；div.md-alert 让特异性到 (1,1,1)，
+   压过 10-base 对任意位置生效的 (1,0,0) 规则（标题上间距、标题后 .667、列表之后 2×flow 等）。 */
+#write div.md-alert > * {
+  margin-top: calc(var(--claude-flow) * .75);
+  margin-bottom: 0;
+}
+
+/* 内部第一个块（标题行所在的段落）贴顶 */
+#write div.md-alert > :first-child {
+  margin-top: 0;
+}
+
+/* 列表、表格、分割线之后：站点盒内 x-break / x-after-table 为 1.5，再乘盒内 flow 系数 .75，即 1.125×flow。
+   选择器与 10-base.css 正文的列表保持同步（导出态表格为 figure.table-figure、分割线为裸 hr） */
+#write div.md-alert > :is(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + * {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 分割线自身的上间距：站点 hr{margin-block:calc(flow * x-break) 0}，盒内同为 1.125×flow */
+#write div.md-alert > :is(.md-hr, hr) {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 盒内标题：站点盒内 h1–h6 一律取 h4 的 1.667，乘 .75 即 1.25×flow。
+   (1,1,2) 低于上面 > :first-child 的 (1,2,1)，盒内第一块仍然贴顶 */
+#write div.md-alert > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: calc(var(--claude-flow) * 1.25);
+}
+
+/* 标题行写在 span.md-alert-text 上：导出 HTML 里标题是普通文本，不走 ::after。
+   13px、strong 字重、颜色跟随 alert；覆盖 base.css 的 .9rem / 700 和 .md-alert-text-{type} 写死的 GitHub 五色 */
+#write .md-alert .md-alert-text {
+  font-size: .8667rem;
+  font-weight: var(--claude-weight-strong);
+  color: inherit;
+  letter-spacing: .01em;
+}
+
+/* 标题图标：约 16px（SVG 自带 1em 尺寸属性，CSS 覆盖之）、跟随文字色、与标题文字间距 .5em；
+   base.css 已设 position:relative，这里把 top 调到 .25em，让 16px 图标的中线对齐 13px 大写字母的中线 */
+#write .md-alert .md-alert-text svg {
+  width: 1.0667rem;
+  height: 1.0667rem;
+  fill: currentColor;
+  top: .25em;
+  margin-right: .5em;
+}
+
+/* 标题文字本身（::after 输出 data-text）只调间距：与展开时出现的 [!NOTE] 源码隔开，和图标间距一致 */
+#write .md-alert .md-alert-text-container::after {
+  margin-right: .5em;
+}
+
+
+/* ---- 任务列表 -------------------------------------------------------------- */
+
+/* 站点 li.task-list-item 不显示圆点；提高特异性，防止列表样式里的 list-style 把圆点带回来 */
+#write li.md-task-list-item {
+  list-style-type: none;
+}
+
+/* 复选框：定位保持 Typora 默认（absolute、top:0、margin-left:-1.2em）；尺寸固定为 .875em（正文约 13px），
+   margin-top 让它在 1.6 行高的首行里垂直居中（input 的 font 继承自 li，em 与 li 一致）。
+   (1,2,1) 压过 base.css 的 #write input[type=checkbox]（1,1,1）和 .md-task-list-item>input（0,1,1）。 */
+#write .md-task-list-item > input[type="checkbox"] {
+  width: .875em;
+  height: .875em;
+  margin-top: calc((var(--claude-line-height) * 1em - .875em) / 2);
+}
+
+/* 自绘复选框：Typora 的 WKWebView 不支持对原生复选框用 accent-color，已勾选时只画一个对勾、没有填充，
+   在亮暗两套主题里观感也不一致。改为站点中性风格：未勾选为 1px text-muted 圆角方框
+   （border-strong 对页面底只有 1.6–1.9，达不到控件边界 3:1），
+   勾选后用 fill-primary 填充（亮黑 / 暗白），对勾由 ::before 的两条边旋转而成，颜色 on-primary。 */
+@supports (appearance: none) or (-webkit-appearance: none) {
+  #write .md-task-list-item > input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    border: 1px solid var(--claude-text-muted);
+    border-radius: 4px;
+    background: var(--claude-bg);
+    cursor: pointer;
+  }
+
+  #write .md-task-list-item > input[type="checkbox"]:checked {
+    border-color: var(--claude-fill-primary);
+    background: var(--claude-fill-primary);
+  }
+
+  /* 对勾：border-box 外框 .2em × .42em（含 .1em 的右边、下边），旋转 45°，在 .875em 方框内居中 */
+  #write .md-task-list-item > input[type="checkbox"]:checked::before {
+    content: "";
+    position: absolute;
+    left: .27em;
+    top: .1em;
+    width: .2em;
+    height: .42em;
+    border-style: solid;
+    border-color: var(--claude-on-primary);
+    border-width: 0 .1em .1em 0;
+    transform: rotate(45deg);
+  }
+
+  /* 键盘聚焦时给焦点环 */
+  #write .md-task-list-item > input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--claude-accent-fill);
+    outline-offset: 1px;
+  }
+}
+
+/* 已完成项：站点勾选后加删除线、线色 text-muted、文字色不变；只作用于本项自己的段落，不波及嵌套的子任务 */
+#write li.task-list-done > p {
+  text-decoration-line: line-through;
+  text-decoration-color: var(--claude-text-muted);
+}
+
+
+/* ---- YAML Front Matter ----------------------------------------------------- */
+
+/* 覆盖 base.css pre.md-meta-block 的 #ccc 底和 .8rem：alpha-1 灰底、mono 13px、8px 圆角、12px 16px 内边距。
+   外边距（下外边距 2×flow、紧随其后的块上间距 0）统一由 10-base 的块间距体系给，这里不写 */
+#write pre.md-meta-block {
+  background: var(--claude-fill-subtle);
+  border: 0;
+  border-radius: var(--claude-radius);
+  padding: 12px 16px;
+  font-family: var(--claude-font-mono);
+  font-size: var(--claude-code-size);
+  line-height: var(--claude-code-leading);
+  font-variant-ligatures: none;
+  color: var(--claude-text);
+}
+
+/* 空 Front Matter 的占位提示：base-control 写死 #999，同特异性 (1,2,2)，靠加载顺序覆盖 */
+#write pre.md-meta-block:empty::before {
+  color: var(--claude-text-muted);
+}
+
+
+/* ---- [TOC] 目录 ------------------------------------------------------------ */
+
+/* 仿站点右侧 "On this page"（[data-toc=rail]）：14px / 20px、text-secondary 色 */
+#write .md-toc {
+  font-size: .875rem;
+  line-height: 1.4286;
+  color: var(--claude-text);
+}
+
+/* .md-toc-content 是一个 <p>：去掉 base-control 的上下 20px 外边距，块间距交给 10-base 的 flow；
+   (1,2,0) 同时压过 10-base 的段落间距 */
+#write .md-toc > .md-toc-content {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* 聚焦时 Typora 画 1px 虚线框（base-control .md-toc:focus .md-toc-content），用 -1px 抵消边框，避免内容跳动 */
+#write .md-toc:focus > .md-toc-content {
+  margin-top: -1px;
+  margin-bottom: -1px;
+}
+
+/* 目录项：覆盖 base.css .md-toc-item 写死的 #4183c4；站点链接上下各 4px 内边距 */
+#write .md-toc .md-toc-item {
+  color: var(--claude-text);
+  padding: .2667rem 0;
+}
+
+/* 链接本体：不要 10-base 给 a 的蓝色和下划线，也不要 base.css hover 时的下划线；颜色过渡沿用站点链接的 60ms */
+#write .md-toc .md-toc-inner {
+  color: inherit;
+  text-decoration: none;
+  transition: color 60ms cubic-bezier(.165, .84, .44, 1);
+}
+
+/* 站点 toc-link hover：只变为 text-primary，不加下划线 */
+#write .md-toc .md-toc-inner:hover {
+  color: var(--claude-text-strong);
+  text-decoration: none;
+}
+
+/* 一级标题项：base.css 给 700；改为站点导航分组标题的 medium 字重 */
+#write .md-toc .md-toc-h1 .md-toc-inner {
+  margin-left: 0;
+  font-weight: var(--claude-weight-ui-active);
+}
+
+/* 层级缩进：站点嵌套每级 12px（ms-3），替换 base.css 每级 2em 的缩进（含 48em 断点下的那套值） */
+#write .md-toc .md-toc-h2 .md-toc-inner {
+  margin-left: .8rem;
+}
+
+/* 三级：2 × 12px */
+#write .md-toc .md-toc-h3 .md-toc-inner {
+  margin-left: 1.6rem;
+}
+
+/* 四级：3 × 12px */
+#write .md-toc .md-toc-h4 .md-toc-inner {
+  margin-left: 2.4rem;
+}
+
+/* 五级：4 × 12px */
+#write .md-toc .md-toc-h5 .md-toc-inner {
+  margin-left: 3.2rem;
+}
+
+/* 六级：5 × 12px */
+#write .md-toc .md-toc-h6 .md-toc-inner {
+  margin-left: 4rem;
+}
+
+/* 空目录占位 "[TOC]"：base-control 写死 #4183c4 */
+#write .md-toc-content:empty::before {
+  color: var(--claude-text-muted);
+}
+
+/* 聚焦时浮在目录上方的「目录」标题条：base-control 给 700，改为 strong 字重和 text-primary 色；
+   背景、上边线已由 base-control 用 --bg-color / --border-color 处理 */
+#write div.md-toc-tooltip {
+  font-weight: var(--claude-weight-strong);
+  color: var(--claude-text-strong);
+}
+
+
+/* ---- 数学块、HTML 块的编辑面板 ---------------------------------------------- */
+
+/* §0.7：编辑面板底色 fill-subtle：由 tokens 里的 --rawblock-edit-panel-bd 提供，base-control 直接使用，这里不再重复 */
+
+/* HTML 块编辑时，输入区 .md-rawblock-input 本身也是 .md-rawblock-control，又嵌在同为 control 的
+   .md-htmlblock-panel 里，两层 alpha 底会叠成 10%；内层改透明（同特异性，靠顺序覆盖上一条） */
+#write .md-rawblock-control .md-rawblock-control {
+  background: transparent;
+}
+
+/* 面板里的 TeX / HTML 编辑器：关闭连字，与代码卡片一致。
+   前景色已由 20-code 的 #write .CodeMirror.cm-s-inner 统一设为 --claude-code-fg，这里不重复 */
+#write .md-rawblock-input .CodeMirror.cm-s-inner {
+  font-variant-ligatures: none;
+}
+
+/* 行内公式 $…$ 展开时的 TeX 源码：base-control 写死 #8421A2，暗色底上对比度只有约 2:1。
+   改用代码里定义名的紫色档（亮 #8250df，与原紫色接近 / 暗 #dcdcaa）；
+   搜索当前命中里的恢复规则见 40-ui */
+#write .md-inline-math script {
+  color: var(--claude-code-def);
+}
+
+/* $$ 起止行（含公式编号输入框）：base-control 写死 grey */
+#write :is(.md-rawblock-before, .md-rawblock-after) {
+  color: var(--claude-text-muted);
+}
+
+/* 编辑公式时面板下方的渲染预览：.code-tooltip 默认带投影（base-control），这里改为平铺的透明区，
+   不当作弹层处理 */
+#write .md-mathblock-panel .code-tooltip {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+
+/* ---- 图表面板（mermaid / flow / sequence / math 围栏） ----------------------- */
+
+/* §0.7：图表预览背景透明、居中 */
+#write .md-diagram-panel {
+  background: transparent;
+  text-align: center;
+}
+
+/* 编辑图表时面板的外框：base-control 用 --panel-border-color（border-strong 一档），
+   改为卡片发丝边加 8px 圆角，和代码卡片同一视觉层级 */
+#write pre.md-fences-advanced.md-focus .md-fences-adv-panel {
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 图表语法错误信息：base-control 写死 #a94442 */
+#write .md-diagram-panel-error {
+  color: var(--claude-danger-text);
+}
+
+/* 图表渲染中的占位文字 "Painting Diagram..."：base-control 写死 grey */
+#write .md-diagram-panel-preview:empty::before {
+  color: var(--claude-text-muted);
+}
+
+
+/* ---- HTML 注释 ------------------------------------------------------------- */
+
+/* 覆盖 base.css .md-comment 的 #a27f03 加 .6 透明度：改为 text-muted 色的等宽字，和代码里的注释同一档 */
+#write .md-comment {
+  color: var(--claude-text-muted);
+  opacity: 1;
+  font-family: var(--claude-font-mono);
+}
+
+/* ==========================================================================
+   40-ui：#write 之外的界面
+   本分片负责：
+   - 侧栏 #typora-sidebar：容器、顶部标签、文件树、文件列表、大纲、底栏、拖动条、侧栏搜索；
+   - 查找替换面板 #md-searchpanel，以及所有查找命中高亮（#write 内的 .md-search-hit、
+     ::highlight(search-hit)、代码块和源码模式里的 .cm-search-hit）；
+   - 弹层：.modal-content、.popover（含四向箭头）、.dropdown-menu / .context-menu、#toc-dropmenu、
+     #typora-quick-open、.auto-suggest-container、.CodeMirror-hints、.ty-tooltip、
+     .ty-editor-toolbar（含菜单与提示）、#ty-preview-pill；
+   - 按钮与输入框：.btn-primary、.btn-default、.form-control、.close；
+   - 专注模式、打字机模式的补充；源码模式 #typora-source 与 .cm-s-typora-default；
+   - 全局滚动条；footer.ty-footer 状态栏（仅 Windows / Linux 有）。
+   数值依据 design-spec §0.8，配色细节见 §1 f 节。亮 / 暗只靠 token 切换，不写模式判断。
+   弹层的阴影沿用 Typora 自带的中性黑色阴影（两种模式都成立），这里只改底色、边框、圆角。
+   加载顺序：bootstrap → base.css → base-control.css → mac.css → codemirror.css → 主题，
+   所以与内置规则特异性相同的选择器，由本文件后写胜出；需要更高特异性的地方都在注释里说明。
+   ========================================================================== */
+
+
+/* 界面字体：10-base 已在 html 上换成 sans 栈，侧栏和弹层直接继承；
+   这里只处理 Typora 自己写死了其他字体的几处（Raleway、PT Mono、monospace），见各节。 */
+
+
+/* ---------- 滚动条 ---------- */
+
+/* 站点 html[data-docs-page] body{scrollbar-color:var(--cds-alpha-4) transparent}。
+   WebKit 用 ::-webkit-scrollbar 实现：宽 8px、轨道透明、滑块圆角。
+   导出图片时 Typora 会注入 ::-webkit-scrollbar{display:none}，不受这里影响 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+/* 滑块：--claude-scrollbar 即站点 alpha-4（亮 rgba(11,11,11,.35) / 暗 rgba(255,255,255,.35)） */
+::-webkit-scrollbar-thumb {
+  background: var(--claude-scrollbar);
+  border-radius: 4px;
+}
+
+/* 轨道和横纵交汇的角落透明，避免暗色下出现浅色方块 */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+
+/* ---------- 侧栏：容器与标签 ---------- */
+
+/* 站点 aside 只有 border-e（1px --cds-border），底色与页面相同（base-control 已用 --side-bar-bg-color，tokens 指向 surface-sidebar）。
+   覆盖 base-control.css #typora-sidebar 的 border-right:1px solid rgba(0,0,0,.07)，特异性同为 (1,0,0)，后写胜出 */
+#typora-sidebar {
+  border-right: 1px solid var(--claude-border);
+}
+
+/* 顶部只显示当前标签（FILES / OUTLINE），按站点分组标题 nav-group-label 处理：
+   不转大写、字重 435（→ --claude-weight-ui-active）、text-primary。覆盖 .sidebar-tab 的 uppercase */
+#typora-sidebar .sidebar-tab {
+  text-transform: none;
+  color: var(--claude-text-strong);
+  font-weight: var(--claude-weight-ui-active);
+}
+
+
+/* ---------- 侧栏：文件树 ---------- */
+
+/* 站点 .docs-nav-row 高 28px。base-control 是 padding-top:4px + line-height:22px（再加 inline-block
+   标题的基线下沿），这里改成上下各 3px，配合下方 vertical-align:top，行高固定为 28px */
+#typora-sidebar .file-node-content {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* .allow-file-tree-scroll 下标题是 overflow 隐藏的 inline-block，基线落在底边会把行撑高几像素；
+   顶端对齐后行盒正好等于 22px 行高，与左侧浮动的箭头、图标对齐 */
+#typora-sidebar .file-node-title {
+  vertical-align: top;
+}
+
+/* 行背景：站点 nav-row 左右内缩 8px、圆角 8px（--cds-radius）。
+   base-control 的 .file-node-background 是 absolute、left:0、width:100%、height:29px，
+   这里改为 left/right 各 8px 并与 28px 行高一致；特异性 (1,1,0) 高于原规则 (0,1,0) */
+#typora-sidebar .file-node-background {
+  left: 8px;
+  right: 8px;
+  width: auto;
+  height: 28px;
+  border-radius: var(--claude-radius);
+}
+
+/* 站点 a.docs-nav-row:hover{background:var(--cds-fill-ghost-hover)}。Typora 文件树原本只在 hover 时变字色，
+   背景层是内容层的前一个兄弟，用 :has() 把悬停状态传过去（不用 .file-tree-node:hover，否则父目录也会一起变色） */
+#typora-sidebar .file-node-background:has(+ .file-node-content:hover) {
+  background-color: var(--claude-fill-hover);
+}
+
+/* 当前文件：站点 .docs-nav-row[data-selected]{background:var(--cds-fill-ghost-selected)}，没有左竖条。
+   覆盖 .file-tree-node.active>.file-node-background 的 4px 左边框；特异性 (1,3,0)，写在 hover 规则之后，
+   当前项悬停时仍保持选中底色（站点 selected:hover 也不变） */
+#typora-sidebar .file-tree-node.active > .file-node-background {
+  background-color: var(--claude-fill-selected);
+  border-left-width: 0;
+}
+
+
+/* ---------- 侧栏：文件列表 ---------- */
+
+/* 文件列表摘要、侧栏搜索结果行默认用 Raleway，与主题字体不协调，改回界面 sans */
+#typora-sidebar .file-list-item-summary,
+#typora-sidebar .ty-search-item-line {
+  font-family: var(--claude-font-sans);
+}
+
+/* 文件列表里的路径和时间默认是 "PT Mono"，改用主题等宽字体 */
+#typora-sidebar .file-list-item-parent-loc,
+#typora-sidebar .file-list-item-time {
+  font-family: var(--claude-font-mono);
+}
+
+
+/* ---------- 侧栏：大纲（含 #toc-dropmenu 里的同款大纲） ---------- */
+
+/* 站点 TOC 列表靠左对齐、行贴近侧栏内缩 8px。base-control 的 .outline-content{padding:3px 18px}
+   为全宽 hover 留了空间，这里改成左右 8px，与文件树行背景的内缩一致 */
+#typora-sidebar .outline-content,
+#toc-dropmenu .outline-content {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* 大纲行：站点 [data-toc=rail] a 为 14px（侧栏已是 14px）、text-secondary（--control-text-color）、
+   padding-inline-start 12px。行做成圆角块，与文件树行一致；position:relative 供当前项指示条定位 */
+#typora-sidebar .outline-item,
+#toc-dropmenu .outline-item {
+  position: relative;
+  padding-left: 12px;
+  padding-right: 8px;
+  border-radius: var(--claude-radius);
+  color: var(--control-text-color);
+}
+
+/* 各级缩进：保留 base.css 每级 1em 的步长，在 12px 起点上叠加；
+   原规则 .outline-hN>.outline-item 特异性 (0,2,0)，这里 (1,2,0) */
+#typora-sidebar .outline-h2 > .outline-item,
+#toc-dropmenu .outline-h2 > .outline-item {
+  padding-left: calc(12px + 1em);
+}
+
+/* h3 缩进 2em（同上） */
+#typora-sidebar .outline-h3 > .outline-item,
+#toc-dropmenu .outline-h3 > .outline-item {
+  padding-left: calc(12px + 2em);
+}
+
+/* h4 缩进 3em（同上） */
+#typora-sidebar .outline-h4 > .outline-item,
+#toc-dropmenu .outline-h4 > .outline-item {
+  padding-left: calc(12px + 3em);
+}
+
+/* h5 缩进 4em（同上） */
+#typora-sidebar .outline-h5 > .outline-item,
+#toc-dropmenu .outline-h5 > .outline-item {
+  padding-left: calc(12px + 4em);
+}
+
+/* h6 缩进 5em（同上） */
+#typora-sidebar .outline-h6 > .outline-item,
+#toc-dropmenu .outline-h6 > .outline-item {
+  padding-left: calc(12px + 5em);
+}
+
+/* hover：§0.8 背景 --claude-fill-hover；文字按站点 TOC hover 变为 text-primary。
+   base.css 的 .outline-item:hover 用 ±28px 透明边框把背景撑到侧栏两边，这里清掉，让圆角行背景留在内缩区域内 */
+#typora-sidebar .outline-item:hover,
+#toc-dropmenu .outline-item:hover {
+  margin-left: 0;
+  margin-right: 0;
+  border-left: 0;
+  border-right: 0;
+  background-color: var(--claude-fill-hover);
+  color: var(--control-text-hover-color);
+}
+
+/* 站点 TOC 链接悬停没有下划线；覆盖 base.css .outline-label:hover{text-decoration:underline} */
+#typora-sidebar .outline-label:hover,
+#toc-dropmenu .outline-label:hover {
+  text-decoration: none;
+}
+
+/* 当前标题：站点 [aria-current]{color:var(--cds-text-primary)}，font-medium。
+   Typora 在 .outline-label 上加 .outline-active，在其父 .outline-item 上加 .outline-item-active */
+#typora-sidebar .outline-item.outline-item-active {
+  color: var(--claude-text-strong);
+}
+
+/* 字重：覆盖 base-control 的 .pin-outline .outline-active 和
+   .pin-outline #outline-content .outline-active strong 的 700（后者特异性 (1,2,1)，这里同为 (1,2,1)，后写胜出） */
+#typora-sidebar .outline-label.outline-active,
+.pin-outline #outline-content .outline-active strong {
+  font-weight: var(--claude-weight-ui-active);
+}
+
+/* 大纲筛选时 base-control 让当前项回到常规字重（.ty-on-outline-filter .outline-active{400}），
+   上一条特异性更高，这里按原意恢复，只让命中项（.ty-outline-hit）突出 */
+#typora-sidebar.ty-on-outline-filter .outline-label.outline-active {
+  font-weight: var(--claude-weight-body);
+}
+
+/* 当前项左侧 2px 指示条：站点 bg-fill-primary w-0.5，clip-path round 1px。
+   行是圆角块，inset box-shadow 会被圆角弯折，所以用 ::before 画直条，上下各留 4px 避开圆角 */
+#typora-sidebar .outline-item.outline-item-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--claude-fill-primary);
+}
+
+
+/* ---------- 侧栏：底栏、拖动条、侧栏搜索 ---------- */
+
+/* 侧栏宽度拖动条 hover 时 base-control 写死 #3071a9，改用主色（--primary-color 即站点 fill-accent）。
+   选择器与原规则相同（特异性 (1,3,0)），后写胜出 */
+#typora-sidebar-resizer:not(.dragging) .typora-sidebar-resizer-bar:hover {
+  background: var(--primary-color);
+}
+
+/* 侧栏搜索框下划线：mac.css 写死 #ccc（特异性 (1,0,0)），同特异性后写覆盖；
+   base-control 的 :focus 规则特异性 (1,1,0) 更高，聚焦时仍显示主色 */
+#file-library-search-input {
+  border-bottom-color: var(--claude-border-strong);
+}
+
+/* 侧栏搜索结果里的命中词：base-control 写死 rgba(248,192,116,.3)，与编辑区查找命中统一 */
+#typora-sidebar .ty-file-search-match-text {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+/* 侧栏搜索按钮 hover：base-control 用 bootstrap 式内阴影（按下效果），改为站点的 ghost hover 底色。
+   选择器与原规则相同，后写胜出 */
+.ty-sidebar-search-panel .btn:not(.close-btn):hover {
+  box-shadow: none;
+  background-color: var(--claude-fill-hover);
+}
+
+/* 文件菜单（侧栏底部 ... 弹出）：base-control 用 #sidebar-files-menu{background:inherit;border:var(--window-border)}，
+   特异性 (1,0,0) 压过下方通用 .dropdown-menu，这里用 (1,1,0) 让它与其他弹层一致 */
+#sidebar-files-menu.dropdown-menu {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 文件菜单里「当前文件夹」的圆点标记：base-control 写死 #428bca，改用主色 */
+#sidebar-files-menu .selected-folder-menu-item a::after {
+  color: var(--primary-color);
+}
+
+
+/* ---------- 查找替换面板 ---------- */
+
+/* §0.8：背景 --bg-color，阴影改为下边 1px --claude-border。用 box-shadow 画线，不改面板盒高
+   （面板有 max-height 动画）。覆盖 base-control #md-searchpanel 的 background:inherit 和 rgba(0,0,0,.6) 投影 */
+#md-searchpanel {
+  background: var(--bg-color);
+  box-shadow: 0 1px 0 0 var(--claude-border);
+}
+
+/* 搜索 / 替换输入框圆角：base-control 的 #md-searchpanel input{border-radius:0}（特异性 (1,0,1)），
+   这里 (1,1,1)；边框色与聚焦样式见下方通用 .form-control */
+#md-searchpanel input.form-control {
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+/* 面板按钮 hover：同侧栏搜索，去掉内阴影，改为 ghost hover 底色。选择器同 base-control，后写胜出 */
+#md-searchpanel .btn:not(.close-btn):hover {
+  box-shadow: none;
+  background-color: var(--claude-fill-hover);
+}
+
+/* 区分大小写 / 整词 / 正则的开关：base-control 激活态写死 color:#000，暗色下看不见。
+   背景仍用 --active-toggle-btn-color（tokens 已设为 fill-selected 级别） */
+.searchpanel-search-option-btn.active {
+  color: var(--claude-text-strong);
+}
+
+/* 「未找到」等提示条：base-control 写死 #eee 底、#8a6d3b 字，改用站点 warning 配色（bg-warning / text-warning）。
+   原规则 #searchpanel-msg 特异性 (1,0,0)，这里 (2,0,0) */
+#md-searchpanel #searchpanel-msg {
+  background: var(--claude-warning-bg);
+  color: var(--claude-warning-text);
+  border-color: transparent;
+}
+
+/* 正则错误提示：base-control 写死 #f44336，改用 text-danger */
+#md-searchpanel #search-panel-status .error-message {
+  color: var(--claude-danger-text);
+}
+
+
+/* ---------- 查找命中高亮 ---------- */
+
+/* 编辑区命中（旧 DOM 方案）：与 mark 同色（--claude-search-hit-*），覆盖 base-control 的 rgba(248,192,116,.3)。
+   暗色下 --claude-search-hit-text 为 strong 色，保证黄色底上的对比度 */
+#write .md-search-hit {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+/* 当前命中：上一条特异性 (1,1,0) 会压过 base-control 的 .md-search-hit.md-search-select (0,2,0)，
+   这里用 (1,2,0) 恢复 Typora 的 --search-select-* 配色（tokens：#fbb315 实色底 + #191919 字） */
+#write .md-search-hit.md-search-select,
+#write .md-search-select {
+  background: var(--search-select-bg-color);
+  color: var(--search-select-text-color);
+}
+
+/* 当前命中里的行内公式源码跟随命中文字色：30-blocks 的 #write .md-inline-math script（1,1,1）
+   压过了 base-control 的 .md-search-select .md-inline-math script{color:inherit}（0,2,1），这里按原意恢复 */
+#write .md-search-select .md-inline-math script {
+  color: inherit;
+}
+
+/* 查找面板打开时淡化 ==高亮==：base-control 的 .on-search-panel-open mark（0,1,1）被 10-base 的 #write mark（1,0,1）压过，
+   而 mark 与查找命中同为黄色，会分不清。这里按 Typora 原意改成中性灰底（fill-selected），面板关闭后恢复 */
+.on-search-panel-open #write mark {
+  background: var(--claude-fill-selected);
+}
+
+/* 1.14 起编辑区命中改用 CSS Custom Highlight API；当前命中 ::highlight(search-select) 由 base-control
+   读取 --search-select-* 变量，不需要重写 */
+::highlight(search-hit) {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+/* 代码块里的命中：只改底色。.cm-search-hit 与语法 token 在同一个 span 上，
+   这里不设 color，避免把关键字、字符串的颜色抹成同一色。当前命中由 base-control 的
+   .cm-s-inner .cm-search-hit.CodeMirror-selected{…!important} 处理；.cm-searching 是 CodeMirror 搜索插件的同类标记。
+   源码模式的命中另见「源码模式」一节 */
+.cm-s-inner .cm-search-hit,
+.cm-s-inner .cm-searching {
+  background-color: var(--claude-search-hit-bg);
+}
+
+
+/* ---------- 弹层：对话框 ---------- */
+
+/* §0.8 弹层统一：surface-popover 底、1px border-card、圆角 --claude-radius、文字 --text-color。
+   覆盖 bootstrap 的 #fff / rgba(0,0,0,.2) 边框和 mac.css 的 border:none；阴影沿用 mac.css */
+.modal-content {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 对话框底部按钮区的分隔线：bootstrap 写死 #e5e5e5，mac.css 没有覆盖 */
+.modal-footer {
+  border-top-color: var(--claude-border);
+}
+
+/* 关闭按钮 ×：base-control 的 .close 带 text-shadow:0 1px 0 #fff，暗色下是一道白边 */
+.close {
+  text-shadow: none;
+}
+
+
+/* ---------- 弹层：popover ---------- */
+
+/* 覆盖 bootstrap .popover 的 #fff 底、rgba(0,0,0,.2) 边框、6px 圆角，以及 base-control 的 var(--bg-color) 底 */
+.popover {
+  background-color: var(--claude-surface-popover);
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 箭头外层（描边色）：bootstrap 四个方向都写死 rgba(0,0,0,.25)，改为与边框同色 */
+.popover.top > .arrow {
+  border-top-color: var(--claude-border-card);
+}
+
+/* 右侧箭头外层（同上） */
+.popover.right > .arrow {
+  border-right-color: var(--claude-border-card);
+}
+
+/* 下方箭头外层（同上） */
+.popover.bottom > .arrow {
+  border-bottom-color: var(--claude-border-card);
+}
+
+/* 左侧箭头外层（同上） */
+.popover.left > .arrow {
+  border-left-color: var(--claude-border-card);
+}
+
+/* 箭头内层（填充色）：bootstrap 写死 #fff，base-control 只把 bottom 改成 var(--bg-color)；
+   四个方向统一为弹层底色。选择器特异性 (0,3,1) 与原规则相同，后写胜出 */
+.popover.top > .arrow::after {
+  border-top-color: var(--claude-surface-popover);
+}
+
+/* 右侧箭头内层（同上） */
+.popover.right > .arrow::after {
+  border-right-color: var(--claude-surface-popover);
+}
+
+/* 下方箭头内层（同上） */
+.popover.bottom > .arrow::after {
+  border-bottom-color: var(--claude-surface-popover);
+}
+
+/* 左侧箭头内层（同上） */
+.popover.left > .arrow::after {
+  border-left-color: var(--claude-surface-popover);
+}
+
+
+/* ---------- 弹层：下拉菜单与右键菜单 ---------- */
+
+/* .dropdown-menu 覆盖 base-control 的 var(--bg-color) 底（.context-menu 也单独写过一次）。
+   上下留 4px，让菜单项的圆角高亮不贴到外框圆角上 */
+.dropdown-menu,
+.context-menu {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* 菜单项：左右内缩 4px、圆角与外框同心（8 − 4 = 4px），仿站点导航行的圆角高亮 */
+.dropdown-menu > li > a {
+  margin-left: 4px;
+  margin-right: 4px;
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 激活项：bootstrap 写死 #428bca 底、#fff 字；§0.8 激活项用 --claude-fill-selected。
+   一并压过 base-control 的 .context-menu.dropdown-menu>.active>a（特异性 (0,3,1)） */
+.dropdown-menu > .active > a,
+.dropdown-menu > .active > a:hover,
+.dropdown-menu > .active > a:focus,
+.context-menu.dropdown-menu > .active > a {
+  background-color: var(--claude-fill-selected);
+  color: var(--text-color);
+}
+
+/* 禁用项：bootstrap 写死 #777，改用 text-muted */
+.dropdown-menu > .disabled > a,
+.dropdown-menu > .disabled > a:hover,
+.dropdown-menu > .disabled > a:focus {
+  color: var(--claude-text-muted);
+}
+
+/* 分隔线：base-control 用 var(--window-border) 再叠 opacity:.5，暗色下几乎看不见；
+   改为 1px border-card 实线，间距从 bootstrap 的 9px 收到 4px */
+.dropdown-menu .divider {
+  border-top: 1px solid var(--claude-border-card);
+  opacity: 1;
+  margin: 4px 0;
+}
+
+/* 无侧栏时的大纲下拉：base-control #toc-dropmenu{background:var(--bg-color)} 特异性 (1,0,0)，同特异性后写覆盖 */
+#toc-dropmenu {
+  background: var(--claude-surface-popover);
+}
+
+
+/* ---------- 弹层：表格尺寸网格 ---------- */
+
+/* 表格工具条「调整表格」弹层（.popover.md-table-resize-popover）里的网格：base-control 把首行写死 #dcdcdc，
+   暗色弹层上是一条亮带；改为 fill-selected。选择器与原规则相同 (0,2,1)，后写胜出。
+   网格的尺寸、边距仍由 base.css 的 .md-reset 负责，30-blocks 的表格规则已排除 .md-grid-board */
+.md-grid-board tr[row='1'] {
+  background: var(--claude-fill-selected);
+}
+
+/* 悬停 / 选中的格子：base-control 写死 #a1a1a1 边、#c8caf4 淡紫底，改为站点 accent（焦点色描边 + bg-accent 底） */
+.md-grid-board a.md-active,
+.md-grid-board a:hover {
+  border-color: var(--claude-accent-fill);
+  background: var(--claude-accent-bg);
+}
+
+/* 首行（表头）里的悬停 / 选中格：base-control 写死 #94a7b9，比普通格稍深 */
+.md-grid-board tr[row='1'] a.md-active,
+.md-grid-board tr[row='1'] a:hover {
+  background: color-mix(in srgb, var(--claude-accent-fill) 30%, transparent);
+}
+
+
+/* ---------- 弹层：快速打开、自动补全、语言提示 ---------- */
+
+/* 快速打开（⌘⇧O）：base-control 用 --side-bar-bg-color 底、border-top:none（特异性 (1,0,0)），
+   同特异性后写覆盖为弹层样式 */
+#typora-quick-open {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 快速打开的输入框：base-control 写死 1px #ddd 边框和内阴影（特异性 (1,0,1)），这里 (2,0,1)；
+   圆角与外框同心（外框 padding 4px） */
+#typora-quick-open #typora-quick-open-input input {
+  border-color: var(--claude-border-strong);
+  box-shadow: none;
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 输入框聚焦：base-control 只去掉了 outline，这里补主色边框（--focus-ring-color） */
+#typora-quick-open #typora-quick-open-input input:focus {
+  border-color: var(--focus-ring-color);
+}
+
+/* 结果项圆角，与外框同心 */
+#typora-quick-open .typora-quick-open-item {
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 当前结果：§0.8 激活项 --claude-fill-selected。base-control 的边框色取 --active-file-text-color（深色），这里设透明 */
+#typora-quick-open .typora-quick-open-item.active {
+  background-color: var(--claude-fill-selected);
+  border-color: transparent;
+}
+
+/* 自动补全（emoji、链接等）：覆盖 base-control 的 var(--bg-color) 底和 6px 圆角 */
+.auto-suggest-container {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 自动补全的当前项：base-control 与 hover 共用 --item-hover-bg-color；§0.8 激活项改为 fill-selected，
+   hover 仍保留 fill-hover。选择器特异性 (0,2,1) 与原规则相同，后写胜出 */
+.auto-suggest-container li.active {
+  background-color: var(--claude-fill-selected);
+}
+
+/* CodeMirror 补全列表（代码块语言输入时弹出）：base-control 写死 #fff 底、silver 边框，暗色下是白块 */
+.CodeMirror-hints {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  padding: 4px;
+  font-family: var(--claude-font-mono);
+}
+
+/* 补全项文字：base-control 写死 #000 */
+.CodeMirror-hint {
+  color: var(--text-color);
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 补全当前项：base-control 写死 #08f 底、#fff 字，改为激活项样式 */
+li.CodeMirror-hint-active {
+  background: var(--claude-fill-selected);
+  color: var(--text-color);
+}
+
+
+/* ---------- 弹层：提示 ---------- */
+
+/* 按钮悬停提示：base-control 写死 #f2f2f2 底、#333 字、hsla 黑边，暗色下是一块浅色；改为弹层配色 */
+.ty-tooltip {
+  background-color: var(--claude-surface-popover);
+  color: var(--text-color);
+  border-color: var(--claude-border-card);
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+/* 块级操作提示：base-control 写死 rgba(226,226,226,.8) 底、#000 字、半透明黑边，同样改为弹层配色 */
+.ty-block-hint {
+  background: var(--claude-surface-popover);
+  color: var(--text-color);
+  border-color: var(--claude-border-card);
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+/* 脚注悬停预览、行内公式预览：base-control 写死 #000 底、#fff 字、无边框，暗色下与页面分不出边界；统一为弹层配色 */
+.code-tooltip.md-hover-tip {
+  background: var(--claude-surface-popover);
+  color: var(--text-color);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 预览的小箭头跟随弹层底色 */
+.md-hover-tip .md-arrow::after {
+  background: var(--claude-surface-popover);
+}
+
+/* 预览里的链接：base-control 写死 #B6C8DA */
+.md-hover-tip a {
+  color: var(--claude-accent);
+}
+
+/* 行内公式预览里 \href 的 SVG：base-control 用 !important 写死 #B6C8DA，亮色白底上只有 1.71；同特异性后写覆盖 */
+.md-hover-tip .mjx-svg-href {
+  fill: var(--claude-accent) !important;
+  stroke: var(--claude-accent) !important;
+}
+
+/* 预览里的行内 code */
+.md-hover-tip .code-tooltip-content code {
+  background: var(--claude-fill-hover);
+  color: inherit;
+}
+
+
+/* ---------- 弹层：1.14 编辑器浮动工具条 ---------- */
+
+/* 工具条：§0.8 弹层样式。覆盖 base-control 的 var(--bg-color) 底、rgba(127,127,127,.22) 边框、18px 圆角；
+   drop-shadow 滤镜保留 */
+.ty-editor-toolbar {
+  background-color: var(--claude-surface-popover);
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 工具条按钮：圆角与外框同心（工具条上下内边距 3px） */
+.ty-editor-toolbar-btn {
+  border-radius: calc(var(--claude-radius) - 3px);
+}
+
+/* 按钮 hover：base-control 写死 rgba(127,127,127,.16)，改为站点 fill-ghost-hover */
+.ty-editor-toolbar-btn:hover,
+.ty-editor-toolbar-btn.hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 按钮激活：base-control 写死 rgba(127,127,127,.22)，改为 fill-ghost-selected；写在 hover 之后，激活态优先 */
+.ty-editor-toolbar-btn.active {
+  background: var(--claude-fill-selected);
+}
+
+/* 按钮组分隔线：base-control 写死 rgba(127,127,127,.3)，改为站点 border-line */
+.ty-editor-toolbar-divider {
+  background: var(--claude-border-line);
+}
+
+/* 工具条下拉菜单：同弹层样式，覆盖 var(--bg-color) 底、灰边和 10px 圆角 */
+.ty-editor-toolbar-menu {
+  background: var(--claude-surface-popover);
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 菜单项圆角与外框同心（菜单 padding 4px） */
+.ty-editor-toolbar-menu-item {
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 菜单项 hover：base-control 写死 rgba(127,127,127,.16) */
+.ty-editor-toolbar-menu-item:hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 菜单当前项：base-control 写死 rgba(127,127,127,.1)；§0.8 激活项 fill-selected */
+.ty-editor-toolbar-menu-item.active {
+  background: var(--claude-fill-selected);
+}
+
+/* 菜单分隔线：base-control 写死 rgba(127,127,127,.25) */
+.ty-editor-toolbar-menu-divider {
+  background: var(--claude-border-line);
+}
+
+/* 工具条按钮提示：base-control 写死 #333 底、#fff 字，与其他提示统一为弹层配色 */
+.ty-editor-toolbar-tooltip {
+  background: var(--claude-surface-popover);
+  color: var(--text-color);
+  border: 1px solid var(--claude-border-card);
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+
+/* ---------- 弹层：1.14 文件预览胶囊 ---------- */
+
+/* 预览胶囊：base-control 在 @supports(color-mix) 里改成 60% 半透明底加 text-color 14% 边框（特异性 (1,0,0)），
+   @supports 不增加特异性，同特异性后写覆盖。§0.8 统一为弹层样式（不透明底、border-card、--claude-radius） */
+#ty-preview-pill {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 胶囊按钮 hover：原值为 --item-hover-bg-color 或 text-color 12% 的 color-mix，统一为 fill-hover */
+#ty-preview-pill .ty-preview-btn:hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 胶囊按钮按下：原值为 text-color 20% 的 color-mix，改为 fill-selected */
+#ty-preview-pill .ty-preview-btn:active {
+  background: var(--claude-fill-selected);
+}
+
+/* 主按钮与下拉箭头之间的竖线：原规则特异性 (2,0,0)，这里相同，后写胜出 */
+#ty-preview-pill #ty-preview-open-caret {
+  border-left: 1px solid var(--claude-border-card);
+}
+
+/* 「打开方式」菜单：同弹层样式 */
+#ty-preview-open-menu {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 菜单项 hover：原值为 --active-file-bg-color，§0.8 hover 用 fill-hover */
+#ty-preview-open-menu li:hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 菜单分隔线：原值为 text-color 15% 的 color-mix */
+#ty-preview-open-menu li.separator {
+  border-top-color: var(--claude-border-card);
+}
+
+
+/* ---------- 按钮与输入框 ---------- */
+
+/* 主按钮：站点为 fill-primary 底、on-primary 字。覆盖 mac.css .btn-primary 的 #007aff，
+   以及 bootstrap 各状态的 #428bca / #3071a9（最高特异性 (0,3,0) 的 .open>.dropdown-toggle.btn-primary 也列在这里） */
+.btn-primary,
+.btn-primary:is(:focus, :active, .active, .focus),
+.open > .dropdown-toggle.btn-primary {
+  background-color: var(--claude-fill-primary);
+  border-color: transparent;
+  color: var(--claude-on-primary);
+}
+
+/* 主按钮 hover：mac.css 写死 rgba(0,122,255,.9)；这里把主色向页面底色混 12%，亮色变浅、暗色变深 */
+.btn-primary:hover {
+  background-color: color-mix(in oklab, var(--claude-fill-primary) 88%, var(--claude-bg));
+  color: var(--claude-on-primary);
+}
+
+/* 禁用的主按钮：bootstrap 各状态写死 #428bca（最高 (0,3,1)），这里逐条对齐特异性；透明度由 .btn[disabled] 的 .65 提供 */
+.btn-primary:is(.disabled, [disabled]),
+.btn-primary:is(.disabled, [disabled]):is(:hover, :focus, :active, .active, .focus),
+fieldset[disabled] .btn-primary,
+fieldset[disabled] .btn-primary:is(:hover, :focus, :active, .active, .focus) {
+  background-color: var(--claude-fill-primary);
+  border-color: transparent;
+}
+
+/* 表格尺寸弹层的确定按钮：base-control 用 ID 规则配成 --primary-color 底，与其他主按钮统一 */
+#md-resize-grid {
+  background-color: var(--claude-fill-primary);
+  border-color: transparent;
+  color: var(--claude-on-primary);
+}
+
+/* hover 同 .btn-primary:hover（ID 规则下 .btn-primary:hover 不生效） */
+#md-resize-grid:hover {
+  background-color: color-mix(in oklab, var(--claude-fill-primary) 88%, var(--claude-bg));
+}
+
+/* 次要按钮：base-control 写死 rgba(204,204,204,.51) 底和边框，暗色下文字对比度不足。
+   改为站点 ghost 按钮：fill-hover 底、border-card 描边。.code-tooltip、.md-toc-tooltip 里的
+   .btn-default 由更高特异性的原规则保持透明 */
+.btn-default {
+  background-color: var(--claude-fill-hover);
+  border-color: var(--claude-border-card);
+  color: var(--text-color);
+}
+
+/* 次要按钮 hover / 按下：base-control 用 --item-hover-bg-color（与常态同级），这里提到 fill-selected 才有反馈 */
+.btn-default:is(:hover, :focus, :active, .active, .focus),
+.open > .dropdown-toggle.btn-default {
+  background-color: var(--claude-fill-selected);
+  border-color: var(--claude-border-card);
+  color: var(--text-color);
+}
+
+/* 输入框（查找面板、各类对话框）：bootstrap .form-control 写死 #ccc 边框和内阴影 */
+.form-control {
+  border-color: var(--claude-border-strong);
+  box-shadow: none;
+}
+
+/* 输入框聚焦：bootstrap 写死 #66afe9 边框和蓝色外发光，改为主色边框加 3px 淡色焦点环 */
+.form-control:focus {
+  border-color: var(--focus-ring-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring-color) 25%, transparent);
+}
+
+/* 占位文字：bootstrap 写死 #999，改用 text-muted */
+.form-control::placeholder {
+  color: var(--claude-text-muted);
+}
+
+
+/* ---------- 专注模式与打字机模式 ---------- */
+
+/* 专注模式：Typora 用 --blur-text-color!important 淡化非焦点块的后代元素，tokens 已改为暗灰，
+   焦点块用 --text-color；base-control 里没有其他写死的颜色。伪元素不被 * 命中，
+   主题自己显式设了颜色的伪元素（列表标记、代码卡片标签栏）要在这里补。
+
+   列表标记：10-base 把 li::marker 设成 --claude-text（1,0,2），专注模式下非焦点 li 已被 base-control 设为
+   --blur-text-color !important，标记改为 inherit 跟随 li，避免灰掉的列表留着正文色的圆点。这里 (1,1,2) */
+.on-focus-mode #write li::marker {
+  color: inherit;
+}
+
+/* 语言标签栏（20-code 的 pre.md-fences::before，特异性 (1,1,2)）：非焦点代码块里一并淡化，
+   这里 (1,3,2)；没有标签栏的代码块 ::before 无内容，设色无副作用 */
+.on-focus-mode #write pre.md-fences:not(.md-focus)::before {
+  color: var(--blur-text-color);
+}
+
+/* 彩色 alert 里的焦点段落：base-control 给焦点块设 --text-color，会盖掉 alert 的文字色；改为继承 alert。
+   (1,3,0) 只作用于 alert 的后代，非焦点块的 !important 淡化不受影响 */
+.on-focus-mode #write .md-alert :is(.md-focus, .md-focus-container) {
+  color: inherit;
+}
+
+/* 打字机模式：Typora 用 #write.typewriter-mode{padding-top:50%!important} 加 JS 控制滚动，
+   主题只要不给 #write 的 padding-top 写 !important（10-base 已遵守）即可，这里不需要额外规则 */
+
+
+/* ---------- 源码模式 ---------- */
+
+/* §0.8：等宽、.9333rem（14px）、行高 1.6、正文色。平滑方式与 #write 一致（亮 auto / 暗 antialiased）。
+   特异性 (1,2,0) 高于 base-control 的 #typora-source .CodeMirror (1,1,0) */
+#typora-source .CodeMirror.cm-s-typora-default {
+  font-family: var(--claude-font-mono);
+  font-size: .9333rem;
+  line-height: 1.6;
+  color: var(--claude-text);
+  -webkit-font-smoothing: var(--claude-font-smoothing);
+}
+
+/* 版心：base-control 的 #typora-source .CodeMirror-lines{max-width:800px}（特异性 (1,1,0)），
+   改为与 #write 相同的 --claude-page-width（64rem）；左右 padding（60px / 30px）保留给行号 */
+#typora-source .cm-s-typora-default .CodeMirror-lines {
+  max-width: var(--claude-page-width);
+}
+
+/* 行号：codemirror.css 写死 #999，改用 text-muted（行号本身还有 .6 透明度） */
+#typora-source .CodeMirror-linenumber {
+  color: var(--claude-text-muted);
+}
+
+/* 行号容器：base-control 用 font-family:monospace（特异性 (1,1,0)），同特异性后写改为主题等宽字体 */
+#typora-source .CodeMirror-gutter-wrapper {
+  font-family: var(--claude-font-mono);
+}
+
+/* 标题：base-control 写死 #D94F8A（粉色）。§0.8 用 text-strong 并加粗；
+   .cm-property 原本与标题同色，一并改为 text-strong（不加粗） */
+.cm-s-typora-default .cm-header,
+.cm-s-typora-default .cm-property {
+  color: var(--claude-text-strong);
+}
+
+/* 标题加粗：codemirror.css 的 .cm-header{font-weight:700}，改用主题粗体字重（Plex Mono 有 600） */
+.cm-s-typora-default .cm-header {
+  font-weight: var(--claude-weight-strong);
+}
+
+/* **粗体**：同上，改用主题粗体字重 */
+.cm-s-typora-default .cm-strong {
+  font-weight: var(--claude-weight-strong);
+}
+
+/* *斜体*：codemirror.css 已有 font-style:italic，这里重申，防止被其他规则覆盖 */
+.cm-s-typora-default .cm-em {
+  font-style: italic;
+}
+
+/* 链接文字：base-control 写死 #C47A0F，改为站点链接色；下划线颜色按站点 --_text-link-line 取 currentColor 40% */
+.cm-s-typora-default .cm-link {
+  color: var(--claude-accent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* 链接地址和字符串：base-control 写死 #7e86a9，改为 text-muted */
+.cm-s-typora-default .cm-url,
+.cm-s-typora-default .cm-string {
+  color: var(--claude-text-muted);
+}
+
+/* 行内代码与代码块（markdown 模式里代码记为 comment）：base-control 写死 #4A5A9F，
+   §0.8 改为 text-emphasis，并加行内代码同款 fill-hover 底 */
+.cm-s-typora-default .cm-comment,
+.cm-s-typora-default .cm-code {
+  color: var(--claude-text-emphasis);
+  background-color: var(--claude-fill-hover);
+}
+
+/* HTML 标签：base-control 写死 #a94442，§0.8 用 danger-text */
+.cm-s-typora-default .cm-tag {
+  color: var(--claude-danger-text);
+}
+
+/* 引用：§0.8 用正文色（codemirror.css 只给 .cm-s-inner 设了 #090） */
+.cm-s-typora-default .cm-quote {
+  color: var(--claude-text);
+}
+
+/* 原子值、数字、分割线：base-control 写死 #958486，改为 text-muted（与 --md-char-color 同级） */
+.cm-s-typora-default .cm-atom,
+.cm-s-typora-default .cm-number,
+.cm-s-typora-default .cm-hr {
+  color: var(--claude-text-muted);
+}
+
+/* 光标：base-control 写死 3px #E4629A（粉色粗光标），§0.8 改为 2px text-strong。
+   选择器特异性 (0,3,1) 与原规则相同，后写胜出 */
+.CodeMirror.cm-s-typora-default div.CodeMirror-cursor {
+  border-left: 2px solid var(--claude-text-strong);
+}
+
+/* 多光标的副光标：base-control 写死 silver，改为 text-muted */
+.CodeMirror.cm-s-typora-default div.CodeMirror-secondarycursor {
+  border-left-color: var(--claude-text-muted);
+}
+
+/* 当前行：base-control 写死 rgba(204,204,204,.2)，§0.8 用 fill-hover（left/right 外扩值保留） */
+.cm-s-typora-default .CodeMirror-activeline-background {
+  background: var(--claude-fill-hover);
+}
+
+/* 选区：base-control 的 .CodeMirror-selected 取 --select-text-bg-color，tokens 已指向 --claude-selection，这里不再覆盖 */
+
+/* 括号匹配：codemirror.css 写死 #0f0 / #f22（特异性 (0,2,2)）。匹配括号保持原色、加浅底；
+   这里 (0,3,2)，不需要 !important */
+div.CodeMirror.cm-s-typora-default span.CodeMirror-matchingbracket {
+  color: inherit;
+  background: var(--claude-fill-selected);
+}
+
+/* 不匹配的括号：用 danger-text 提示 */
+div.CodeMirror.cm-s-typora-default span.CodeMirror-nonmatchingbracket {
+  color: var(--claude-danger-text);
+}
+
+/* 查找命中：(1,2,0) 压过 .cm-comment / .cm-code 的 fill-hover 底（0,2,0，写在后面）和各语法色；
+   文字用 search-hit-text（暗色为 strong 色），与所见即所得的 .md-search-hit 一致 */
+#typora-source .cm-s-typora-default :is(.cm-search-hit, .cm-searching) {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+
+/* ---------- 状态栏（仅 Windows / Linux） ---------- */
+
+/* macOS 版不加载 window.css，也没有 footer.ty-footer；跨平台使用时把写死的 #ddd 上边线改为 --claude-border。
+   window.css 里 footer.ty-footer (0,1,1)、.pin-outline footer.ty-footer (0,2,1)，同特异性后写覆盖 */
+footer.ty-footer,
+.pin-outline footer.ty-footer {
+  border-top-color: var(--claude-border);
+}
+
+/* 专注 / 打字机模式下状态栏的模式按钮：window.css 写死 #1868AD，改用链接色 */
+.on-focus-mode #footer-more-btn,
+.ty-on-typewriter-mode #footer-more-btn {
+  color: var(--claude-accent);
+}
+
+/* ==========================================================================
+   50-print：打印 / 导出 PDF（@media print）与导出 HTML（.typora-export）
+   本分片负责：
+   - 导出 HTML / 图片时，#write 的版心宽度和左右边距与编辑区一致；
+   - 打印时取消版心上限、左右边距收窄（仿站点 article 的 print:max-w-none）；
+   - 打印时给行内 code 补 .5px 边框（站点只在 print 下把 --_inline-code-kept-line 设为 .5px）；
+   - 代码卡片、alert 尽量不在块内分页（表格容器的纸面不裁切由 base.css 的 @media print figure{overflow-x:visible} 负责）；
+   - 暗色主题打印时把 night 配色的 mermaid 图反相成浅底深字；
+   - 隐藏编辑态的交互元素（代码块语言标签栏 pre.md-fences::before 保留）。
+   其余颜色不在这里处理：暗色主题打印时的亮色 token 由 scripts/build.sh 追加到暗色文件末尾。
+   背景（Typora 源码取证）：打印和导出 PDF 都走导出流程，DOM 为
+   body.typora-export.typora-print > .typora-export-content > #write；macOS 下 Typora 还会在主题之后
+   注入 @media print{@page{margin:0} body.typora-export{padding:0} #write{padding:0}}，
+   页边距由打印面板 / 导出设置提供。本文件的打印规则与之保持一致。
+   导出 HTML 里 alert 标题是普通文本，样式已写在 .md-alert-text 上（30-blocks），这里无需处理。
+   ========================================================================== */
+
+/* 导出 HTML / 图片：与 10-base 的 #write 取同一组变量（64rem，含左右各 2rem）。
+   特异性 (1,1,0) 压过 base.css 的 .for-image #write{padding-left/right:8px}，导出图片也不收窄 */
+.typora-export #write {
+  max-width: var(--claude-page-width);
+  padding-left: var(--claude-page-padding-x);
+  padding-right: var(--claude-page-padding-x);
+}
+
+@media print {
+  /* 站点 article 的 print:max-w-none：纸面不设版心上限。左右 padding 收窄为 0，
+     与 macOS 打印注入的 #write{padding:0} 一致（页边距由打印设置提供）。
+     :root 把特异性提到 (1,1,0)，并且写在上面的 .typora-export #write 之后，打印时由这里生效；
+     上下 padding 已被 base.css 的 #write{padding-top/bottom:0!important} 清零，这里不碰 */
+  :root #write {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 站点 code:not(pre code){border:var(--_inline-code-kept-line) solid var(--cds-border)}，
+     kept-line 打印时为 .5px：浅底可能印不出来，靠细边框保留轮廓。
+     特异性 (1,0,3) 高于 20-code 的 #write code，排除代码块里的 code */
+  #write code:not(pre code) {
+    border: .5px solid var(--claude-border);
+  }
+
+  /* 代码卡片和 alert 尽量不在块内分页（base.css 只给 .md-fences 写了 page-break-inside:avoid）。
+     不加 !important：Typora 导出时会给超过 13 行的代码块写内联 page-break-inside:unset，
+     长代码块仍可跨页，避免整块挤到下一页、留下大片空白 */
+  #write pre.md-fences,
+  #write .md-alert {
+    break-inside: avoid;
+  }
+
+  /* mermaid：暗色主题用 night 配色渲染（打印块里不切换 --mermaid-theme，见 build.sh），白纸上连线和文字几乎看不见。
+     --claude-print-mermaid-filter 只在暗色 token 里是 invert(1) hue-rotate(180deg)，亮色为 none。
+     导出 DOM 为 div.md-diagram-panel[lang=mermaid] > svg；只命中最外层 svg，避免嵌套 svg 被反相两次 */
+  #write .md-diagram-panel[lang="mermaid" i] > svg {
+    filter: var(--claude-print-mermaid-filter, none);
+  }
+
+  /* 编辑态交互元素不进纸面（只是兜底：正常打印走导出 DOM，本就没有这些节点）：
+     代码块语言输入框、表格工具条、HTML 块悬浮栏、h3–h6 焦点标签。
+     语言标签栏是 pre.md-fences::before，不在此列，保留 */
+  #write .code-tooltip,
+  #write .ty-table-edit,
+  #write .md-rawblock-tooltip,
+  #write :is(h3, h4, h5, h6).md-focus::before {
+    display: none;
+  }
+
+  /* [TOC] 的「更新」提示条：base-control.css 在 .md-toc.md-focus 下写了 display:block!important，
+     只能同样用 !important 才能隐藏 */
+  #write .md-toc-tooltip {
+    display: none !important;
+  }
+}

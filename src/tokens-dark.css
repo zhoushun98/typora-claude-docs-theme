@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Claude Docs —— 暗色 token
+   变量名与 tokens-light.css 一一对应。站点暗色块 [data-mode=dark] .cds-root 的取值，
+   以下几处有意偏离原站（README「和原站有意不同的地方」有说明）：
+   - --claude-border-card 由 #ffffff0a 提到 #ffffff14：原值叠在 #1f1f1f 卡片上几乎看不见；
+   - --claude-mark-text / --claude-search-hit-text 设为 strong 色：原站正文色在黄色高亮上对比度不足；
+   - --claude-code-selection 用 #264f78（VS Code Dark+ 选区色）：#1d3755 在代码里太弱；
+   - --claude-mark-link 用 #a8cff8：accent #6aabf1 在黄色高亮底上对比度只有 3.38。
+   ========================================================================== */
+:root {
+  /* ---- 底面（不透明） ---- */
+  --claude-bg: #191919;
+  --claude-surface-code: #1f1f1f;
+  --claude-surface-popover: #303030;
+  --claude-surface-sidebar: #191919;
+
+  /* ---- 文字 ---- */
+  --claude-text: #9c9c9c;                  /* #ffffff91 叠 #191919 */
+  --claude-text-strong: #efefef;           /* #ffffffed */
+  --claude-text-emphasis: #c5c5c5;         /* 源码模式的代码文字（40-ui .cm-s-typora-default .cm-comment / .cm-code） */
+  --claude-text-muted: #757575;            /* #fff6 */
+  --claude-text-label: #9e9e9e;            /* 标签栏文字叠在代码卡片上 */
+
+  /* ---- 线（带 alpha） ---- */
+  --claude-border: rgba(255, 255, 255, 0.04);           /* #ffffff0a */
+  --claude-border-card: rgba(255, 255, 255, 0.08);      /* #ffffff14（偏离原站） */
+  --claude-border-line: rgba(255, 255, 255, 0.10);
+  --claude-border-strong: rgba(255, 255, 255, 0.20);
+
+  /* ---- 填充（带 alpha） ---- */
+  --claude-fill-subtle: rgba(255, 255, 255, 0.05);
+  --claude-fill-hover: rgba(255, 255, 255, 0.075);      /* #ffffff13 */
+  --claude-fill-selected: rgba(255, 255, 255, 0.15);    /* #ffffff26 */
+  --claude-fill-primary: #efefef;
+  --claude-on-primary: #191919;
+
+  /* ---- 强调色 ---- */
+  --claude-accent: #6aabf1;
+  --claude-accent-fill: #257de0;
+  --claude-accent-bg: rgba(37, 125, 224, 0.12);
+  --claude-accent-text: #6aabf1;
+  --claude-warning-bg: rgba(251, 179, 21, 0.08);
+  --claude-warning-text: #e49c06;
+  --claude-danger-bg: rgba(220, 60, 61, 0.20);
+  --claude-danger-text: #fa8080;
+  --claude-success-bg: rgba(16, 161, 34, 0.12);   /* 备用 */
+  --claude-success-text: #53c556;                  /* 备用 */
+  --claude-brand: #d97757;                         /* 备用 */
+
+  /* ---- 高亮、选区、搜索 ---- */
+  --claude-mark-bg: rgba(251, 179, 21, 0.33);
+  --claude-mark-text: #efefef;
+  --claude-mark-link: #a8cff8;                     /* 偏离原站，见文件头 */
+  --claude-selection: #1d3755;
+  --claude-code-selection: #264f78;
+  --claude-search-hit-bg: rgba(251, 179, 21, 0.33);
+  --claude-search-hit-text: #efefef;
+  --claude-scrollbar: rgba(255, 255, 255, 0.35);
+
+  /* ---- 代码（VS Code Dark+，前景改为站点的 #f3f7f6） ---- */
+  --claude-code-fg: #f3f7f6;
+  --claude-code-keyword: #569cd6;
+  --claude-code-operator: #f3f7f6;
+  --claude-code-string: #ce9178;
+  --claude-code-number: #b5cea8;
+  --claude-code-atom: #569cd6;
+  --claude-code-comment: #6a9955;
+  --claude-code-def: #dcdcaa;
+  --claude-code-variable: #f3f7f6;              /* 站点 Dark+ 里普通标识符是前景白，只有关键字参数是浅蓝；CodeMirror 分不清两者，取多数情况 */
+  --claude-code-variable-2: #9cdcfe;
+  --claude-code-type: #4ec9b0;
+  --claude-code-builtin: #dcdcaa;
+  --claude-code-property: #f3f7f6;              /* 成员访问 client.messages 在站点上也是前景白 */
+  --claude-code-json-key: #9cdcfe;
+  --claude-code-tag: #569cd6;
+  --claude-code-bracket: #808080;
+  --claude-code-attribute: #9cdcfe;
+  --claude-code-meta: #dcdcaa;
+  --claude-code-qualifier: #d7ba7d;
+  --claude-code-header: #569cd6;
+  --claude-code-quote: #6a9955;
+  --claude-code-link: #ce9178;
+  --claude-code-hr: #808080;
+  --claude-code-error: #f44747;
+  --claude-code-negative: #ce9178;
+  --claude-code-positive: #b5cea8;
+  --claude-code-linenumber: rgba(255, 255, 255, 0.40);
+  --claude-code-matching-bracket-bg: rgba(255, 255, 255, 0.15);
+
+  /* ---- 字体 ---- */
+  --claude-font-sans: "ClaudeDocs CJK Quote", "ClaudeDocs Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --claude-font-serif: "ClaudeDocs CJK Quote", "ClaudeDocs Source Serif", "PingFang SC", ui-serif, Georgia, "Hiragino Sans GB", "Noto Sans CJK SC", serif;
+  --claude-font-strong: "ClaudeDocs CJK Quote", "ClaudeDocs Inter", "ClaudeDocs CJK Strong", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --claude-font-mono: "ClaudeDocs Plex Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+
+  /* ---- 字重（暗色整体减一档，与站点 dark 下的 wght 微调一致） ---- */
+  --claude-weight-body: 400;
+  --claude-weight-heading: 480;
+  --claude-weight-th: 540;
+  --claude-weight-strong: 560;
+  --claude-weight-strong-latin: 460;       /* 站点暗色 strong 的 wght 460 */
+  --claude-weight-ui-active: 500;
+
+  /* ---- 节奏 ---- */
+  --claude-flow: 1.125rem;
+  --claude-line-height: 1.6;
+  --claude-font-smoothing: antialiased;    /* 浅字深底保持 antialiased，避免发虚 */
+  --claude-radius: 8px;
+  --claude-radius-card: 12px;
+
+  /* ---- 代码块（与亮色相同） ---- */
+  --claude-code-size: .8667rem;
+  --claude-code-leading: 1.4615;
+  --claude-code-gutter: calc(2 * .6 * var(--claude-code-size) + 1rem);
+
+  /* ---- 版心（与亮色相同） ---- */
+  --claude-page-width: 64rem;              /* 用户要求加宽：1024px（16px 根字号），含左右内边距，正文列 960px；用 rem 写，随「自定义字号」等比缩放 */
+  --claude-page-padding-x: 2rem;
+
+  /* ---- 原生控件配色：暗色下未勾选的复选框等表单控件也画成深色 ---- */
+  --claude-color-scheme: dark;
+
+  /* ---- Typora 原生变量 ----
+     能对应上 --claude-* 的一律引用（Typora 用 getComputedStyle 读取，拿到的是替换后的值）；
+     --bg-color 保持字面值：Typora 原生代码会把它缓存成冷启动时的窗口底色。 */
+  --bg-color: #191919;
+  --text-color: var(--claude-text-strong);
+  --side-bar-bg-color: var(--claude-surface-sidebar);
+  --control-text-color: var(--claude-text);
+  --control-text-hover-color: var(--claude-text-strong);
+  --item-hover-bg-color: var(--claude-fill-hover);
+  --item-hover-text-color: inherit;
+  --active-file-bg-color: var(--claude-fill-selected);
+  --active-file-text-color: var(--claude-text-strong);
+  --active-file-border-color: transparent;
+  --window-border: 1px solid rgba(255, 255, 255, 0.06);
+  --border-color: #303030;
+  --primary-color: var(--claude-accent-fill);
+  --primary-btn-border-color: var(--claude-fill-primary);
+  --primary-btn-text-color: var(--claude-on-primary);
+  --focus-ring-color: var(--claude-accent-fill);
+  --select-text-bg-color: var(--claude-selection);
+  --select-text-font-color: auto;
+  --md-char-color: var(--claude-text-muted);
+  --meta-content-color: var(--claude-text-muted);
+  --heading-char-color: #474747;
+  --blur-text-color: #474747;
+  --search-select-bg-color: #fbb315;
+  --search-select-text-color: #191919;
+  --rawblock-edit-panel-bd: var(--claude-fill-subtle);
+  --panel-border-color: #474747;
+  --drag-placeholder-color: #474747;
+  --table-border-color: #474747;
+  --active-toggle-btn-color: var(--claude-fill-selected);
+  --monospace: var(--claude-font-mono);
+
+  /* ---- mermaid ----
+     night 分支只读 --mermaid-font-family；--mermaid-background / --cluster-fill / --node-text-color 只为与亮色对称；
+     --node-fill 仍被 base.css 的 .md-diagram-panel .start-state 使用。 */
+  --mermaid-theme: night;
+  --mermaid-font-family: var(--claude-font-sans);
+  --mermaid-background: #191919;
+  --node-fill: #2a2a2a;
+  --cluster-fill: #1f1f1f;
+  --node-text-color: #efefef;
+  --claude-print-mermaid-filter: invert(1) hue-rotate(180deg);   /* 打印 / PDF 时把 night 配色反相成浅底深字（50-print） */
+}

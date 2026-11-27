@@ -1,0 +1,397 @@
+/* ==========================================================================
+   20-code.css —— 代码分片
+   负责：
+   - 行内 code（#write code）；
+   - 代码卡片 pre.md-fences：背景、边框、圆角、内边距、字体（外边距归 10-base）；
+     CodeMirror 初始化前（.mock-cm）与初始化后两种状态的文字起点对齐；
+   - 顶部语言标签栏（pre.md-fences::before）及常见语言的显示名映射；
+   - 行号分支（.md-fences-with-lineno）与 gutter；
+   - 自动换行关闭（#write.fences-no-line-wrapping）时的横向滚动；
+   - .cm-s-inner 语法高亮（GitHub Light / VS Code Dark+，全部走 --claude-code-* 变量）；
+   - CodeMirror 附属部件：gutter、filler、光标、选区、匹配括号；
+   - 语言输入框 .code-tooltip。
+   亮 / 暗只靠 tokens 切换，本文件不写模式判断。
+   特异性参照：base.css / base-control.css / mac.css / codemirror.css（Typora 1.14.15）。
+   ========================================================================== */
+
+
+/* ---------- 行内 code ---------- */
+
+/* 站点 .docs-prose :not(pre)>code：mono .9em、4px 圆角、fill-hover 底，屏幕上无边框；
+   颜色取 currentColor 与 text-strong 各半（站点 color-mix 写法），line-height:1 避免撑高行。
+   上下内边距由站点的 1px 改为 0：Plex Mono 的 hhea 内容区是 1.3em，比站点 anthropicMono 约高 .19em，
+   去掉上下 1px 抵消（WebKit 不支持字体声明里的 ascent-override）。
+   压过 base.css 的 code{}（0,0,1）。彩色 alert 内改 currentColor 由 30-blocks 覆盖 */
+#write code {
+  font-family: var(--claude-font-mono);
+  font-size: .9em;
+  line-height: 1;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--claude-fill-hover);
+  color: color-mix(in oklab, currentColor 50%, var(--claude-text-strong));
+  font-variant-ligatures: none;
+}
+
+/* HTML 块里手写的 <pre><code>：不套行内 code 的底色和内边距（站点 pre code 同样重置） */
+#write pre > code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+
+/* ---------- 代码卡片 pre.md-fences ---------- */
+
+/* 站点代码卡片 rounded-card border bg-surface-2：12px 圆角、1px 发丝边、16px 内边距；
+   mono 13px / 19px，关闭连字。图表与数学（.md-fences-advanced）不画卡片。
+   特异性 1,2,1：压过 .md-fences{font-size:.9rem;background:inherit}、
+   .md-fences.md-fences-with-lineno{padding-left:0} 和 .md-fences.mock-cm.md-fences-with-lineno。
+   不设 overflow:hidden：语言输入框挂在卡片右下角外侧 */
+#write pre.md-fences:not(.md-fences-advanced) {
+  background: var(--claude-surface-code);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius-card);
+  padding: 16px;
+  font-family: var(--claude-font-mono);
+  font-size: var(--claude-code-size);
+  line-height: var(--claude-code-leading);
+  color: var(--claude-code-fg);
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;  /* 站点全局 antialiased；代码是近黑色，不会像正文中文那样发虚 */
+  tab-size: 4;                          /* 与 Typora 默认 codeIndentSize=4 一致，mock-cm 的制表符宽度不跳变 */
+}
+
+/* 图表 / 数学块进入编辑态时露出的源码编辑器：沿用代码字号与行高，面板本身归 30-blocks。
+   只写在 .CodeMirror 上，不动 pre 的字号（.md-fences-math 渲染公式依赖 1em） */
+#write pre.md-fences.md-fences-advanced > .CodeMirror {
+  font-size: var(--claude-code-size);
+  line-height: var(--claude-code-leading);
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+
+/* 初始化后的编辑器默认前景（站点 .shiki 前景）；代码块、数学块、HTML 块的 .cm-s-inner 共用 */
+#write .CodeMirror.cm-s-inner {
+  color: var(--claude-code-fg);
+}
+
+/* base.css 的 .CodeMirror pre{padding:0 4px} 清零，让初始化后的文字起点与 mock-cm 一致，都在卡片 16px 处。
+   同时命中 CodeMirror 测量 paddingH 用的那个 pre，选区矩形的左右边界不会偏 4px */
+#write pre.md-fences .CodeMirror.cm-s-inner pre {
+  padding: 0;
+}
+
+/* 自动换行关闭：长行在 .CodeMirror-scroll 内横向滚动，.CodeMirror 自带 overflow:hidden，卡片不被撑宽。
+   与 codemirror.css 默认值相同，显式写出防止其他规则改动；mock-cm 状态由 base.css 的 overflow-x:auto 负责 */
+#write.fences-no-line-wrapping pre.md-fences .CodeMirror-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+
+/* ---------- 语言标签栏 ---------- */
+
+/* 站点卡片头部（语言名 + 下分割线）：贴住卡片上沿，左右撑满。
+   行高 1.8667rem（15px 根字号下 28px）：站点头部 py-1 里还有 28px 的复制按钮（h-control--sm），
+   头部高度由它撑起，4 + 28 + 4 + 1px 分割线；主题没有按钮，用行高还原同样的高度，文字垂直居中。
+   :where() 排除无语言、纯文本和图表 / 数学块，自身不增加特异性（1,1,2），常见语言的显示名映射因此能覆盖 content。
+   height:auto 压过 mac.css li>pre:first-child::before{height:0}，代码块位于列表项开头时不会被压扁 */
+#write pre.md-fences:where(:not([lang=""], [lang="text" i], [lang^="text " i], [lang="plaintext" i], [lang^="plaintext " i], [lang="txt" i], [lang^="txt " i], .md-fences-advanced))::before {
+  content: attr(lang);
+  display: block;
+  height: auto;
+  margin: -16px -16px 16px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--claude-border-card);
+  font: 400 .8rem/1.8667rem var(--claude-font-sans);
+  color: var(--claude-text-label);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 行号分支：卡片左内边距是 8px，标签栏左侧负 margin 同步收窄，仍从卡片左缘画到右缘。
+   只有上面那条规则会生成 ::before，这里不必重复排除列表（1,2,2 压过 1,1,2） */
+#write pre.md-fences.md-fences-with-lineno::before {
+  margin-left: -8px;
+}
+
+/* 行号分支的 mock-cm 状态：左内边距预留了 gutter 宽度（见下文），标签栏负 margin 取同一个值 */
+#write pre.md-fences.mock-cm.md-fences-with-lineno::before {
+  margin-left: calc(-8px - var(--claude-code-gutter) - 1px);
+}
+
+/* 常见语言的显示名（站点标签用正式名称）。lang 属性选择器加 i 不区分大小写；
+   ^="x " 兼容 ```python {.numberLines} 这类带选项的 info string。其余语言回落到 attr(lang) */
+#write pre.md-fences:is([lang="python" i], [lang^="python " i], [lang="py" i], [lang^="py " i])::before { content: "Python"; }
+#write pre.md-fences:is([lang="typescript" i], [lang^="typescript " i], [lang="ts" i], [lang^="ts " i])::before { content: "TypeScript"; }
+#write pre.md-fences:is([lang="javascript" i], [lang^="javascript " i], [lang="js" i], [lang^="js " i])::before { content: "JavaScript"; }
+#write pre.md-fences:is([lang="json" i], [lang^="json " i])::before { content: "JSON"; }
+#write pre.md-fences:is([lang="bash" i], [lang^="bash " i], [lang="sh" i], [lang^="sh " i], [lang="shell" i], [lang^="shell " i], [lang="zsh" i], [lang^="zsh " i])::before { content: "Shell"; }
+#write pre.md-fences:is([lang="yaml" i], [lang^="yaml " i], [lang="yml" i], [lang^="yml " i])::before { content: "YAML"; }
+#write pre.md-fences:is([lang="html" i], [lang^="html " i])::before { content: "HTML"; }
+#write pre.md-fences:is([lang="css" i], [lang^="css " i])::before { content: "CSS"; }
+#write pre.md-fences:is([lang="sql" i], [lang^="sql " i])::before { content: "SQL"; }
+#write pre.md-fences:is([lang="go" i], [lang^="go " i], [lang="golang" i], [lang^="golang " i])::before { content: "Go"; }
+#write pre.md-fences:is([lang="rust" i], [lang^="rust " i], [lang="rs" i], [lang^="rs " i])::before { content: "Rust"; }
+#write pre.md-fences:is([lang="java" i], [lang^="java " i])::before { content: "Java"; }
+#write pre.md-fences:is([lang="c" i], [lang^="c " i])::before { content: "C"; }
+#write pre.md-fences:is([lang="cpp" i], [lang^="cpp " i], [lang="c++" i], [lang^="c++ " i])::before { content: "C++"; }
+#write pre.md-fences:is([lang="markdown" i], [lang^="markdown " i], [lang="md" i], [lang^="md " i])::before { content: "Markdown"; }
+#write pre.md-fences:is([lang="diff" i], [lang^="diff " i])::before { content: "Diff"; }
+#write pre.md-fences:is([lang="toml" i], [lang^="toml " i])::before { content: "TOML"; }
+#write pre.md-fences:is([lang="xml" i], [lang^="xml " i])::before { content: "XML"; }
+#write pre.md-fences:is([lang="dockerfile" i], [lang^="dockerfile " i])::before { content: "Dockerfile"; }
+
+
+/* ---------- 行号分支 ---------- */
+
+/* 开启行号时卡片左内边距收到 8px，gutter 紧随其后（1,3,1，压过 base.css 的 0 / 8px） */
+#write pre.md-fences.md-fences-with-lineno:not(.md-fences-advanced) {
+  padding-left: 8px;
+}
+
+/* CodeMirror 初始化前没有 gutter，左内边距直接预留 gutter 宽度：
+   8px + 两位数字列 --claude-code-gutter（2 × .6em × 代码字号，等宽数字约 .6em，加 1rem 间距）+ CodeMirror 计算时的 1px。
+   100 行以上的代码块初始化后会再右移一个数字宽，属可接受的近似 */
+#write pre.md-fences.mock-cm.md-fences-with-lineno:not(.md-fences-advanced) {
+  padding-left: calc(8px + var(--claude-code-gutter) + 1px);
+}
+
+/* gutter 列至少容纳两位行号：CodeMirror 按 gutter 实测宽度确定行号列宽，
+   这样 1–99 行的代码块列宽固定，与上面 mock-cm 预留的宽度是同一个变量 --claude-code-gutter */
+#write pre.md-fences .cm-s-inner .CodeMirror-linenumbers {
+  min-width: var(--claude-code-gutter);
+}
+
+/* 行号：右对齐、text-muted 色，与代码间距 1rem（padding-right，计入 CodeMirror 的列宽计算）。
+   box-sizing 改回 content-box：base.css 的 *{border-box} 会让 padding 吃掉 CodeMirror 写入的内容宽度，
+   数字溢出后变成左对齐。压过 codemirror.css 的 padding 0 3px 0 5px、#999 与 base-control 的 padding-left:6px */
+#write .cm-s-inner .CodeMirror-linenumber {
+  box-sizing: content-box;
+  padding: 0 1rem 0 0;
+  min-width: 0;
+  text-align: right;
+  color: var(--claude-code-linenumber);
+}
+
+
+/* ---------- CodeMirror 附属部件 ---------- */
+
+/* gutter 无右边线（覆盖 codemirror.css 的 1px #ddd）。
+   背景用 inherit 而不是 transparent：沿 .CodeMirror-scroll → .CodeMirror 继承到卡片底色，看起来与透明相同；
+   关闭自动换行横向滚动时，固定的 gutter 仍能遮住从下面滚过的代码 */
+#write .cm-s-inner .CodeMirror-gutters {
+  border-right: 0;
+  background: inherit;
+}
+
+/* filler 默认 #fff，暗色下会在右下角露出白块 */
+#write .cm-s-inner .CodeMirror-gutter-filler,
+#write .cm-s-inner .CodeMirror-scrollbar-filler {
+  background: transparent;
+}
+
+/* 光标与代码前景同色；覆盖 base-control 的 .CodeMirror div.CodeMirror-cursor{1px solid #000}（0,2,1） */
+#write .cm-s-inner .CodeMirror-cursor {
+  border-left: 1px solid var(--claude-code-fg);
+}
+
+/* 多光标的次光标：覆盖 base-control 写死的 silver */
+#write .cm-s-inner div.CodeMirror-secondarycursor {
+  border-left-color: var(--claude-text-muted);
+}
+
+/* 代码选区：base-control 用 --select-text-bg-color 并带 !important，这里也必须 !important。
+   暗色用 VS Code Dark+ 的选区色（--claude-code-selection）。
+   排除 .cm-search-hit，保留「当前搜索命中」的 --search-select-* 配色 */
+#write .cm-s-inner .CodeMirror-selected:not(.cm-search-hit),
+#write .cm-s-inner .CodeMirror-selectedtext:not(.cm-search-hit) {
+  background: var(--claude-code-selection) !important;
+}
+
+/* 匹配括号：替换 codemirror.css 的 #0f0，只加底色、文字色不变。
+   不用 !important，放在语法高亮之前：没有 token 类的括号回到前景色，带 token 类的括号由后面同特异性的规则保留原色 */
+#write .cm-s-inner .CodeMirror-matchingbracket {
+  color: inherit;
+  background: var(--claude-code-matching-bracket-bg);
+}
+
+
+/* ---------- 语法高亮（站点 Shiki → CodeMirror 5，见 design-spec §1 d） ---------- */
+
+/* 关键字：GitHub lk / Dark+ d4 */
+#write .cm-s-inner .cm-keyword {
+  color: var(--claude-code-keyword);
+}
+
+/* 运算符：GitHub lk；Dark+ 无专门色，回到前景 */
+#write .cm-s-inner .cm-operator {
+  color: var(--claude-code-operator);
+}
+
+/* 字符串、模板串和正则：l3 / dn（CM 区分不出正则，统一用字符串色） */
+#write .cm-s-inner .cm-string,
+#write .cm-s-inner .cm-string-2 {
+  color: var(--claude-code-string);
+}
+
+/* 数字：l1 / di */
+#write .cm-s-inner .cm-number {
+  color: var(--claude-code-number);
+}
+
+/* true / null / None 等常量：l1 / d4；.cm-constant 是 Typora 写死 #268bd2 的同类 token，一并接管 */
+#write .cm-s-inner .cm-atom,
+#write .cm-s-inner .cm-constant {
+  color: var(--claude-code-atom);
+}
+
+/* 注释：lg / d7，不加斜体（两套站点主题都不斜） */
+#write .cm-s-inner .cm-comment {
+  color: var(--claude-code-comment);
+}
+
+/* 函数、类的定义名：li / dt；.cm-defined 是 Typora 写死 #b58900 的同类 token */
+#write .cm-s-inner .cm-def,
+#write .cm-s-inner .cm-defined {
+  color: var(--claude-code-def);
+}
+
+/* 普通标识符：亮色即前景，暗色 dc */
+#write .cm-s-inner .cm-variable {
+  color: var(--claude-code-variable);
+}
+
+/* 局部变量、参数：dc */
+#write .cm-s-inner .cm-variable-2 {
+  color: var(--claude-code-variable-2);
+}
+
+/* 类型、类名：lj / d2（CM 5.26 用 variable-3，新版用 type） */
+#write .cm-s-inner .cm-variable-3,
+#write .cm-s-inner .cm-type {
+  color: var(--claude-code-type);
+}
+
+/* 内置函数（print 等）：l1 / dt */
+#write .cm-s-inner .cm-builtin {
+  color: var(--claude-code-builtin);
+}
+
+/* 成员访问、CSS 属性名：dc */
+#write .cm-s-inner .cm-property {
+  color: var(--claude-code-property);
+}
+
+/* JSON 键：CM json 模式给键同时加 string 和 property 两个类（0,3,0 压过上面两条），对应 l5 / dc */
+#write .cm-s-inner .cm-string.cm-property {
+  color: var(--claude-code-json-key);
+}
+
+/* XML / HTML 标签名：l5 / d4 */
+#write .cm-s-inner .cm-tag {
+  color: var(--claude-code-tag);
+}
+
+/* 尖括号 < > </：CM 给它们同时加 tag 和 bracket 两个类，本条放在 .cm-tag 之后才能生效（d9 灰） */
+#write .cm-s-inner .cm-bracket {
+  color: var(--claude-code-bracket);
+}
+
+/* 属性名：l1 / dc */
+#write .cm-s-inner .cm-attribute {
+  color: var(--claude-code-attribute);
+}
+
+/* 装饰器、预处理指令 */
+#write .cm-s-inner .cm-meta {
+  color: var(--claude-code-meta);
+}
+
+/* CSS 类选择器等 */
+#write .cm-s-inner .cm-qualifier {
+  color: var(--claude-code-qualifier);
+}
+
+/* 代码块里 markdown 的标题：加粗，覆盖 codemirror.css 的 #00f 与 700 */
+#write .cm-s-inner .cm-header {
+  color: var(--claude-code-header);
+  font-weight: var(--claude-weight-strong);
+}
+
+/* markdown 引用 */
+#write .cm-s-inner .cm-quote {
+  color: var(--claude-code-quote);
+}
+
+/* markdown 链接（下划线沿用 codemirror.css 的 .cm-link） */
+#write .cm-s-inner .cm-link {
+  color: var(--claude-code-link);
+}
+
+/* markdown 分割线 */
+#write .cm-s-inner .cm-hr {
+  color: var(--claude-code-hr);
+}
+
+/* 错误与非法字符：覆盖 codemirror.css 未限定作用域的 color:red */
+#write .cm-s-inner .cm-error,
+#write .cm-s-inner .cm-invalidchar {
+  color: var(--claude-code-error);
+}
+
+/* diff 删除行：覆盖 codemirror.css 的 #d44 */
+#write .cm-s-inner .cm-negative {
+  color: var(--claude-code-negative);
+}
+
+/* diff 新增行：覆盖 codemirror.css 的 #292 */
+#write .cm-s-inner .cm-positive {
+  color: var(--claude-code-positive);
+}
+
+/* 不匹配的括号：错误色，替换 #f22。span 让特异性到 1,2,1，带 token 类的括号也能被标红 */
+#write .cm-s-inner span.CodeMirror-nonmatchingbracket {
+  color: var(--claude-code-error);
+}
+
+
+/* ---------- 语言输入框 .code-tooltip ---------- */
+
+/* 挂在卡片右下角外侧的语言输入框：弹层底色、1px 卡片边、8px 圆角、去阴影，字体与标签栏一致。
+   覆盖 base-control 的 .code-tooltip{background:inherit;border-radius:2px;box-shadow;font-size:.8em} 与
+   .md-fences .code-tooltip{padding:0 20px}。图表块的输入框也走这条，位置保持 Typora 默认 */
+#write pre.md-fences > .code-tooltip {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  box-shadow: none;
+  padding: 0 8px;
+  font-family: var(--claude-font-sans);
+  font-size: .8rem;
+  color: var(--claude-text);
+}
+
+/* 普通代码卡片：右缘与卡片外边框对齐（right:0 只到 padding 盒），上缘离卡片下边框 4px。
+   不用默认的 bottom:-2.5em：加了边框后输入框会压住卡片下边线 */
+#write pre.md-fences:not(.md-fences-advanced) > .code-tooltip {
+  top: calc(100% + 1px + 4px);
+  bottom: auto;
+  right: -1px;
+}
+
+/* 输入框本身不再画聚焦边框（base-control 用 --primary-color），聚焦态改由外框表示 */
+#write pre.md-fences > .code-tooltip .ty-input {
+  border-color: transparent;
+}
+
+/* 聚焦时外框换成强调色，相当于站点的焦点环 */
+#write pre.md-fences > .code-tooltip:focus-within {
+  border-color: var(--claude-accent-fill);
+}

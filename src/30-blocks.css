@@ -1,0 +1,457 @@
+/* ==========================================================================
+   30-blocks.css —— 编辑区里的块级组件
+   负责（选择器一律以 #write 开头）：
+   - 表格 figure.md-table-fig > table.md-table：圆角外框、表头底色、行线，以及 .ty-table-edit 工具条；
+   - GitHub Alert div.md-alert 的内部样式：底色、文字、圆角、内边距、标题行、图标、内部块间距；
+   - 任务列表：复选框定位与配色、完成项删除线；
+   - YAML Front Matter pre.md-meta-block；
+   - [TOC] 目录块 .md-toc（仿站点右侧 "On this page"）；
+   - 数学块、HTML 块的编辑面板（.md-rawblock-*、.md-mathblock-panel、.md-htmlblock-panel）；
+   - 图表面板 .md-diagram-panel（mermaid / flow / sequence / math 围栏的预览）；
+   - HTML 注释 .md-comment。
+   不负责：这些块自身的外边距（由 10-base 的 flow 体系统一管理），代码卡片与语言输入框 .code-tooltip（20-code），
+   弹层类 UI（40-ui）。
+   亮 / 暗只通过 tokens 切换，本文件不写模式判断，也不写字面颜色。
+   ========================================================================== */
+
+
+/* ---- 表格 ------------------------------------------------------------------ */
+
+/* 表格规则都用 :where(:not(.md-grid-board …)) 排除表格工具条「调整表格」弹层里的网格 table.md-grid-board：
+   它挂在 figure 内的 .ty-table-edit 里，也在 #write 下，只靠 .md-reset（0,1,0）重置，会被下面的 (1,0,1) 规则撑大、加框。
+   :where() 不增加特异性，各规则之间的先后关系不变。 */
+
+/* 站点 :where(.prose) table：100% 宽，1px 外框加 8px 圆角；做圆角必须用 separate 模式。
+   (1,0,1) 压过 base.css 的 table{border-collapse:collapse}、figure>table 与 bootstrap 的同名规则。 */
+#write table:where(:not(.md-grid-board)) {
+  width: 100%;
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* 站点 th,td{padding:.4375em .75em;vertical-align:top}；行高按 §0.5 取 1.5（中文约 22.5px）。
+   border:0 先清空，行线在下面单独画（separate 模式下线要逐格写）。 */
+#write :is(th, td):where(:not(.md-grid-board *)) {
+  padding: .4375em .75em;
+  vertical-align: top;
+  line-height: 1.5;
+  border: 0;
+}
+
+/* 站点 th：alpha-1 灰底、加粗、text-primary 色；text-align 不写，保留 Typora 写在单元格上的对齐 */
+#write th {
+  background: var(--claude-fill-subtle);
+  font-weight: var(--claude-weight-th);
+  color: var(--claude-text-strong);
+}
+
+/* 表头左上角跟随外框圆角（8px 减去 1px 边框 = 7px），否则表头底色会从圆角里露出来 */
+#write table > thead > tr:first-child > th:first-child {
+  border-top-left-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 表头右上角，同上 */
+#write table > thead > tr:first-child > th:last-child {
+  border-top-right-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 站点 thead 下边线：1px --cds-border（覆盖 base.css 的 table tr th{border-bottom:0}） */
+#write thead > tr:last-child > :is(th, td) {
+  border-bottom: 1px solid var(--claude-border);
+}
+
+/* 站点 td:where(tbody>tr:not(:first-child)>td){border-block-start:1px solid var(--cds-border)}：
+   表体第二行起画上边线；没有斑马纹 */
+#write tbody > tr:not(:first-child) > :is(th, td):where(:not(.md-grid-board *)) {
+  border-top: 1px solid var(--claude-border);
+}
+
+/* 只有表头、没有表体行的表格：表头去掉下边线（否则和外框叠成双线） */
+#write table:not(:has(> tbody > tr)) > thead > tr:last-child > th {
+  border-bottom: 0;
+}
+
+/* 同上，表头同时占住下面两个圆角：左下 */
+#write table:not(:has(> tbody > tr)) > thead > tr:last-child > th:first-child {
+  border-bottom-left-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 同上：右下 */
+#write table:not(:has(> tbody > tr)) > thead > tr:last-child > th:last-child {
+  border-bottom-right-radius: calc(var(--claude-radius) - 1px);
+}
+
+/* 拖动行 / 列时 Typora 用 .typora-on-moving 画占位底色（base-control 0,1,1），
+   不能被上面 #write th 的表头底色盖掉 */
+#write .typora-on-moving > th,
+#write th.typora-on-moving {
+  background-color: var(--drag-placeholder-color);
+}
+
+/* §0.5：单元格里的 kbd 去掉底色，避免在表头的 alpha 底色上再叠一层 */
+#write :is(th, td) kbd {
+  background: transparent;
+}
+
+/* 表格上方的编辑工具条保持 base-control 的透明底：它绝对定位在表格上方，盖在上一块（常是标题）的下半部分，
+   给不透明底会抹掉那部分文字；给按钮单独加底也会挡住标题开头，所以这里不设背景 */
+
+
+/* ---- GitHub Alert ---------------------------------------------------------- */
+
+/* 站点 aside[data-cds=Aside]：无描边（覆盖 base.css 的 border-left:.25em solid #000）、12px 圆角、
+   py 12 / px 16、14px 文字；行高按 §0.6 取 1.6。底色和文字色走 --a-bg / --a-text，按类型切换。
+   外边距由 10-base 管。(1,1,0) 压过 base.css 的 .md-alert（0,1,0）和 .md-alert.md-alert-note 等（0,2,0）。 */
+#write .md-alert {
+  --a-bg: var(--claude-fill-subtle);
+  --a-text: var(--claude-text-strong);
+  border: 0;
+  border-radius: var(--claude-radius-card);
+  padding: 12px 16px;
+  font-size: .9333rem;
+  line-height: var(--claude-line-height);
+  background: var(--a-bg);
+  color: var(--a-text);
+}
+
+/* NOTE / TIP：站点 neutral Aside，alpha-1 灰底加 text-primary 文字（比正文深），链接保持蓝色 */
+#write .md-alert:is(.md-alert-note, .md-alert-tip) {
+  --a-bg: var(--claude-fill-subtle);
+  --a-text: var(--claude-text-strong);
+}
+
+/* IMPORTANT：对应站点 CSS 里的 accent 变体（ground-fill-accent，页面上未见实例，属推测） */
+#write .md-alert.md-alert-important {
+  --a-bg: var(--claude-accent-bg);
+  --a-text: var(--claude-accent-text);
+}
+
+/* WARNING：站点 <Warning>，ground-fill-warning 加 text-warning */
+#write .md-alert.md-alert-warning {
+  --a-bg: var(--claude-warning-bg);
+  --a-text: var(--claude-warning-text);
+}
+
+/* CAUTION：对应站点 CSS 里的 danger 变体（layers-1-danger，属推测） */
+#write .md-alert.md-alert-caution {
+  --a-bg: var(--claude-danger-bg);
+  --a-text: var(--claude-danger-text);
+}
+
+/* 彩色类型的链接：站点 [--cds-text-link-color:var(--cds-text-warning)] 等，链接跟随文字色；
+   下划线色由 10-base 的 color-mix(currentColor 40%) 自动跟随 */
+#write .md-alert:is(.md-alert-important, .md-alert-warning, .md-alert-caution) a {
+  color: inherit;
+}
+
+/* 彩色类型的行内 code：站点 [--cds-prose-code-color:currentColor]（pre 里的代码块不受影响） */
+#write .md-alert:is(.md-alert-important, .md-alert-warning, .md-alert-caution) :not(pre) > code {
+  color: inherit;
+}
+
+/* 彩色类型的列表标记：站点 [--cds-prose-marker-color:currentColor]；neutral 类型沿用 10-base 的 --claude-text */
+#write .md-alert:is(.md-alert-important, .md-alert-warning, .md-alert-caution) li::marker {
+  color: inherit;
+}
+
+/* 内部块间距：站点盒内 --_prose-flow 降为 .75 倍（11.25px），这里取 .75×flow；
+   下外边距一并清零，防止最后一块的 margin 和 alert 内边距叠加。
+   alert 内部间距只在本文件给（10-base 的流式上下文不含 .md-alert）；div.md-alert 让特异性到 (1,1,1)，
+   压过 10-base 对任意位置生效的 (1,0,0) 规则（标题上间距、标题后 .667、列表之后 2×flow 等）。 */
+#write div.md-alert > * {
+  margin-top: calc(var(--claude-flow) * .75);
+  margin-bottom: 0;
+}
+
+/* 内部第一个块（标题行所在的段落）贴顶 */
+#write div.md-alert > :first-child {
+  margin-top: 0;
+}
+
+/* 列表、表格、分割线之后：站点盒内 x-break / x-after-table 为 1.5，再乘盒内 flow 系数 .75，即 1.125×flow。
+   选择器与 10-base.css 正文的列表保持同步（导出态表格为 figure.table-figure、分割线为裸 hr） */
+#write div.md-alert > :is(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + * {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 分割线自身的上间距：站点 hr{margin-block:calc(flow * x-break) 0}，盒内同为 1.125×flow */
+#write div.md-alert > :is(.md-hr, hr) {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 盒内标题：站点盒内 h1–h6 一律取 h4 的 1.667，乘 .75 即 1.25×flow。
+   (1,1,2) 低于上面 > :first-child 的 (1,2,1)，盒内第一块仍然贴顶 */
+#write div.md-alert > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: calc(var(--claude-flow) * 1.25);
+}
+
+/* 标题行写在 span.md-alert-text 上：导出 HTML 里标题是普通文本，不走 ::after。
+   13px、strong 字重、颜色跟随 alert；覆盖 base.css 的 .9rem / 700 和 .md-alert-text-{type} 写死的 GitHub 五色 */
+#write .md-alert .md-alert-text {
+  font-size: .8667rem;
+  font-weight: var(--claude-weight-strong);
+  color: inherit;
+  letter-spacing: .01em;
+}
+
+/* 标题图标：约 16px（SVG 自带 1em 尺寸属性，CSS 覆盖之）、跟随文字色、与标题文字间距 .5em；
+   base.css 已设 position:relative，这里把 top 调到 .25em，让 16px 图标的中线对齐 13px 大写字母的中线 */
+#write .md-alert .md-alert-text svg {
+  width: 1.0667rem;
+  height: 1.0667rem;
+  fill: currentColor;
+  top: .25em;
+  margin-right: .5em;
+}
+
+/* 标题文字本身（::after 输出 data-text）只调间距：与展开时出现的 [!NOTE] 源码隔开，和图标间距一致 */
+#write .md-alert .md-alert-text-container::after {
+  margin-right: .5em;
+}
+
+
+/* ---- 任务列表 -------------------------------------------------------------- */
+
+/* 站点 li.task-list-item 不显示圆点；提高特异性，防止列表样式里的 list-style 把圆点带回来 */
+#write li.md-task-list-item {
+  list-style-type: none;
+}
+
+/* 复选框：定位保持 Typora 默认（absolute、top:0、margin-left:-1.2em）；尺寸固定为 .875em（正文约 13px），
+   margin-top 让它在 1.6 行高的首行里垂直居中（input 的 font 继承自 li，em 与 li 一致）。
+   (1,2,1) 压过 base.css 的 #write input[type=checkbox]（1,1,1）和 .md-task-list-item>input（0,1,1）。 */
+#write .md-task-list-item > input[type="checkbox"] {
+  width: .875em;
+  height: .875em;
+  margin-top: calc((var(--claude-line-height) * 1em - .875em) / 2);
+}
+
+/* 自绘复选框：Typora 的 WKWebView 不支持对原生复选框用 accent-color，已勾选时只画一个对勾、没有填充，
+   在亮暗两套主题里观感也不一致。改为站点中性风格：未勾选为 1px text-muted 圆角方框
+   （border-strong 对页面底只有 1.6–1.9，达不到控件边界 3:1），
+   勾选后用 fill-primary 填充（亮黑 / 暗白），对勾由 ::before 的两条边旋转而成，颜色 on-primary。 */
+@supports (appearance: none) or (-webkit-appearance: none) {
+  #write .md-task-list-item > input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    border: 1px solid var(--claude-text-muted);
+    border-radius: 4px;
+    background: var(--claude-bg);
+    cursor: pointer;
+  }
+
+  #write .md-task-list-item > input[type="checkbox"]:checked {
+    border-color: var(--claude-fill-primary);
+    background: var(--claude-fill-primary);
+  }
+
+  /* 对勾：border-box 外框 .2em × .42em（含 .1em 的右边、下边），旋转 45°，在 .875em 方框内居中 */
+  #write .md-task-list-item > input[type="checkbox"]:checked::before {
+    content: "";
+    position: absolute;
+    left: .27em;
+    top: .1em;
+    width: .2em;
+    height: .42em;
+    border-style: solid;
+    border-color: var(--claude-on-primary);
+    border-width: 0 .1em .1em 0;
+    transform: rotate(45deg);
+  }
+
+  /* 键盘聚焦时给焦点环 */
+  #write .md-task-list-item > input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--claude-accent-fill);
+    outline-offset: 1px;
+  }
+}
+
+/* 已完成项：站点勾选后加删除线、线色 text-muted、文字色不变；只作用于本项自己的段落，不波及嵌套的子任务 */
+#write li.task-list-done > p {
+  text-decoration-line: line-through;
+  text-decoration-color: var(--claude-text-muted);
+}
+
+
+/* ---- YAML Front Matter ----------------------------------------------------- */
+
+/* 覆盖 base.css pre.md-meta-block 的 #ccc 底和 .8rem：alpha-1 灰底、mono 13px、8px 圆角、12px 16px 内边距。
+   外边距（下外边距 2×flow、紧随其后的块上间距 0）统一由 10-base 的块间距体系给，这里不写 */
+#write pre.md-meta-block {
+  background: var(--claude-fill-subtle);
+  border: 0;
+  border-radius: var(--claude-radius);
+  padding: 12px 16px;
+  font-family: var(--claude-font-mono);
+  font-size: var(--claude-code-size);
+  line-height: var(--claude-code-leading);
+  font-variant-ligatures: none;
+  color: var(--claude-text);
+}
+
+/* 空 Front Matter 的占位提示：base-control 写死 #999，同特异性 (1,2,2)，靠加载顺序覆盖 */
+#write pre.md-meta-block:empty::before {
+  color: var(--claude-text-muted);
+}
+
+
+/* ---- [TOC] 目录 ------------------------------------------------------------ */
+
+/* 仿站点右侧 "On this page"（[data-toc=rail]）：14px / 20px、text-secondary 色 */
+#write .md-toc {
+  font-size: .875rem;
+  line-height: 1.4286;
+  color: var(--claude-text);
+}
+
+/* .md-toc-content 是一个 <p>：去掉 base-control 的上下 20px 外边距，块间距交给 10-base 的 flow；
+   (1,2,0) 同时压过 10-base 的段落间距 */
+#write .md-toc > .md-toc-content {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* 聚焦时 Typora 画 1px 虚线框（base-control .md-toc:focus .md-toc-content），用 -1px 抵消边框，避免内容跳动 */
+#write .md-toc:focus > .md-toc-content {
+  margin-top: -1px;
+  margin-bottom: -1px;
+}
+
+/* 目录项：覆盖 base.css .md-toc-item 写死的 #4183c4；站点链接上下各 4px 内边距 */
+#write .md-toc .md-toc-item {
+  color: var(--claude-text);
+  padding: .2667rem 0;
+}
+
+/* 链接本体：不要 10-base 给 a 的蓝色和下划线，也不要 base.css hover 时的下划线；颜色过渡沿用站点链接的 60ms */
+#write .md-toc .md-toc-inner {
+  color: inherit;
+  text-decoration: none;
+  transition: color 60ms cubic-bezier(.165, .84, .44, 1);
+}
+
+/* 站点 toc-link hover：只变为 text-primary，不加下划线 */
+#write .md-toc .md-toc-inner:hover {
+  color: var(--claude-text-strong);
+  text-decoration: none;
+}
+
+/* 一级标题项：base.css 给 700；改为站点导航分组标题的 medium 字重 */
+#write .md-toc .md-toc-h1 .md-toc-inner {
+  margin-left: 0;
+  font-weight: var(--claude-weight-ui-active);
+}
+
+/* 层级缩进：站点嵌套每级 12px（ms-3），替换 base.css 每级 2em 的缩进（含 48em 断点下的那套值） */
+#write .md-toc .md-toc-h2 .md-toc-inner {
+  margin-left: .8rem;
+}
+
+/* 三级：2 × 12px */
+#write .md-toc .md-toc-h3 .md-toc-inner {
+  margin-left: 1.6rem;
+}
+
+/* 四级：3 × 12px */
+#write .md-toc .md-toc-h4 .md-toc-inner {
+  margin-left: 2.4rem;
+}
+
+/* 五级：4 × 12px */
+#write .md-toc .md-toc-h5 .md-toc-inner {
+  margin-left: 3.2rem;
+}
+
+/* 六级：5 × 12px */
+#write .md-toc .md-toc-h6 .md-toc-inner {
+  margin-left: 4rem;
+}
+
+/* 空目录占位 "[TOC]"：base-control 写死 #4183c4 */
+#write .md-toc-content:empty::before {
+  color: var(--claude-text-muted);
+}
+
+/* 聚焦时浮在目录上方的「目录」标题条：base-control 给 700，改为 strong 字重和 text-primary 色；
+   背景、上边线已由 base-control 用 --bg-color / --border-color 处理 */
+#write div.md-toc-tooltip {
+  font-weight: var(--claude-weight-strong);
+  color: var(--claude-text-strong);
+}
+
+
+/* ---- 数学块、HTML 块的编辑面板 ---------------------------------------------- */
+
+/* §0.7：编辑面板底色 fill-subtle：由 tokens 里的 --rawblock-edit-panel-bd 提供，base-control 直接使用，这里不再重复 */
+
+/* HTML 块编辑时，输入区 .md-rawblock-input 本身也是 .md-rawblock-control，又嵌在同为 control 的
+   .md-htmlblock-panel 里，两层 alpha 底会叠成 10%；内层改透明（同特异性，靠顺序覆盖上一条） */
+#write .md-rawblock-control .md-rawblock-control {
+  background: transparent;
+}
+
+/* 面板里的 TeX / HTML 编辑器：关闭连字，与代码卡片一致。
+   前景色已由 20-code 的 #write .CodeMirror.cm-s-inner 统一设为 --claude-code-fg，这里不重复 */
+#write .md-rawblock-input .CodeMirror.cm-s-inner {
+  font-variant-ligatures: none;
+}
+
+/* 行内公式 $…$ 展开时的 TeX 源码：base-control 写死 #8421A2，暗色底上对比度只有约 2:1。
+   改用代码里定义名的紫色档（亮 #8250df，与原紫色接近 / 暗 #dcdcaa）；
+   搜索当前命中里的恢复规则见 40-ui */
+#write .md-inline-math script {
+  color: var(--claude-code-def);
+}
+
+/* $$ 起止行（含公式编号输入框）：base-control 写死 grey */
+#write :is(.md-rawblock-before, .md-rawblock-after) {
+  color: var(--claude-text-muted);
+}
+
+/* 编辑公式时面板下方的渲染预览：.code-tooltip 默认带投影（base-control），这里改为平铺的透明区，
+   不当作弹层处理 */
+#write .md-mathblock-panel .code-tooltip {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+
+/* ---- 图表面板（mermaid / flow / sequence / math 围栏） ----------------------- */
+
+/* §0.7：图表预览背景透明、居中 */
+#write .md-diagram-panel {
+  background: transparent;
+  text-align: center;
+}
+
+/* 编辑图表时面板的外框：base-control 用 --panel-border-color（border-strong 一档），
+   改为卡片发丝边加 8px 圆角，和代码卡片同一视觉层级 */
+#write pre.md-fences-advanced.md-focus .md-fences-adv-panel {
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 图表语法错误信息：base-control 写死 #a94442 */
+#write .md-diagram-panel-error {
+  color: var(--claude-danger-text);
+}
+
+/* 图表渲染中的占位文字 "Painting Diagram..."：base-control 写死 grey */
+#write .md-diagram-panel-preview:empty::before {
+  color: var(--claude-text-muted);
+}
+
+
+/* ---- HTML 注释 ------------------------------------------------------------- */
+
+/* 覆盖 base.css .md-comment 的 #a27f03 加 .6 透明度：改为 text-muted 色的等宽字，和代码里的注释同一档 */
+#write .md-comment {
+  color: var(--claude-text-muted);
+  opacity: 1;
+  font-family: var(--claude-font-mono);
+}

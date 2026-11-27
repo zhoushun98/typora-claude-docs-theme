@@ -1,0 +1,974 @@
+/* ==========================================================================
+   40-ui：#write 之外的界面
+   本分片负责：
+   - 侧栏 #typora-sidebar：容器、顶部标签、文件树、文件列表、大纲、底栏、拖动条、侧栏搜索；
+   - 查找替换面板 #md-searchpanel，以及所有查找命中高亮（#write 内的 .md-search-hit、
+     ::highlight(search-hit)、代码块和源码模式里的 .cm-search-hit）；
+   - 弹层：.modal-content、.popover（含四向箭头）、.dropdown-menu / .context-menu、#toc-dropmenu、
+     #typora-quick-open、.auto-suggest-container、.CodeMirror-hints、.ty-tooltip、
+     .ty-editor-toolbar（含菜单与提示）、#ty-preview-pill；
+   - 按钮与输入框：.btn-primary、.btn-default、.form-control、.close；
+   - 专注模式、打字机模式的补充；源码模式 #typora-source 与 .cm-s-typora-default；
+   - 全局滚动条；footer.ty-footer 状态栏（仅 Windows / Linux 有）。
+   数值依据 design-spec §0.8，配色细节见 §1 f 节。亮 / 暗只靠 token 切换，不写模式判断。
+   弹层的阴影沿用 Typora 自带的中性黑色阴影（两种模式都成立），这里只改底色、边框、圆角。
+   加载顺序：bootstrap → base.css → base-control.css → mac.css → codemirror.css → 主题，
+   所以与内置规则特异性相同的选择器，由本文件后写胜出；需要更高特异性的地方都在注释里说明。
+   ========================================================================== */
+
+
+/* 界面字体：10-base 已在 html 上换成 sans 栈，侧栏和弹层直接继承；
+   这里只处理 Typora 自己写死了其他字体的几处（Raleway、PT Mono、monospace），见各节。 */
+
+
+/* ---------- 滚动条 ---------- */
+
+/* 站点 html[data-docs-page] body{scrollbar-color:var(--cds-alpha-4) transparent}。
+   WebKit 用 ::-webkit-scrollbar 实现：宽 8px、轨道透明、滑块圆角。
+   导出图片时 Typora 会注入 ::-webkit-scrollbar{display:none}，不受这里影响 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+/* 滑块：--claude-scrollbar 即站点 alpha-4（亮 rgba(11,11,11,.35) / 暗 rgba(255,255,255,.35)） */
+::-webkit-scrollbar-thumb {
+  background: var(--claude-scrollbar);
+  border-radius: 4px;
+}
+
+/* 轨道和横纵交汇的角落透明，避免暗色下出现浅色方块 */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+
+/* ---------- 侧栏：容器与标签 ---------- */
+
+/* 站点 aside 只有 border-e（1px --cds-border），底色与页面相同（base-control 已用 --side-bar-bg-color，tokens 指向 surface-sidebar）。
+   覆盖 base-control.css #typora-sidebar 的 border-right:1px solid rgba(0,0,0,.07)，特异性同为 (1,0,0)，后写胜出 */
+#typora-sidebar {
+  border-right: 1px solid var(--claude-border);
+}
+
+/* 顶部只显示当前标签（FILES / OUTLINE），按站点分组标题 nav-group-label 处理：
+   不转大写、字重 435（→ --claude-weight-ui-active）、text-primary。覆盖 .sidebar-tab 的 uppercase */
+#typora-sidebar .sidebar-tab {
+  text-transform: none;
+  color: var(--claude-text-strong);
+  font-weight: var(--claude-weight-ui-active);
+}
+
+
+/* ---------- 侧栏：文件树 ---------- */
+
+/* 站点 .docs-nav-row 高 28px。base-control 是 padding-top:4px + line-height:22px（再加 inline-block
+   标题的基线下沿），这里改成上下各 3px，配合下方 vertical-align:top，行高固定为 28px */
+#typora-sidebar .file-node-content {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* .allow-file-tree-scroll 下标题是 overflow 隐藏的 inline-block，基线落在底边会把行撑高几像素；
+   顶端对齐后行盒正好等于 22px 行高，与左侧浮动的箭头、图标对齐 */
+#typora-sidebar .file-node-title {
+  vertical-align: top;
+}
+
+/* 行背景：站点 nav-row 左右内缩 8px、圆角 8px（--cds-radius）。
+   base-control 的 .file-node-background 是 absolute、left:0、width:100%、height:29px，
+   这里改为 left/right 各 8px 并与 28px 行高一致；特异性 (1,1,0) 高于原规则 (0,1,0) */
+#typora-sidebar .file-node-background {
+  left: 8px;
+  right: 8px;
+  width: auto;
+  height: 28px;
+  border-radius: var(--claude-radius);
+}
+
+/* 站点 a.docs-nav-row:hover{background:var(--cds-fill-ghost-hover)}。Typora 文件树原本只在 hover 时变字色，
+   背景层是内容层的前一个兄弟，用 :has() 把悬停状态传过去（不用 .file-tree-node:hover，否则父目录也会一起变色） */
+#typora-sidebar .file-node-background:has(+ .file-node-content:hover) {
+  background-color: var(--claude-fill-hover);
+}
+
+/* 当前文件：站点 .docs-nav-row[data-selected]{background:var(--cds-fill-ghost-selected)}，没有左竖条。
+   覆盖 .file-tree-node.active>.file-node-background 的 4px 左边框；特异性 (1,3,0)，写在 hover 规则之后，
+   当前项悬停时仍保持选中底色（站点 selected:hover 也不变） */
+#typora-sidebar .file-tree-node.active > .file-node-background {
+  background-color: var(--claude-fill-selected);
+  border-left-width: 0;
+}
+
+
+/* ---------- 侧栏：文件列表 ---------- */
+
+/* 文件列表摘要、侧栏搜索结果行默认用 Raleway，与主题字体不协调，改回界面 sans */
+#typora-sidebar .file-list-item-summary,
+#typora-sidebar .ty-search-item-line {
+  font-family: var(--claude-font-sans);
+}
+
+/* 文件列表里的路径和时间默认是 "PT Mono"，改用主题等宽字体 */
+#typora-sidebar .file-list-item-parent-loc,
+#typora-sidebar .file-list-item-time {
+  font-family: var(--claude-font-mono);
+}
+
+
+/* ---------- 侧栏：大纲（含 #toc-dropmenu 里的同款大纲） ---------- */
+
+/* 站点 TOC 列表靠左对齐、行贴近侧栏内缩 8px。base-control 的 .outline-content{padding:3px 18px}
+   为全宽 hover 留了空间，这里改成左右 8px，与文件树行背景的内缩一致 */
+#typora-sidebar .outline-content,
+#toc-dropmenu .outline-content {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* 大纲行：站点 [data-toc=rail] a 为 14px（侧栏已是 14px）、text-secondary（--control-text-color）、
+   padding-inline-start 12px。行做成圆角块，与文件树行一致；position:relative 供当前项指示条定位 */
+#typora-sidebar .outline-item,
+#toc-dropmenu .outline-item {
+  position: relative;
+  padding-left: 12px;
+  padding-right: 8px;
+  border-radius: var(--claude-radius);
+  color: var(--control-text-color);
+}
+
+/* 各级缩进：保留 base.css 每级 1em 的步长，在 12px 起点上叠加；
+   原规则 .outline-hN>.outline-item 特异性 (0,2,0)，这里 (1,2,0) */
+#typora-sidebar .outline-h2 > .outline-item,
+#toc-dropmenu .outline-h2 > .outline-item {
+  padding-left: calc(12px + 1em);
+}
+
+/* h3 缩进 2em（同上） */
+#typora-sidebar .outline-h3 > .outline-item,
+#toc-dropmenu .outline-h3 > .outline-item {
+  padding-left: calc(12px + 2em);
+}
+
+/* h4 缩进 3em（同上） */
+#typora-sidebar .outline-h4 > .outline-item,
+#toc-dropmenu .outline-h4 > .outline-item {
+  padding-left: calc(12px + 3em);
+}
+
+/* h5 缩进 4em（同上） */
+#typora-sidebar .outline-h5 > .outline-item,
+#toc-dropmenu .outline-h5 > .outline-item {
+  padding-left: calc(12px + 4em);
+}
+
+/* h6 缩进 5em（同上） */
+#typora-sidebar .outline-h6 > .outline-item,
+#toc-dropmenu .outline-h6 > .outline-item {
+  padding-left: calc(12px + 5em);
+}
+
+/* hover：§0.8 背景 --claude-fill-hover；文字按站点 TOC hover 变为 text-primary。
+   base.css 的 .outline-item:hover 用 ±28px 透明边框把背景撑到侧栏两边，这里清掉，让圆角行背景留在内缩区域内 */
+#typora-sidebar .outline-item:hover,
+#toc-dropmenu .outline-item:hover {
+  margin-left: 0;
+  margin-right: 0;
+  border-left: 0;
+  border-right: 0;
+  background-color: var(--claude-fill-hover);
+  color: var(--control-text-hover-color);
+}
+
+/* 站点 TOC 链接悬停没有下划线；覆盖 base.css .outline-label:hover{text-decoration:underline} */
+#typora-sidebar .outline-label:hover,
+#toc-dropmenu .outline-label:hover {
+  text-decoration: none;
+}
+
+/* 当前标题：站点 [aria-current]{color:var(--cds-text-primary)}，font-medium。
+   Typora 在 .outline-label 上加 .outline-active，在其父 .outline-item 上加 .outline-item-active */
+#typora-sidebar .outline-item.outline-item-active {
+  color: var(--claude-text-strong);
+}
+
+/* 字重：覆盖 base-control 的 .pin-outline .outline-active 和
+   .pin-outline #outline-content .outline-active strong 的 700（后者特异性 (1,2,1)，这里同为 (1,2,1)，后写胜出） */
+#typora-sidebar .outline-label.outline-active,
+.pin-outline #outline-content .outline-active strong {
+  font-weight: var(--claude-weight-ui-active);
+}
+
+/* 大纲筛选时 base-control 让当前项回到常规字重（.ty-on-outline-filter .outline-active{400}），
+   上一条特异性更高，这里按原意恢复，只让命中项（.ty-outline-hit）突出 */
+#typora-sidebar.ty-on-outline-filter .outline-label.outline-active {
+  font-weight: var(--claude-weight-body);
+}
+
+/* 当前项左侧 2px 指示条：站点 bg-fill-primary w-0.5，clip-path round 1px。
+   行是圆角块，inset box-shadow 会被圆角弯折，所以用 ::before 画直条，上下各留 4px 避开圆角 */
+#typora-sidebar .outline-item.outline-item-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--claude-fill-primary);
+}
+
+
+/* ---------- 侧栏：底栏、拖动条、侧栏搜索 ---------- */
+
+/* 侧栏宽度拖动条 hover 时 base-control 写死 #3071a9，改用主色（--primary-color 即站点 fill-accent）。
+   选择器与原规则相同（特异性 (1,3,0)），后写胜出 */
+#typora-sidebar-resizer:not(.dragging) .typora-sidebar-resizer-bar:hover {
+  background: var(--primary-color);
+}
+
+/* 侧栏搜索框下划线：mac.css 写死 #ccc（特异性 (1,0,0)），同特异性后写覆盖；
+   base-control 的 :focus 规则特异性 (1,1,0) 更高，聚焦时仍显示主色 */
+#file-library-search-input {
+  border-bottom-color: var(--claude-border-strong);
+}
+
+/* 侧栏搜索结果里的命中词：base-control 写死 rgba(248,192,116,.3)，与编辑区查找命中统一 */
+#typora-sidebar .ty-file-search-match-text {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+/* 侧栏搜索按钮 hover：base-control 用 bootstrap 式内阴影（按下效果），改为站点的 ghost hover 底色。
+   选择器与原规则相同，后写胜出 */
+.ty-sidebar-search-panel .btn:not(.close-btn):hover {
+  box-shadow: none;
+  background-color: var(--claude-fill-hover);
+}
+
+/* 文件菜单（侧栏底部 ... 弹出）：base-control 用 #sidebar-files-menu{background:inherit;border:var(--window-border)}，
+   特异性 (1,0,0) 压过下方通用 .dropdown-menu，这里用 (1,1,0) 让它与其他弹层一致 */
+#sidebar-files-menu.dropdown-menu {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 文件菜单里「当前文件夹」的圆点标记：base-control 写死 #428bca，改用主色 */
+#sidebar-files-menu .selected-folder-menu-item a::after {
+  color: var(--primary-color);
+}
+
+
+/* ---------- 查找替换面板 ---------- */
+
+/* §0.8：背景 --bg-color，阴影改为下边 1px --claude-border。用 box-shadow 画线，不改面板盒高
+   （面板有 max-height 动画）。覆盖 base-control #md-searchpanel 的 background:inherit 和 rgba(0,0,0,.6) 投影 */
+#md-searchpanel {
+  background: var(--bg-color);
+  box-shadow: 0 1px 0 0 var(--claude-border);
+}
+
+/* 搜索 / 替换输入框圆角：base-control 的 #md-searchpanel input{border-radius:0}（特异性 (1,0,1)），
+   这里 (1,1,1)；边框色与聚焦样式见下方通用 .form-control */
+#md-searchpanel input.form-control {
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+/* 面板按钮 hover：同侧栏搜索，去掉内阴影，改为 ghost hover 底色。选择器同 base-control，后写胜出 */
+#md-searchpanel .btn:not(.close-btn):hover {
+  box-shadow: none;
+  background-color: var(--claude-fill-hover);
+}
+
+/* 区分大小写 / 整词 / 正则的开关：base-control 激活态写死 color:#000，暗色下看不见。
+   背景仍用 --active-toggle-btn-color（tokens 已设为 fill-selected 级别） */
+.searchpanel-search-option-btn.active {
+  color: var(--claude-text-strong);
+}
+
+/* 「未找到」等提示条：base-control 写死 #eee 底、#8a6d3b 字，改用站点 warning 配色（bg-warning / text-warning）。
+   原规则 #searchpanel-msg 特异性 (1,0,0)，这里 (2,0,0) */
+#md-searchpanel #searchpanel-msg {
+  background: var(--claude-warning-bg);
+  color: var(--claude-warning-text);
+  border-color: transparent;
+}
+
+/* 正则错误提示：base-control 写死 #f44336，改用 text-danger */
+#md-searchpanel #search-panel-status .error-message {
+  color: var(--claude-danger-text);
+}
+
+
+/* ---------- 查找命中高亮 ---------- */
+
+/* 编辑区命中（旧 DOM 方案）：与 mark 同色（--claude-search-hit-*），覆盖 base-control 的 rgba(248,192,116,.3)。
+   暗色下 --claude-search-hit-text 为 strong 色，保证黄色底上的对比度 */
+#write .md-search-hit {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+/* 当前命中：上一条特异性 (1,1,0) 会压过 base-control 的 .md-search-hit.md-search-select (0,2,0)，
+   这里用 (1,2,0) 恢复 Typora 的 --search-select-* 配色（tokens：#fbb315 实色底 + #191919 字） */
+#write .md-search-hit.md-search-select,
+#write .md-search-select {
+  background: var(--search-select-bg-color);
+  color: var(--search-select-text-color);
+}
+
+/* 当前命中里的行内公式源码跟随命中文字色：30-blocks 的 #write .md-inline-math script（1,1,1）
+   压过了 base-control 的 .md-search-select .md-inline-math script{color:inherit}（0,2,1），这里按原意恢复 */
+#write .md-search-select .md-inline-math script {
+  color: inherit;
+}
+
+/* 查找面板打开时淡化 ==高亮==：base-control 的 .on-search-panel-open mark（0,1,1）被 10-base 的 #write mark（1,0,1）压过，
+   而 mark 与查找命中同为黄色，会分不清。这里按 Typora 原意改成中性灰底（fill-selected），面板关闭后恢复 */
+.on-search-panel-open #write mark {
+  background: var(--claude-fill-selected);
+}
+
+/* 1.14 起编辑区命中改用 CSS Custom Highlight API；当前命中 ::highlight(search-select) 由 base-control
+   读取 --search-select-* 变量，不需要重写 */
+::highlight(search-hit) {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+/* 代码块里的命中：只改底色。.cm-search-hit 与语法 token 在同一个 span 上，
+   这里不设 color，避免把关键字、字符串的颜色抹成同一色。当前命中由 base-control 的
+   .cm-s-inner .cm-search-hit.CodeMirror-selected{…!important} 处理；.cm-searching 是 CodeMirror 搜索插件的同类标记。
+   源码模式的命中另见「源码模式」一节 */
+.cm-s-inner .cm-search-hit,
+.cm-s-inner .cm-searching {
+  background-color: var(--claude-search-hit-bg);
+}
+
+
+/* ---------- 弹层：对话框 ---------- */
+
+/* §0.8 弹层统一：surface-popover 底、1px border-card、圆角 --claude-radius、文字 --text-color。
+   覆盖 bootstrap 的 #fff / rgba(0,0,0,.2) 边框和 mac.css 的 border:none；阴影沿用 mac.css */
+.modal-content {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 对话框底部按钮区的分隔线：bootstrap 写死 #e5e5e5，mac.css 没有覆盖 */
+.modal-footer {
+  border-top-color: var(--claude-border);
+}
+
+/* 关闭按钮 ×：base-control 的 .close 带 text-shadow:0 1px 0 #fff，暗色下是一道白边 */
+.close {
+  text-shadow: none;
+}
+
+
+/* ---------- 弹层：popover ---------- */
+
+/* 覆盖 bootstrap .popover 的 #fff 底、rgba(0,0,0,.2) 边框、6px 圆角，以及 base-control 的 var(--bg-color) 底 */
+.popover {
+  background-color: var(--claude-surface-popover);
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 箭头外层（描边色）：bootstrap 四个方向都写死 rgba(0,0,0,.25)，改为与边框同色 */
+.popover.top > .arrow {
+  border-top-color: var(--claude-border-card);
+}
+
+/* 右侧箭头外层（同上） */
+.popover.right > .arrow {
+  border-right-color: var(--claude-border-card);
+}
+
+/* 下方箭头外层（同上） */
+.popover.bottom > .arrow {
+  border-bottom-color: var(--claude-border-card);
+}
+
+/* 左侧箭头外层（同上） */
+.popover.left > .arrow {
+  border-left-color: var(--claude-border-card);
+}
+
+/* 箭头内层（填充色）：bootstrap 写死 #fff，base-control 只把 bottom 改成 var(--bg-color)；
+   四个方向统一为弹层底色。选择器特异性 (0,3,1) 与原规则相同，后写胜出 */
+.popover.top > .arrow::after {
+  border-top-color: var(--claude-surface-popover);
+}
+
+/* 右侧箭头内层（同上） */
+.popover.right > .arrow::after {
+  border-right-color: var(--claude-surface-popover);
+}
+
+/* 下方箭头内层（同上） */
+.popover.bottom > .arrow::after {
+  border-bottom-color: var(--claude-surface-popover);
+}
+
+/* 左侧箭头内层（同上） */
+.popover.left > .arrow::after {
+  border-left-color: var(--claude-surface-popover);
+}
+
+
+/* ---------- 弹层：下拉菜单与右键菜单 ---------- */
+
+/* .dropdown-menu 覆盖 base-control 的 var(--bg-color) 底（.context-menu 也单独写过一次）。
+   上下留 4px，让菜单项的圆角高亮不贴到外框圆角上 */
+.dropdown-menu,
+.context-menu {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* 菜单项：左右内缩 4px、圆角与外框同心（8 − 4 = 4px），仿站点导航行的圆角高亮 */
+.dropdown-menu > li > a {
+  margin-left: 4px;
+  margin-right: 4px;
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 激活项：bootstrap 写死 #428bca 底、#fff 字；§0.8 激活项用 --claude-fill-selected。
+   一并压过 base-control 的 .context-menu.dropdown-menu>.active>a（特异性 (0,3,1)） */
+.dropdown-menu > .active > a,
+.dropdown-menu > .active > a:hover,
+.dropdown-menu > .active > a:focus,
+.context-menu.dropdown-menu > .active > a {
+  background-color: var(--claude-fill-selected);
+  color: var(--text-color);
+}
+
+/* 禁用项：bootstrap 写死 #777，改用 text-muted */
+.dropdown-menu > .disabled > a,
+.dropdown-menu > .disabled > a:hover,
+.dropdown-menu > .disabled > a:focus {
+  color: var(--claude-text-muted);
+}
+
+/* 分隔线：base-control 用 var(--window-border) 再叠 opacity:.5，暗色下几乎看不见；
+   改为 1px border-card 实线，间距从 bootstrap 的 9px 收到 4px */
+.dropdown-menu .divider {
+  border-top: 1px solid var(--claude-border-card);
+  opacity: 1;
+  margin: 4px 0;
+}
+
+/* 无侧栏时的大纲下拉：base-control #toc-dropmenu{background:var(--bg-color)} 特异性 (1,0,0)，同特异性后写覆盖 */
+#toc-dropmenu {
+  background: var(--claude-surface-popover);
+}
+
+
+/* ---------- 弹层：表格尺寸网格 ---------- */
+
+/* 表格工具条「调整表格」弹层（.popover.md-table-resize-popover）里的网格：base-control 把首行写死 #dcdcdc，
+   暗色弹层上是一条亮带；改为 fill-selected。选择器与原规则相同 (0,2,1)，后写胜出。
+   网格的尺寸、边距仍由 base.css 的 .md-reset 负责，30-blocks 的表格规则已排除 .md-grid-board */
+.md-grid-board tr[row='1'] {
+  background: var(--claude-fill-selected);
+}
+
+/* 悬停 / 选中的格子：base-control 写死 #a1a1a1 边、#c8caf4 淡紫底，改为站点 accent（焦点色描边 + bg-accent 底） */
+.md-grid-board a.md-active,
+.md-grid-board a:hover {
+  border-color: var(--claude-accent-fill);
+  background: var(--claude-accent-bg);
+}
+
+/* 首行（表头）里的悬停 / 选中格：base-control 写死 #94a7b9，比普通格稍深 */
+.md-grid-board tr[row='1'] a.md-active,
+.md-grid-board tr[row='1'] a:hover {
+  background: color-mix(in srgb, var(--claude-accent-fill) 30%, transparent);
+}
+
+
+/* ---------- 弹层：快速打开、自动补全、语言提示 ---------- */
+
+/* 快速打开（⌘⇧O）：base-control 用 --side-bar-bg-color 底、border-top:none（特异性 (1,0,0)），
+   同特异性后写覆盖为弹层样式 */
+#typora-quick-open {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 快速打开的输入框：base-control 写死 1px #ddd 边框和内阴影（特异性 (1,0,1)），这里 (2,0,1)；
+   圆角与外框同心（外框 padding 4px） */
+#typora-quick-open #typora-quick-open-input input {
+  border-color: var(--claude-border-strong);
+  box-shadow: none;
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 输入框聚焦：base-control 只去掉了 outline，这里补主色边框（--focus-ring-color） */
+#typora-quick-open #typora-quick-open-input input:focus {
+  border-color: var(--focus-ring-color);
+}
+
+/* 结果项圆角，与外框同心 */
+#typora-quick-open .typora-quick-open-item {
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 当前结果：§0.8 激活项 --claude-fill-selected。base-control 的边框色取 --active-file-text-color（深色），这里设透明 */
+#typora-quick-open .typora-quick-open-item.active {
+  background-color: var(--claude-fill-selected);
+  border-color: transparent;
+}
+
+/* 自动补全（emoji、链接等）：覆盖 base-control 的 var(--bg-color) 底和 6px 圆角 */
+.auto-suggest-container {
+  background-color: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 自动补全的当前项：base-control 与 hover 共用 --item-hover-bg-color；§0.8 激活项改为 fill-selected，
+   hover 仍保留 fill-hover。选择器特异性 (0,2,1) 与原规则相同，后写胜出 */
+.auto-suggest-container li.active {
+  background-color: var(--claude-fill-selected);
+}
+
+/* CodeMirror 补全列表（代码块语言输入时弹出）：base-control 写死 #fff 底、silver 边框，暗色下是白块 */
+.CodeMirror-hints {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  padding: 4px;
+  font-family: var(--claude-font-mono);
+}
+
+/* 补全项文字：base-control 写死 #000 */
+.CodeMirror-hint {
+  color: var(--text-color);
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 补全当前项：base-control 写死 #08f 底、#fff 字，改为激活项样式 */
+li.CodeMirror-hint-active {
+  background: var(--claude-fill-selected);
+  color: var(--text-color);
+}
+
+
+/* ---------- 弹层：提示 ---------- */
+
+/* 按钮悬停提示：base-control 写死 #f2f2f2 底、#333 字、hsla 黑边，暗色下是一块浅色；改为弹层配色 */
+.ty-tooltip {
+  background-color: var(--claude-surface-popover);
+  color: var(--text-color);
+  border-color: var(--claude-border-card);
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+/* 块级操作提示：base-control 写死 rgba(226,226,226,.8) 底、#000 字、半透明黑边，同样改为弹层配色 */
+.ty-block-hint {
+  background: var(--claude-surface-popover);
+  color: var(--text-color);
+  border-color: var(--claude-border-card);
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+/* 脚注悬停预览、行内公式预览：base-control 写死 #000 底、#fff 字、无边框，暗色下与页面分不出边界；统一为弹层配色 */
+.code-tooltip.md-hover-tip {
+  background: var(--claude-surface-popover);
+  color: var(--text-color);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 预览的小箭头跟随弹层底色 */
+.md-hover-tip .md-arrow::after {
+  background: var(--claude-surface-popover);
+}
+
+/* 预览里的链接：base-control 写死 #B6C8DA */
+.md-hover-tip a {
+  color: var(--claude-accent);
+}
+
+/* 行内公式预览里 \href 的 SVG：base-control 用 !important 写死 #B6C8DA，亮色白底上只有 1.71；同特异性后写覆盖 */
+.md-hover-tip .mjx-svg-href {
+  fill: var(--claude-accent) !important;
+  stroke: var(--claude-accent) !important;
+}
+
+/* 预览里的行内 code */
+.md-hover-tip .code-tooltip-content code {
+  background: var(--claude-fill-hover);
+  color: inherit;
+}
+
+
+/* ---------- 弹层：1.14 编辑器浮动工具条 ---------- */
+
+/* 工具条：§0.8 弹层样式。覆盖 base-control 的 var(--bg-color) 底、rgba(127,127,127,.22) 边框、18px 圆角；
+   drop-shadow 滤镜保留 */
+.ty-editor-toolbar {
+  background-color: var(--claude-surface-popover);
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 工具条按钮：圆角与外框同心（工具条上下内边距 3px） */
+.ty-editor-toolbar-btn {
+  border-radius: calc(var(--claude-radius) - 3px);
+}
+
+/* 按钮 hover：base-control 写死 rgba(127,127,127,.16)，改为站点 fill-ghost-hover */
+.ty-editor-toolbar-btn:hover,
+.ty-editor-toolbar-btn.hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 按钮激活：base-control 写死 rgba(127,127,127,.22)，改为 fill-ghost-selected；写在 hover 之后，激活态优先 */
+.ty-editor-toolbar-btn.active {
+  background: var(--claude-fill-selected);
+}
+
+/* 按钮组分隔线：base-control 写死 rgba(127,127,127,.3)，改为站点 border-line */
+.ty-editor-toolbar-divider {
+  background: var(--claude-border-line);
+}
+
+/* 工具条下拉菜单：同弹层样式，覆盖 var(--bg-color) 底、灰边和 10px 圆角 */
+.ty-editor-toolbar-menu {
+  background: var(--claude-surface-popover);
+  border-color: var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 菜单项圆角与外框同心（菜单 padding 4px） */
+.ty-editor-toolbar-menu-item {
+  border-radius: calc(var(--claude-radius) - 4px);
+}
+
+/* 菜单项 hover：base-control 写死 rgba(127,127,127,.16) */
+.ty-editor-toolbar-menu-item:hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 菜单当前项：base-control 写死 rgba(127,127,127,.1)；§0.8 激活项 fill-selected */
+.ty-editor-toolbar-menu-item.active {
+  background: var(--claude-fill-selected);
+}
+
+/* 菜单分隔线：base-control 写死 rgba(127,127,127,.25) */
+.ty-editor-toolbar-menu-divider {
+  background: var(--claude-border-line);
+}
+
+/* 工具条按钮提示：base-control 写死 #333 底、#fff 字，与其他提示统一为弹层配色 */
+.ty-editor-toolbar-tooltip {
+  background: var(--claude-surface-popover);
+  color: var(--text-color);
+  border: 1px solid var(--claude-border-card);
+  border-radius: calc(var(--claude-radius) - 2px);
+}
+
+
+/* ---------- 弹层：1.14 文件预览胶囊 ---------- */
+
+/* 预览胶囊：base-control 在 @supports(color-mix) 里改成 60% 半透明底加 text-color 14% 边框（特异性 (1,0,0)），
+   @supports 不增加特异性，同特异性后写覆盖。§0.8 统一为弹层样式（不透明底、border-card、--claude-radius） */
+#ty-preview-pill {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* 胶囊按钮 hover：原值为 --item-hover-bg-color 或 text-color 12% 的 color-mix，统一为 fill-hover */
+#ty-preview-pill .ty-preview-btn:hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 胶囊按钮按下：原值为 text-color 20% 的 color-mix，改为 fill-selected */
+#ty-preview-pill .ty-preview-btn:active {
+  background: var(--claude-fill-selected);
+}
+
+/* 主按钮与下拉箭头之间的竖线：原规则特异性 (2,0,0)，这里相同，后写胜出 */
+#ty-preview-pill #ty-preview-open-caret {
+  border-left: 1px solid var(--claude-border-card);
+}
+
+/* 「打开方式」菜单：同弹层样式 */
+#ty-preview-open-menu {
+  background: var(--claude-surface-popover);
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+  color: var(--text-color);
+}
+
+/* 菜单项 hover：原值为 --active-file-bg-color，§0.8 hover 用 fill-hover */
+#ty-preview-open-menu li:hover {
+  background: var(--claude-fill-hover);
+}
+
+/* 菜单分隔线：原值为 text-color 15% 的 color-mix */
+#ty-preview-open-menu li.separator {
+  border-top-color: var(--claude-border-card);
+}
+
+
+/* ---------- 按钮与输入框 ---------- */
+
+/* 主按钮：站点为 fill-primary 底、on-primary 字。覆盖 mac.css .btn-primary 的 #007aff，
+   以及 bootstrap 各状态的 #428bca / #3071a9（最高特异性 (0,3,0) 的 .open>.dropdown-toggle.btn-primary 也列在这里） */
+.btn-primary,
+.btn-primary:is(:focus, :active, .active, .focus),
+.open > .dropdown-toggle.btn-primary {
+  background-color: var(--claude-fill-primary);
+  border-color: transparent;
+  color: var(--claude-on-primary);
+}
+
+/* 主按钮 hover：mac.css 写死 rgba(0,122,255,.9)；这里把主色向页面底色混 12%，亮色变浅、暗色变深 */
+.btn-primary:hover {
+  background-color: color-mix(in oklab, var(--claude-fill-primary) 88%, var(--claude-bg));
+  color: var(--claude-on-primary);
+}
+
+/* 禁用的主按钮：bootstrap 各状态写死 #428bca（最高 (0,3,1)），这里逐条对齐特异性；透明度由 .btn[disabled] 的 .65 提供 */
+.btn-primary:is(.disabled, [disabled]),
+.btn-primary:is(.disabled, [disabled]):is(:hover, :focus, :active, .active, .focus),
+fieldset[disabled] .btn-primary,
+fieldset[disabled] .btn-primary:is(:hover, :focus, :active, .active, .focus) {
+  background-color: var(--claude-fill-primary);
+  border-color: transparent;
+}
+
+/* 表格尺寸弹层的确定按钮：base-control 用 ID 规则配成 --primary-color 底，与其他主按钮统一 */
+#md-resize-grid {
+  background-color: var(--claude-fill-primary);
+  border-color: transparent;
+  color: var(--claude-on-primary);
+}
+
+/* hover 同 .btn-primary:hover（ID 规则下 .btn-primary:hover 不生效） */
+#md-resize-grid:hover {
+  background-color: color-mix(in oklab, var(--claude-fill-primary) 88%, var(--claude-bg));
+}
+
+/* 次要按钮：base-control 写死 rgba(204,204,204,.51) 底和边框，暗色下文字对比度不足。
+   改为站点 ghost 按钮：fill-hover 底、border-card 描边。.code-tooltip、.md-toc-tooltip 里的
+   .btn-default 由更高特异性的原规则保持透明 */
+.btn-default {
+  background-color: var(--claude-fill-hover);
+  border-color: var(--claude-border-card);
+  color: var(--text-color);
+}
+
+/* 次要按钮 hover / 按下：base-control 用 --item-hover-bg-color（与常态同级），这里提到 fill-selected 才有反馈 */
+.btn-default:is(:hover, :focus, :active, .active, .focus),
+.open > .dropdown-toggle.btn-default {
+  background-color: var(--claude-fill-selected);
+  border-color: var(--claude-border-card);
+  color: var(--text-color);
+}
+
+/* 输入框（查找面板、各类对话框）：bootstrap .form-control 写死 #ccc 边框和内阴影 */
+.form-control {
+  border-color: var(--claude-border-strong);
+  box-shadow: none;
+}
+
+/* 输入框聚焦：bootstrap 写死 #66afe9 边框和蓝色外发光，改为主色边框加 3px 淡色焦点环 */
+.form-control:focus {
+  border-color: var(--focus-ring-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring-color) 25%, transparent);
+}
+
+/* 占位文字：bootstrap 写死 #999，改用 text-muted */
+.form-control::placeholder {
+  color: var(--claude-text-muted);
+}
+
+
+/* ---------- 专注模式与打字机模式 ---------- */
+
+/* 专注模式：Typora 用 --blur-text-color!important 淡化非焦点块的后代元素，tokens 已改为暗灰，
+   焦点块用 --text-color；base-control 里没有其他写死的颜色。伪元素不被 * 命中，
+   主题自己显式设了颜色的伪元素（列表标记、代码卡片标签栏）要在这里补。
+
+   列表标记：10-base 把 li::marker 设成 --claude-text（1,0,2），专注模式下非焦点 li 已被 base-control 设为
+   --blur-text-color !important，标记改为 inherit 跟随 li，避免灰掉的列表留着正文色的圆点。这里 (1,1,2) */
+.on-focus-mode #write li::marker {
+  color: inherit;
+}
+
+/* 语言标签栏（20-code 的 pre.md-fences::before，特异性 (1,1,2)）：非焦点代码块里一并淡化，
+   这里 (1,3,2)；没有标签栏的代码块 ::before 无内容，设色无副作用 */
+.on-focus-mode #write pre.md-fences:not(.md-focus)::before {
+  color: var(--blur-text-color);
+}
+
+/* 彩色 alert 里的焦点段落：base-control 给焦点块设 --text-color，会盖掉 alert 的文字色；改为继承 alert。
+   (1,3,0) 只作用于 alert 的后代，非焦点块的 !important 淡化不受影响 */
+.on-focus-mode #write .md-alert :is(.md-focus, .md-focus-container) {
+  color: inherit;
+}
+
+/* 打字机模式：Typora 用 #write.typewriter-mode{padding-top:50%!important} 加 JS 控制滚动，
+   主题只要不给 #write 的 padding-top 写 !important（10-base 已遵守）即可，这里不需要额外规则 */
+
+
+/* ---------- 源码模式 ---------- */
+
+/* §0.8：等宽、.9333rem（14px）、行高 1.6、正文色。平滑方式与 #write 一致（亮 auto / 暗 antialiased）。
+   特异性 (1,2,0) 高于 base-control 的 #typora-source .CodeMirror (1,1,0) */
+#typora-source .CodeMirror.cm-s-typora-default {
+  font-family: var(--claude-font-mono);
+  font-size: .9333rem;
+  line-height: 1.6;
+  color: var(--claude-text);
+  -webkit-font-smoothing: var(--claude-font-smoothing);
+}
+
+/* 版心：base-control 的 #typora-source .CodeMirror-lines{max-width:800px}（特异性 (1,1,0)），
+   改为与 #write 相同的 --claude-page-width（64rem）；左右 padding（60px / 30px）保留给行号 */
+#typora-source .cm-s-typora-default .CodeMirror-lines {
+  max-width: var(--claude-page-width);
+}
+
+/* 行号：codemirror.css 写死 #999，改用 text-muted（行号本身还有 .6 透明度） */
+#typora-source .CodeMirror-linenumber {
+  color: var(--claude-text-muted);
+}
+
+/* 行号容器：base-control 用 font-family:monospace（特异性 (1,1,0)），同特异性后写改为主题等宽字体 */
+#typora-source .CodeMirror-gutter-wrapper {
+  font-family: var(--claude-font-mono);
+}
+
+/* 标题：base-control 写死 #D94F8A（粉色）。§0.8 用 text-strong 并加粗；
+   .cm-property 原本与标题同色，一并改为 text-strong（不加粗） */
+.cm-s-typora-default .cm-header,
+.cm-s-typora-default .cm-property {
+  color: var(--claude-text-strong);
+}
+
+/* 标题加粗：codemirror.css 的 .cm-header{font-weight:700}，改用主题粗体字重（Plex Mono 有 600） */
+.cm-s-typora-default .cm-header {
+  font-weight: var(--claude-weight-strong);
+}
+
+/* **粗体**：同上，改用主题粗体字重 */
+.cm-s-typora-default .cm-strong {
+  font-weight: var(--claude-weight-strong);
+}
+
+/* *斜体*：codemirror.css 已有 font-style:italic，这里重申，防止被其他规则覆盖 */
+.cm-s-typora-default .cm-em {
+  font-style: italic;
+}
+
+/* 链接文字：base-control 写死 #C47A0F，改为站点链接色；下划线颜色按站点 --_text-link-line 取 currentColor 40% */
+.cm-s-typora-default .cm-link {
+  color: var(--claude-accent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* 链接地址和字符串：base-control 写死 #7e86a9，改为 text-muted */
+.cm-s-typora-default .cm-url,
+.cm-s-typora-default .cm-string {
+  color: var(--claude-text-muted);
+}
+
+/* 行内代码与代码块（markdown 模式里代码记为 comment）：base-control 写死 #4A5A9F，
+   §0.8 改为 text-emphasis，并加行内代码同款 fill-hover 底 */
+.cm-s-typora-default .cm-comment,
+.cm-s-typora-default .cm-code {
+  color: var(--claude-text-emphasis);
+  background-color: var(--claude-fill-hover);
+}
+
+/* HTML 标签：base-control 写死 #a94442，§0.8 用 danger-text */
+.cm-s-typora-default .cm-tag {
+  color: var(--claude-danger-text);
+}
+
+/* 引用：§0.8 用正文色（codemirror.css 只给 .cm-s-inner 设了 #090） */
+.cm-s-typora-default .cm-quote {
+  color: var(--claude-text);
+}
+
+/* 原子值、数字、分割线：base-control 写死 #958486，改为 text-muted（与 --md-char-color 同级） */
+.cm-s-typora-default .cm-atom,
+.cm-s-typora-default .cm-number,
+.cm-s-typora-default .cm-hr {
+  color: var(--claude-text-muted);
+}
+
+/* 光标：base-control 写死 3px #E4629A（粉色粗光标），§0.8 改为 2px text-strong。
+   选择器特异性 (0,3,1) 与原规则相同，后写胜出 */
+.CodeMirror.cm-s-typora-default div.CodeMirror-cursor {
+  border-left: 2px solid var(--claude-text-strong);
+}
+
+/* 多光标的副光标：base-control 写死 silver，改为 text-muted */
+.CodeMirror.cm-s-typora-default div.CodeMirror-secondarycursor {
+  border-left-color: var(--claude-text-muted);
+}
+
+/* 当前行：base-control 写死 rgba(204,204,204,.2)，§0.8 用 fill-hover（left/right 外扩值保留） */
+.cm-s-typora-default .CodeMirror-activeline-background {
+  background: var(--claude-fill-hover);
+}
+
+/* 选区：base-control 的 .CodeMirror-selected 取 --select-text-bg-color，tokens 已指向 --claude-selection，这里不再覆盖 */
+
+/* 括号匹配：codemirror.css 写死 #0f0 / #f22（特异性 (0,2,2)）。匹配括号保持原色、加浅底；
+   这里 (0,3,2)，不需要 !important */
+div.CodeMirror.cm-s-typora-default span.CodeMirror-matchingbracket {
+  color: inherit;
+  background: var(--claude-fill-selected);
+}
+
+/* 不匹配的括号：用 danger-text 提示 */
+div.CodeMirror.cm-s-typora-default span.CodeMirror-nonmatchingbracket {
+  color: var(--claude-danger-text);
+}
+
+/* 查找命中：(1,2,0) 压过 .cm-comment / .cm-code 的 fill-hover 底（0,2,0，写在后面）和各语法色；
+   文字用 search-hit-text（暗色为 strong 色），与所见即所得的 .md-search-hit 一致 */
+#typora-source .cm-s-typora-default :is(.cm-search-hit, .cm-searching) {
+  background-color: var(--claude-search-hit-bg);
+  color: var(--claude-search-hit-text);
+}
+
+
+/* ---------- 状态栏（仅 Windows / Linux） ---------- */
+
+/* macOS 版不加载 window.css，也没有 footer.ty-footer；跨平台使用时把写死的 #ddd 上边线改为 --claude-border。
+   window.css 里 footer.ty-footer (0,1,1)、.pin-outline footer.ty-footer (0,2,1)，同特异性后写覆盖 */
+footer.ty-footer,
+.pin-outline footer.ty-footer {
+  border-top-color: var(--claude-border);
+}
+
+/* 专注 / 打字机模式下状态栏的模式按钮：window.css 写死 #1868AD，改用链接色 */
+.on-focus-mode #footer-more-btn,
+.ty-on-typewriter-mode #footer-more-btn {
+  color: var(--claude-accent);
+}

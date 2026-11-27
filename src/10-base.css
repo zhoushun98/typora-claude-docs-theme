@@ -1,0 +1,598 @@
+/* ==========================================================================
+   10-base：正文基础排版
+   负责：html / body / #write 容器（版心、字体、颜色、行高、平滑、font-synthesis-weight）；
+   全局块间距体系（清零 base.css 的下外边距，统一用 margin-top 表达块与块的关系，
+   含 pre.md-fences、figure.md-table-fig、.md-alert、.md-math-block、details、.md-hr 的外边距）；
+   标题（含 h3–h6 的焦点标签）、段落、列表、blockquote、hr、链接、strong / em / del / mark / kbd、
+   图片、上下标、脚注、details / summary。
+   依据 docs/design-spec.md §0.2、§0.3、§1 c 节（站点 .prose[data-prose-spacing=lg] 分支）。
+
+   块间距的特异性约定：
+   - 间距规则一律写成 `#write :where(…)` / `#write > :where(…)`，特异性固定为 (1,0,0)：
+     足以压过 bootstrap / base.css / base-control.css 里不带 ID 的默认值，
+     又能让其他分片（例如 30-blocks 的 alert 内部间距 `#write div.md-alert > *`）用任意类选择器覆盖。
+   - 同为 (1,0,0) 的规则之间靠书写顺序决定先后，所以本文件里间距规则的顺序有意义，不要随意调换。
+   - 只在「流式上下文」里施加间距：#write 的直接子元素，以及 li、blockquote、details、
+     HTML 块容器的直接子元素。这样不会误伤 CodeMirror 的 pre.CodeMirror-line、mermaid 标签里的 <p>、
+     [TOC] 里的 p.md-toc-content 等内部结构。
+   - .md-alert 本身的外边距在这里给；alert 内部的块间距归 30-blocks（#write div.md-alert > *，1,1,1），
+     这里不再重复，以免两处取值不同。
+   ========================================================================== */
+
+
+/* ---- 根元素 ---------------------------------------------------------------- */
+
+/* 站点 --cds-font-size-prose:.9375rem（15px）。全部尺寸用 rem，
+   Typora「自定义字号」会在 html 上写内联 font-size，整套排版随之缩放；
+   字体换成 sans 栈，让 UI 与站点导航一样用无衬线（覆盖 base.css 的 Helvetica Neue）；
+   color-scheme 跟随 token（亮 light / 暗 dark）：WebKit 按它绘制原生复选框、输入框，
+   暗色下未勾选的任务复选框不再是白色方块（页面底色由 base.css 的 html{background:var(--bg-color)} 决定，不受影响） */
+html {
+  font-size: 16px;               /* 用户要求比站点（15px）大一号；全部尺寸用 rem，整体等比放大 */
+  font-family: var(--claude-font-sans);
+  color-scheme: var(--claude-color-scheme);
+}
+
+/* Typora（macOS）冷启动时，原生代码会用偏好里缓存的上一次底色写 body 内联样式：
+   document.body.style.backgroundColor = …; document.body.style.setProperty('--bg-color', …)
+   只有通过菜单切换主题（setTheme）才会清掉。缓存色来自别的主题时（例如关着 Typora 切换了系统外观），
+   content 区会读到错误的 --bg-color。这里用 !important 钉住（压过非 important 的内联样式），
+   setTheme 读到正确的 body 底色后，也会把缓存改回本主题的颜色。 */
+body {
+  --bg-color: var(--claude-bg) !important;
+  background-color: var(--claude-bg) !important;
+}
+
+
+/* ---- #write 版心 ----------------------------------------------------------- */
+
+/* 站点 article.lg:max-w-4xl.lg:p-8 为 896px（正文列 832px）；按用户要求加宽到 64rem（16px 下 1024px，正文列 960px），
+   含左右各 2rem 内边距（base.css 全局 border-box）。
+   覆盖 base-control.css 的 #write{padding-left/right:30px}（同为 1,0,0，靠加载顺序）；
+   padding-top 不动（打字机模式要用 !important 改它）。
+   正文色 text-secondary、行高 1.6（中文友好，见 §0.3）、平滑方式由 token 区分亮暗；
+   font-synthesis-weight:none 防止苹方被合成加粗，但保留 font-synthesis-style 给中文 *强调* 合成斜体 */
+#write {
+  max-width: var(--claude-page-width);
+  padding-left: var(--claude-page-padding-x);
+  padding-right: var(--claude-page-padding-x);
+  font-family: var(--claude-font-sans);
+  font-weight: var(--claude-weight-body);
+  color: var(--claude-text);
+  line-height: var(--claude-line-height);
+  -webkit-font-smoothing: var(--claude-font-smoothing);
+  font-synthesis-weight: none;
+  overflow-wrap: break-word;
+}
+
+
+/* ==========================================================================
+   全局块间距（flow 节奏）：站点 margin-block-start 为 flow 的倍数、margin-block-end 为 0。
+   --claude-flow = 1.125rem（站点 15px × 1.6/1.4）。
+   ========================================================================== */
+
+/* hr 先归零外边距（bootstrap 给了上下 20px），左右缩进站点的 .375em；
+   上间距在下面的流式规则里按 2×flow 给，div.md-hr 和 .footnotes-area 里的 hr 保持 0 */
+#write :where(hr) {
+  margin: 0 .375em;
+}
+
+/* 1. 清零下外边距：base.css 给 p/h1–h6/.md-rawblock 上下 1rem、figure 1.2em、blockquote 1rem、
+      .md-alert 16px、li p .5rem，UA 给 ul/ol/pre/dl 1em；站点只用上间距，这里统一把下间距归零 */
+#write > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, details, figure, pre.md-fences, pre.md-meta-block,
+    .md-alert, .md-math-block, .md-rawblock, .md-htmlblock, .md-toc, .md-hr, hr, .footnotes, .footnotes-area, .md-diagram-panel),
+#write :where(li, blockquote, details, .md-htmlblock-container) > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl,
+    blockquote, details, figure, pre.md-fences, .md-alert, .md-math-block, .md-rawblock, .md-htmlblock, .md-toc, .md-hr, hr,
+    .md-diagram-panel) {
+  margin-bottom: 0;
+}
+
+/* base.css 的 #write li>figure:last-child{margin-bottom:.5rem}（1,1,2）单独压掉，列表项之间的距离交给 li + li */
+#write li > figure:last-child {
+  margin-bottom: 0;
+}
+
+/* 2. 普通块的上间距 = 1×flow：站点 p,ul,ol,dl,blockquote,pre,table,figure,details{margin-block-start:flow}；
+      Typora 特有的 alert、数学块、HTML 块、[TOC]、脚注定义、导出后的图表面板也按普通块处理 */
+#write > :where(p, ul, ol, dl, blockquote, details, figure, pre.md-fences, pre.md-meta-block, .md-alert, .md-math-block,
+    .md-rawblock, .md-htmlblock, .md-toc, .footnotes, .md-diagram-panel),
+#write :where(.md-htmlblock-container) > :where(p, ul, ol, dl, blockquote, details,
+    figure, pre.md-fences, .md-alert, .md-math-block, .md-rawblock, .md-htmlblock, .md-toc, .md-diagram-panel) {
+  margin-top: var(--claude-flow);
+}
+
+/* 分割线（编辑态 div.md-hr，导出态裸 hr）上间距 2×flow：站点 hr{margin-block:calc(flow * x-break) 0}，x-break=2；
+   导出 HTML 末尾的脚注区以 hr 开头，同样按分割线处理。
+   li 内的间距由 §6 统一为 .5rem，blockquote / details 内由 §7 统一（含分割线），这里和上一条都不再列出它们 */
+#write > :where(.md-hr, hr, .footnotes-area),
+#write :where(.md-htmlblock-container) > :where(.md-hr, hr) {
+  margin-top: calc(var(--claude-flow) * 2);
+}
+
+/* 3. 标题上间距：站点 --_prose-h1-space 3、h2 2.5、h3 2、h4–h6 1.667（× flow） */
+#write :where(h1) {
+  margin-top: calc(var(--claude-flow) * 3);
+}
+
+/* h2：2.5×flow */
+#write :where(h2) {
+  margin-top: calc(var(--claude-flow) * 2.5);
+}
+
+/* h3：2×flow */
+#write :where(h3) {
+  margin-top: calc(var(--claude-flow) * 2);
+}
+
+/* h4–h6：1.667×flow */
+#write :where(h4, h5, h6) {
+  margin-top: calc(var(--claude-flow) * 1.667);
+}
+
+/* 4. 标题后的第一个块：站点 :is(h1…h6)+X{margin-block-start:calc(flow * .667)}；
+      Typora 里表格是 figure.md-table-fig、callout 是 .md-alert、<details> 在编辑态包在 .md-htmlblock 里 */
+#write :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol, dl, blockquote, details, figure, pre.md-fences, .md-alert,
+    .md-math-block, .md-htmlblock) {
+  margin-top: calc(var(--claude-flow) * .667);
+}
+
+/* 5. 列表、表格、分割线之后的块：站点 :is(ul,ol,dl)+X / table+X / hr+X 取 2×flow（x-break / x-after-table）；
+      导出 HTML 的表格只有 figure.table-figure（编辑态两个类都有），分割线是裸 hr */
+#write :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + * {
+  margin-top: calc(var(--claude-flow) * 2);
+}
+
+/* 后面接标题时取 max(2, 标题系数)：h3–h6 的系数不超过 2，上一条已满足；h1、h2 改回自己的 3 / 2.5 */
+#write :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + :where(h1) {
+  margin-top: calc(var(--claude-flow) * 3);
+}
+
+/* 同上，h2 取 2.5×flow */
+#write :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + :where(h2) {
+  margin-top: calc(var(--claude-flow) * 2.5);
+}
+
+/* 连续的脚注 / 链接定义（编辑态 div.footnotes）紧挨着排，与 base.css 的 .footnotes+.footnotes{margin-top:0} 一致 */
+#write :where(.footnotes + .footnotes) {
+  margin-top: 0;
+}
+
+/* HTML 块：外层 div.md-htmlblock 已经按块间距排好，容器里第一个元素（常见是 <details>）不再叠一层上间距 */
+#write :where(.md-htmlblock-container > :first-child) {
+  margin-top: 0;
+}
+
+/* 6. 列表项：站点 li{margin-block-start:calc(flow * .333)}，行高放大到 1.6 后改为固定 .5rem（§0.3），
+      第一项的上间距与 ul 的上间距折叠，所以只写 li + li */
+#write :where(li + li) {
+  margin-top: .5rem;
+}
+
+/* 列表项内部的段落、嵌套列表、代码块等也按 .5rem 排（Typora 的 li 总是包着 p）；
+   任务列表的 input 是绝对定位，不参与，留给 30-blocks 定位 */
+#write :where(li > :not(input)) {
+  margin-top: .5rem;
+}
+
+/* 列表项内第一个块贴顶；任务列表里 input 后面的那个 p 才是视觉上的第一块。
+   覆盖 base.css li>:first-child 之外，还要压过上面几条同特异性的规则（靠顺序） */
+#write :where(li > :not(input):first-child, li > input:first-child + *) {
+  margin-top: 0;
+}
+
+/* 7. blockquote 与 details 内部：站点盒内 --_prose-flow 降为 flow-base（.75 倍），这里统一 .75×flow */
+#write :where(blockquote, details) > * {
+  margin-top: calc(var(--claude-flow) * .75);
+}
+
+/* 盒内列表、表格、分割线之后：站点盒内 x-break / x-after-table 为 1.5，乘 .75 即 1.125×flow（与 alert 内部一致） */
+#write :where(blockquote, details) > :where(ul, ol, dl, figure.md-table-fig, figure.table-figure, .md-hr, hr) + * {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 盒内分割线自身的上间距，同为 1.125×flow */
+#write :where(blockquote, details) > :where(.md-hr, hr) {
+  margin-top: calc(var(--claude-flow) * 1.125);
+}
+
+/* 盒内标题：站点盒内 h1–h6 一律取 h4 的 1.667，乘 .75 即 1.25×flow */
+#write :where(blockquote, details) > :where(h1, h2, h3, h4, h5, h6) {
+  margin-top: calc(var(--claude-flow) * 1.25);
+}
+
+/* 盒内第一个块贴顶（覆盖 base.css blockquote>:first-child 之外，也压过上面的标题 / 列表间距） */
+#write :where(blockquote, details) > :where(:first-child) {
+  margin-top: 0;
+}
+
+/* 8. 文档首块上间距为 0：站点 header 内首个 h1 为 0；(1,1,0) 压过上面所有 (1,0,0) 的间距规则 */
+#write > :first-child {
+  margin-top: 0;
+}
+
+/* 有 YAML front matter 时，它后面的第一个内容块也当作文档首块 */
+#write > pre.md-meta-block:first-child + * {
+  margin-top: 0;
+}
+
+/* 同时由 YAML 块的下外边距把正文隔开（取列表 / 表格之后的 2×flow）。
+   YAML 块的外边距只在这里给，30-blocks 只管它的外观 */
+#write > pre.md-meta-block:first-child {
+  margin-bottom: calc(var(--claude-flow) * 2);
+}
+
+
+/* ==========================================================================
+   标题
+   ========================================================================== */
+
+/* 站点 data-prose-heading-font=serif：h1–h6 全部用衬线、字重 520（暗色 480，见 token）、text-primary 色，无下边线 */
+#write :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--claude-font-serif);
+  font-weight: var(--claude-weight-heading);
+  color: var(--claude-text-strong);
+}
+
+/* h1：站点 --_prose-h1-size 1.75em、leading 1.25（覆盖 base.css 的 2rem） */
+#write h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+/* h2：1.375em / 1.25（覆盖 base.css 的 1.8rem） */
+#write h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+/* h3：1.125em / 1.3（覆盖 base.css 的 1.6rem） */
+#write h3 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+/* h4：1em / 1.3（覆盖 base.css 的 1.4rem） */
+#write h4 {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* h5：.875em / 1.3（覆盖 base.css 的 1.2rem） */
+#write h5 {
+  font-size: .875rem;
+  line-height: 1.3;
+}
+
+/* h6：同 h5 字号，但颜色是 text-secondary（站点 docs-prose 的 primary 规则不含 h6） */
+#write h6 {
+  font-size: .875rem;
+  line-height: 1.3;
+  color: var(--claude-text);
+}
+
+/* 标题里的加粗用 700：标题本身已经是 520，strong 的 600 拉不开层次（§0.3） */
+#write :is(h1, h2, h3, h4, h5, h6) :is(strong, b) {
+  font-weight: 700;
+  font-family: inherit;   /* 不用正文 strong 的无衬线字体栈，标题里的加粗保持衬线 */
+}
+
+/* h3–h6 获得焦点时左侧的「h3」小标签（base-control.css，0,1,2）：
+   不再用 left:-1.64rem 硬定位，改为贴在标题左缘外 .5rem（right:100% + .5rem），标签多宽都不会压到正文；
+   字体换成 sans、字号换成 rem，颜色仍取 Typora 的 --heading-char-color（token 里已按亮暗设好） */
+#write :is(h3, h4, h5, h6).md-focus::before {
+  left: auto;
+  right: calc(100% + .5rem);
+  padding: 1px 3px;
+  border-radius: 4px;
+  font-family: var(--claude-font-sans);
+  font-size: .6rem;
+  font-weight: var(--claude-weight-body);
+  font-style: normal;
+  line-height: 1;
+  color: var(--heading-char-color);
+}
+
+/* 标签与首行垂直居中：标签高 .6rem + 2px 内边距 + 2px 边框；h3 首行高 1.125rem × 1.3 = 1.4625rem */
+#write h3.md-focus::before {
+  top: calc((1.4625rem - .6rem) / 2 - 2px);
+}
+
+/* h4 首行高 1rem × 1.3 = 1.3rem */
+#write h4.md-focus::before {
+  top: calc((1.3rem - .6rem) / 2 - 2px);
+}
+
+/* h5、h6 首行高 .875rem × 1.3 = 1.1375rem（覆盖 base-control 给 h5/h6 的 top:0） */
+#write :is(h5, h6).md-focus::before {
+  top: calc((1.1375rem - .6rem) / 2 - 2px);
+}
+
+
+/* ==========================================================================
+   列表
+   ========================================================================== */
+
+/* 站点 ul,ol{padding-inline-start:2em}（UA 默认 40px） */
+#write :where(ul, ol) {
+  padding-left: 2em;
+}
+
+/* 站点 li{padding-inline-start:.5em}；任务列表项保持 Typora 的 padding-left:0（复选框靠负 margin 挂在左侧） */
+#write :where(li:not(.task-list-item)) {
+  padding-left: .5em;
+}
+
+/* 无序列表第一层 disc（站点 ul{list-style-type:disc}） */
+#write ul {
+  list-style-type: disc;
+}
+
+/* 第二层 circle（站点 ul>li>ul） */
+#write ul > li > ul {
+  list-style-type: circle;
+}
+
+/* 第三层及更深 square（站点 ul>li>ul>li>ul） */
+#write ul > li > ul > li > ul {
+  list-style-type: square;
+}
+
+/* 有序列表第一层 decimal */
+#write ol {
+  list-style-type: decimal;
+}
+
+/* 第二层 lower-alpha（站点 ol>li>ol） */
+#write ol > li > ol {
+  list-style-type: lower-alpha;
+}
+
+/* 第三层及更深 lower-roman（站点 ol>li>ol>li>ol） */
+#write ol > li > ol > li > ol {
+  list-style-type: lower-roman;
+}
+
+/* 标记色：站点 li::marker{color:var(--cds-prose-marker-color, text-secondary)}，
+   在 note/tip 这类文字更深的容器里也保持正文灰；彩色 alert 由 30-blocks 改回 currentColor，
+   专注模式下由 40-ui 改为跟随 li 的淡化色 */
+#write li::marker {
+  color: var(--claude-text);
+}
+
+
+/* ==========================================================================
+   引用块
+   ========================================================================== */
+
+/* 站点 blockquote{border-inline-start:4px solid border-line-muted;margin-inline:.5em 0;padding-inline-start:1em;
+   color:text-secondary}，无背景。上下外边距由上面的块间距体系给（覆盖 base.css 的 margin:1rem 0 和 UA 的 40px） */
+#write blockquote {
+  margin-left: .5em;
+  margin-right: 0;
+  padding: 0 0 0 1em;
+  border-left: 4px solid var(--claude-border-line);
+  background: transparent;
+  color: var(--claude-text);
+}
+
+
+/* ==========================================================================
+   分割线
+   ========================================================================== */
+
+/* 站点 hr{border:0;border-block-start:1px solid border-line-muted}；覆盖 bootstrap 的 1px #eee。
+   外边距见上面的块间距部分 */
+#write hr {
+  height: 0;
+  border-width: 1px 0 0;  /* 只留上边线；用 longhand 写，等价于 border:0 + border-top，便于 CSSOM 校验 */
+  border-style: solid;
+  border-color: var(--claude-border-line);
+  background: transparent;
+}
+
+
+/* ==========================================================================
+   链接
+   ========================================================================== */
+
+/* 站点 a{color:text-accent;text-decoration-line:underline;text-underline-offset:3px;
+   text-decoration-color:color-mix(currentColor 40%, transparent)}。下划线色用 currentColor 混色，
+   彩色 alert 把链接改成文字色时会自动跟随；用 longhand，避免 text-decoration 简写把颜色和粗细重置 */
+#write a {
+  color: var(--claude-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: color 60ms cubic-bezier(.165, .84, .44, 1), text-decoration-color 60ms cubic-bezier(.165, .84, .44, 1);
+}
+
+/* 站点 hover / focus 时下划线变为实色 currentColor */
+#write a:hover {
+  text-decoration-color: currentColor;
+}
+
+
+/* ==========================================================================
+   行内强调
+   ========================================================================== */
+
+/* 站点 strong 名义上是 600，但 .docs-prose 把它压到 medium：拉丁实际渲染为 wght 500（暗 460）。
+   中文 500 和 400 几乎看不出差别，所以字体栈里加一个只覆盖中文的 CJK Strong face，固定用苹方 Semibold。
+   颜色 color-mix(in oklab, currentColor 50%, text-primary)：正文里约为 #404040，在标题、alert、链接里也能跟随所在文字色 */
+#write :is(strong, b) {
+  font-weight: var(--claude-weight-strong-latin);
+  font-family: var(--claude-font-strong);
+  color: color-mix(in oklab, currentColor 50%, var(--claude-text-strong));
+}
+
+/* 表头里的加粗：站点用 :not(th *) 排除了表头，字重、字体与表头一致（580 / 540）；
+   表头本身已是 text-primary，再混色没有意义，颜色也直接继承（§0.3） */
+#write th :is(strong, b) {
+  font-weight: inherit;
+  font-family: inherit;
+  color: inherit;
+}
+
+/* 本身已加粗的 summary、定义名、alert 标题里，再嵌套的加粗沿用外层字重，不会反而变细 */
+#write :is(summary, .md-def-name, .md-alert-text) :is(strong, b) {
+  font-weight: inherit;
+  font-family: inherit;
+}
+
+/* 站点 em,i{font-style:italic}；拉丁用 Inter / Source Serif 的真斜体，中文靠合成斜体（#write 上没关 font-synthesis-style） */
+#write :is(em, i) {
+  font-style: italic;
+}
+
+/* 站点删除线：文字保持正文色，线色 text-muted */
+#write :is(del, s) {
+  text-decoration-color: var(--claude-text-muted);
+}
+
+/* 站点 mark{background:bg-highlight;border-radius:2px;padding-inline:.125em}；覆盖 base.css 的 #ff0 / #000。
+   文字色亮色为 currentColor，暗色取 text-strong（原站正文灰在黄底上对比度不足，见 tokens-dark） */
+#write mark {
+  padding: 0 .125em;
+  border-radius: 2px;
+  background: var(--claude-mark-bg);
+  color: var(--claude-mark-text);
+}
+
+/* 光标进入 ==高亮== 时露出的 == 标记：base.css 写死 #000，暗色下看不见，改为跟随高亮文字色 */
+#write mark .md-meta {
+  color: inherit;
+}
+
+/* 高亮里的链接与脚注引用：暗色 accent 在黄色底上对比度只有 3.38，改用更浅的蓝（亮色与 accent 相同）；
+   (1,1,2) 低于彩色 alert 的 (1,2,1)，alert 里仍跟随 alert 文字色 */
+#write mark :is(a, sup.md-footnote) {
+  color: var(--claude-mark-link);
+}
+
+/* 站点 kbd：mono .8125em、1px border、下边 2px、radius 8px、alpha-1 底、padding .0625em .375em；
+   覆盖 base.css 的白底、#adb3b9 边框、内外阴影和 #242729 文字色 */
+#write kbd {
+  margin: 0;
+  padding: .0625em .375em;
+  font-family: var(--claude-font-mono);
+  font-size: .8125em;
+  font-weight: var(--claude-weight-body);
+  font-variant-ligatures: none;
+  color: inherit;
+  background: var(--claude-fill-subtle);
+  border-width: 1px 1px 2px;  /* 下边 2px，模拟按键厚度 */
+  border-style: solid;
+  border-color: var(--claude-border);
+  border-radius: var(--claude-radius);
+  box-shadow: none;
+  vertical-align: baseline;
+}
+
+
+/* ==========================================================================
+   图片
+   ========================================================================== */
+
+/* 站点 img{max-width:100%;height:auto}，无圆角、无边框；height 交给 base.css 的 img:not([height]) */
+#write img {
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+/* 图片源码 ![]() 展开时的文字：base-control 写死 #5B469B 紫色，暗色下对比度不足，改用 Typora 的源码内容色 */
+#write .md-image > .md-meta {
+  color: var(--meta-content-color);
+}
+
+
+/* ==========================================================================
+   上下标与脚注
+   ========================================================================== */
+
+/* 站点 sup,sub{font-size:.75em;line-height:0}：不撑高行盒 */
+#write :is(sup, sub) {
+  font-size: .75em;
+  line-height: 0;
+}
+
+/* 脚注引用：去掉 base.css 的灰底（rgba(238,238,238,.7)）、#555 和圆角，改为站点的蓝色下划线链接样式。
+   编辑态 sup 里没有 <a>，下划线直接画在 sup 上 */
+#write sup.md-footnote {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--claude-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* 导出态 sup.md-footnote > a：颜色跟随 sup，自己不再画下划线（sup 的下划线会传递下来，避免叠出两条半透明线） */
+#write sup.md-footnote a {
+  color: inherit;
+  text-decoration-line: none;
+}
+
+/* 编辑态的脚注 / 链接定义块（div.footnotes）：base.css 给 .9rem + opacity .8，改为站点脚注区的 .875 字号和正文色 */
+#write .footnotes {
+  font-size: .875rem;
+  color: var(--claude-text);
+  opacity: 1;
+}
+
+/* 定义名 [^1]: 的字重：base-control 写 700，统一为 strong 字重 */
+#write .md-def-name {
+  font-weight: var(--claude-weight-strong);
+}
+
+/* 定义名前的 [ / [^：base-control 只写了 #C7C5C5，没有走变量，暗色下太亮；改用 Typora 的标记字符色 */
+#write .md-def-name::before {
+  color: var(--md-char-color);
+}
+
+/* 空定义的占位提示：base-control 写死 #ddd，同样改用标记字符色 */
+#write .md-def-content > span:first-child:empty::after {
+  color: var(--md-char-color);
+}
+
+/* 导出 HTML 末尾的脚注区：站点 .footnotes{font-size:.875em;color:text-secondary}；覆盖 base.css 的 #888 和底部内边距 */
+#write .footnotes-area {
+  padding-bottom: 0;
+  font-size: .875em;
+  color: var(--claude-text);
+}
+
+/* 脚注区顶部的 hr 就是分隔线（颜色、粗细沿用上面的 hr 规则），和第一条脚注之间留出间距 */
+#write .footnotes-area > hr {
+  margin-bottom: .75em;
+}
+
+/* 每条脚注：base.css 给 .7em 会在 .875em 的基础上再缩一次，改回 1em；条目间距 .5em */
+#write .footnote-line {
+  margin-top: .5em;
+  font-size: 1em;
+  color: var(--claude-text);
+}
+
+
+/* ==========================================================================
+   details / summary（HTML 块；站点同类组件见 facet-components 的 details 条目）
+   ========================================================================== */
+
+/* 站点 details：1px 边框、圆角 8px、内边距约 .5em .875em；这里按 §0.7 取 8px 16px，边框用卡片线色（暗色更清楚）。
+   上外边距由块间距体系给（1×flow），内部块间距 .75×flow */
+#write details {
+  padding: 8px 16px;
+  border: 1px solid var(--claude-border-card);
+  border-radius: var(--claude-radius);
+}
+
+/* summary：strong 字重、text-primary 色，可点击 */
+#write summary {
+  cursor: pointer;
+  font-weight: var(--claude-weight-strong);
+  color: var(--claude-text-strong);
+}

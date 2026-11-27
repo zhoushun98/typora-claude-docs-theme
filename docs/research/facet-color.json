@@ -1,0 +1,439 @@
+{
+ "key": "color",
+ "summary": "切换机制：html 带 class=\"cds-root\"、data-theme=\"claude\"（CSS 中没有任何规则匹配它）。内联脚本读 localStorage 的 LSS-userThemeMode，写入 html 的 data-mode（light/dark/system）。暗色规则写在 @media screen 下的 [data-mode=dark] .cds-root / .cds-root[data-mode=dark]；system 模式包在 @media (prefers-color-scheme:dark) 里，取值与 dark 完全一致（已逐变量比对，差异为 0）。页面上没有 data-cds-theme 属性，所以特异性更高的「未主题化」块 .cds-root:not(:is([data-cds-theme]…)) 覆盖了基础 token。结果是一套纯中性灰配色：亮色白底 #fff、暗色 #191919，链接和强调色用蓝色（#1757ac / #6aabf1）。Claude 陶土色 #d97757 只出现在 Spark logo 上。正文是 text-secondary（亮 #666 / 暗 #9c9c9c），标题是 text-primary。callout 只有一种 neutral 样式：5% 灰叠加、无边框。页面没有自定义 ::selection。",
+ "tokens": [
+  {
+   "name": "theme-switch-mechanism",
+   "light": "html[data-mode=light]（或未匹配 dark 条件）",
+   "dark": "html[data-mode=dark]，或 data-mode=system 且 prefers-color-scheme:dark",
+   "source": "内联脚本 document.documentElement.dataset.mode=m；CSS @media screen{[data-mode=dark] .cds-root…,.cds-root[data-mode=dark]{…}}"
+  },
+  {
+   "name": "color-scheme",
+   "light": "light",
+   "dark": "dark",
+   "source": ".cds-root{color-scheme:light}；暗色块 color-scheme:dark"
+  },
+  {
+   "name": "page-bg（html/body bg-page）",
+   "light": "#ffffff",
+   "dark": "#191919",
+   "source": "html style --cds-page-bg:var(--cds-surface-1)；未主题化 --cds-surface-1:var(--cds-gray-0)=#fff / 暗 --cds-surface-1:#191919"
+  },
+  {
+   "name": "header-bg（顶栏 bg-surface-1）",
+   "light": "#ffffff",
+   "dark": "#191919",
+   "source": "header class bg-surface-1 border-b"
+  },
+  {
+   "name": "sidebar-bg",
+   "light": "#ffffff（无背景类，透出页面底色）",
+   "dark": "#191919",
+   "source": "aside[aria-label=Docs navigation] 只有 border-e，没有 bg 类；--cds-surface-sidebar #fafafa/#1f1f1f 虽有定义，文档页未使用"
+  },
+  {
+   "name": "sidebar/header 分割线（border-e/border-b）",
+   "light": "#00000014 ≈ #ebebeb",
+   "dark": "#ffffff0a ≈ #222222",
+   "source": "preflight border-color:var(--cds-border)；未主题化 --cds-border:#00000014 / 暗 #ffffff0a"
+  },
+  {
+   "name": "body-text（正文 p/li）",
+   "light": "#00000099 ≈ #666666",
+   "dark": "#ffffff91 ≈ #9c9c9c",
+   "source": ".docs-prose{color:var(--cds-text-secondary)}；未主题化 --cds-text-secondary:#0009 / 暗 #ffffff91"
+  },
+  {
+   "name": "heading-text（h1-h5、th、dt）",
+   "light": "#000000e6 ≈ #191919",
+   "dark": "#ffffffed ≈ #efefef",
+   "source": ".docs-prose :is(h1,h2,h3,h4,h5,strong,b,th,dt){color:var(--cds-text-primary)}；--cds-text-primary:#000000e6 / #ffffffed"
+  },
+  {
+   "name": "h6-text",
+   "light": "#666666（text-secondary）",
+   "dark": "#9c9c9c",
+   "source": ":where(.prose) h6{color:var(--cds-text-secondary)}"
+  },
+  {
+   "name": "strong/b-text",
+   "light": "color-mix(oklab, text-secondary, text-primary) ≈ rgba(0,0,0,.75) ≈ #404040",
+   "dark": "≈ rgba(255,255,255,.75) ≈ #c5c5c5",
+   "source": ".docs-prose …:is(strong,b):not(th *){color:color-mix(in oklab, currentColor, var(--cds-text-primary))}"
+  },
+  {
+   "name": "muted-text（text-muted，代码块标题栏、行号等）",
+   "light": "#00000077 ≈ #888888",
+   "dark": "#ffffff66 ≈ #757575",
+   "source": "未主题化 --cds-text-muted:#0007 / 暗 #fff6"
+  },
+  {
+   "name": "prose-lead（h1 下方导语）",
+   "light": "#666666",
+   "dark": "#9c9c9c",
+   "source": ":where(.prose-lead){color:var(--cds-text-secondary)}；字号 1.125em"
+  },
+  {
+   "name": "link-color",
+   "light": "#1757ac",
+   "dark": "#6aabf1",
+   "source": ":where(.prose) a{color:var(--cds-text-link-color,var(--cds-text-accent))}；--cds-text-accent: 亮 role-accent-600=blue-600 #1757ac，暗 role-accent-300=blue-300 #6aabf1"
+  },
+  {
+   "name": "link-hover-color",
+   "light": "#1757ac（颜色不变）",
+   "dark": "#6aabf1",
+   "source": "hover 只改 --_text-link-line:currentColor"
+  },
+  {
+   "name": "link-underline-color",
+   "light": "40% currentColor = rgba(23,87,172,.4) ≈ #a2bcde；hover 为 100% #1757ac",
+   "dark": "rgba(106,171,241,.4) ≈ #39536f；hover 为 #6aabf1",
+   "source": "--_text-link-line:color-mix(in srgb, currentColor 40%, color-mix(in srgb, var(--cds-text-link-color,transparent) 41.67%, transparent))；text-underline-offset:3px"
+  },
+  {
+   "name": "inline-code-text",
+   "light": "≈ #404040（与 strong 同一 mix）；在 callout 中为 #191919",
+   "dark": "≈ #c5c5c5；在 callout 中为 #efefef",
+   "source": ":where(.prose) code:not(pre code){color:var(--cds-prose-code-color,color-mix(in oklab, currentColor, var(--cds-text-primary)))}"
+  },
+  {
+   "name": "inline-code-bg",
+   "light": "#0000000d ≈ #f2f2f2",
+   "dark": "#ffffff13 ≈ #2a2a2a",
+   "source": "background:var(--cds-fill-ghost-hover)；未主题化 #0000000d / 暗 #ffffff13；border-radius:4px;padding:1px 4px;font-size:.9em;边框宽 0"
+  },
+  {
+   "name": "code-block-bg（代码块外框 bg-surface-2）",
+   "light": "#ffffff",
+   "dark": "#1f1f1f",
+   "source": "div.overflow-hidden.rounded-card.border.bg-surface-2；未主题化 --cds-surface-2: gray-0 #fff / 暗 #1f1f1f；.shiki{background:0 0!important}"
+  },
+  {
+   "name": "code-block-border",
+   "light": "#00000014 ≈ #ebebeb",
+   "dark": "#ffffff0a ≈ #282828（叠在 #1f1f1f 上）",
+   "source": "class border → var(--cds-border)；圆角 rounded-card = calc(var(--cds-radius)+.25rem) = 8px+4px = 12px"
+  },
+  {
+   "name": "code-block-header（语言/标签栏）",
+   "light": "底部分割线 #ebebeb，文字 #888888",
+   "dark": "#222/#282828，文字 #757575",
+   "source": "div.flex…border-b.px-4.py-1 > div.text-caption.text-muted"
+  },
+  {
+   "name": "code-default-text",
+   "light": "#1f2328",
+   "dark": "#f3f7f6",
+   "source": ".shiki{--shiki-light:#1f2328;--shiki-dark:#f3f7f6}"
+  },
+  {
+   "name": "syntax-string",
+   "light": "#0a3069",
+   "dark": "#ce9178",
+   "source": ".shiki .l3 / .dn（示例 \"ephemeral\"）"
+  },
+  {
+   "name": "syntax-keyword/operator",
+   "light": "#cf222e",
+   "dark": "操作符 #f3f7f6（无 d 类）；控制关键字 for/if/return 为 #c586c0，def 为 #569cd6",
+   "source": ".lk；.lk.dl；.lk.d4"
+  },
+  {
+   "name": "syntax-number/constant",
+   "light": "#0550ae",
+   "dark": "数字 #b5cea8；None/null 为 #569cd6；print 为 #dcdcaa",
+   "source": ".l1 .di / .l1 .d4 / .l1 .dt"
+  },
+  {
+   "name": "syntax-function",
+   "light": "#8250df",
+   "dark": "#dcdcaa",
+   "source": ".li .dt（create）"
+  },
+  {
+   "name": "syntax-param/kwarg",
+   "light": "#953800",
+   "dark": "#9cdcfe",
+   "source": ".lj .dc（model=、max_tokens=）"
+  },
+  {
+   "name": "syntax-json-key/property",
+   "light": "#116329",
+   "dark": "#9cdcfe",
+   "source": ".l5 .dc（\"type\"、\"model\"）"
+  },
+  {
+   "name": "syntax-comment",
+   "light": "#6e7781",
+   "dark": "#6a9955",
+   "source": ".lg .d7"
+  },
+  {
+   "name": "code-highlighted-line",
+   "light": "bg rgba(37,125,224,.12) ≈ #e5effb + 左边框 2px rgba(37,125,224,.222) ≈ #cfe2f8",
+   "dark": "≈ #1a2531 + ≈ #1c2f45",
+   "source": ".shiki .line.highlighted{background-color:var(--cds-bg-accent);border-left:2px solid var(--cds-border-accent)}"
+  },
+  {
+   "name": "hr",
+   "light": "0.5px rgba(0,0,0,.10) ≈ #e6e6e6",
+   "dark": "rgba(255,255,255,.10) ≈ #303030",
+   "source": ":where(.prose) hr{border-block-start:max(var(--cds-toolbar-line,0px),.5px) solid var(--cds-border-line-muted)}；--cds-border-line-muted:color-mix(in srgb,var(--cds-wash-ink) 10%,transparent)，wash-ink 亮 #000 / 暗 #fff"
+  },
+  {
+   "name": "blockquote",
+   "light": "左边框 4px #e6e6e6，文字 #666666",
+   "dark": "#303030，文字 #9c9c9c",
+   "source": ":where(.prose) blockquote{border-inline-start:4px solid var(--cds-border-line-muted);color:var(--cds-text-secondary)}"
+  },
+  {
+   "name": "table-border（外框/行线/表头下线）",
+   "light": "#00000014 ≈ #ebebeb",
+   "dark": "#ffffff0a ≈ #222222",
+   "source": ":where(.prose) table{border:1px solid var(--cds-border);border-radius:var(--cds-radius)=8px;border-collapse:separate}；tbody tr:not(:first-child)>td{border-block-start:1px solid var(--cds-border)}"
+  },
+  {
+   "name": "table-header-bg",
+   "light": "rgba(11,11,11,.05) ≈ #f3f3f3",
+   "dark": "rgba(255,255,255,.05) ≈ #242424",
+   "source": ":where(.prose) th{background:var(--_prose-cell-fill,var(--cds-alpha-1))}；--cds-alpha-1:hsl(from var(--cds-neutral-900) h s l / 5%)，neutral-900 亮 #0b0b0b / 暗翻转为 gray-0 #fff"
+  },
+  {
+   "name": "table-header-text",
+   "light": "#191919",
+   "dark": "#efefef",
+   "source": ".docs-prose :is(…th…){color:var(--cds-text-primary)}"
+  },
+  {
+   "name": "list-marker",
+   "light": "#666666",
+   "dark": "#9c9c9c",
+   "source": ":where(.prose) li::marker{color:var(--cds-prose-marker-color,var(--cds-text-secondary))}"
+  },
+  {
+   "name": "callout-neutral-bg（文档站唯一的 Aside 变体）",
+   "light": "#ffffff + 5% #0b0b0b ≈ #f3f3f3",
+   "dark": "#191919 + 5% #fff ≈ #242424",
+   "source": "aside[data-cds=Aside].bg-surface-1.layers-1-[color:var(--cds-banner-neutral-tint)]；--cds-banner-neutral-tint:var(--cds-bg-neutral)=alpha-1"
+  },
+  {
+   "name": "callout-neutral-border",
+   "light": "无（transparent）",
+   "dark": "无（transparent）",
+   "source": "shadow-[inset_0_0_0_var(--cds-ring-inner)_var(--cds-banner-neutral-ring,…)]；--cds-banner-neutral-ring:transparent"
+  },
+  {
+   "name": "callout-text/icon",
+   "light": "#191919（text-primary，比正文深）",
+   "dark": "#efefef",
+   "source": "Aside class text-primary；Icon span 无颜色类，继承 currentColor；圆角 12px，padding px-lg py-md"
+  },
+  {
+   "name": "callout-warning（extended-thinking 页的 warning 卡片）",
+   "light": "标题条背景 rgba(251,179,21,.12) ≈ #fff6e3；文字 #895902；描边 #fbb3154a ≈ #fee9bb；卡片主体填充仅 bg-warning×15% ≈ 透明",
+   "dark": "≈ #2b2519；文字 #e49c06；描边 #fbb31527 ≈ #3c3118",
+   "source": "div[role=note] Card: bg-warning/15 + after:shadow-ring-warning；CardMedia: bg-warning text-warning；--cds-bg-warning:color-mix(srgb,yellow-200 #fbb315 12%|暗 8%,transparent)；未主题化 --cds-text-warning:yellow-550 / 暗 role-warning-300"
+  },
+  {
+   "name": "callout-danger（推测映射，文档未见实例）",
+   "light": "bg rgba(220,60,61,.12) ≈ #fbe8e8；文字 #a42528；边框 #dc3c3d39 ≈ #f7d3d4",
+   "dark": "bg 20% ≈ #402020；文字 #fa8080；边框 ≈ #452121",
+   "source": "--cds-bg-danger color-mix(red-450 #dc3c3d 12%/暗 20%)；--cds-text-danger role-danger-600=#a42528 / 暗 #fa8080；--cds-border-danger #dc3c3d39；工具类 .layers-1-danger 存在"
+  },
+  {
+   "name": "callout-info/note（推测映射，用 accent）",
+   "light": "bg ≈ #e5effb；文字 #1757ac；边框 ≈ #cfe2f8",
+   "dark": "bg ≈ #1a2531；文字 #6aabf1；边框 ≈ #1c2f45",
+   "source": "--cds-bg-accent color-mix(blue-450 #257de0 12%)；--cds-border-accent color-mix(blue-450 22.2%)"
+  },
+  {
+   "name": "callout-tip/success（推测映射）",
+   "light": "bg rgba(16,161,34,.14) ≈ #def2e0；文字 #006c10；边框 #10a12241 ≈ #c2e7c7",
+   "dark": "bg 12% ≈ #18291a；文字 #53c556；边框 #10a12239 ≈ #17371b",
+   "source": "--cds-bg-success color-mix(green-450 #10a122 14%/暗 12%)；--cds-text-success green-600 / 暗 green-300"
+  },
+  {
+   "name": "nav-item-text",
+   "light": "#666666",
+   "dark": "#9c9c9c",
+   "source": ".docs-nav-row{color:var(--cds-text-secondary)}"
+  },
+  {
+   "name": "nav-item-hover-bg",
+   "light": "#0000000d ≈ #f2f2f2",
+   "dark": "#ffffff13 ≈ #2a2a2a",
+   "source": "a.docs-nav-row:hover{background-color:var(--cds-fill-ghost-hover)}"
+  },
+  {
+   "name": "nav-item-active（当前页）",
+   "light": "bg #0000001a ≈ #e5e5e5，文字 #191919",
+   "dark": "bg #ffffff26 ≈ #3b3b3b，文字 #efefef",
+   "source": ".docs-nav-row:is([data-selected],[aria-current]){background-color:var(--cds-fill-ghost-selected);color:var(--cds-text-primary)}；HTML: a.docs-nav-row[data-selected=true]"
+  },
+  {
+   "name": "toc-link",
+   "light": "#666666；hover/当前项 #191919（无指示条）",
+   "dark": "#9c9c9c；hover/当前项 #efefef",
+   "source": "[data-toc=rail] a{color:var(--cds-text-secondary)}；[aria-current]{color:var(--cds-text-primary)}"
+  },
+  {
+   "name": "selection",
+   "light": "未自定义（浏览器/系统默认）",
+   "dark": "未自定义",
+   "source": "四个 CSS 中唯一的 ::selection 规则是 .tiptap.ProseMirror-hideselection ::selection{background:0 0}"
+  },
+  {
+   "name": "mark-highlight",
+   "light": "rgba(251,179,21,.33) ≈ #fee6b2",
+   "dark": "推测同为 rgba(251,179,21,.33)，叠在 #191919 上 ≈ #644c18",
+   "source": ":where(.prose) mark{background:var(--cds-bg-highlight)}；--cds-bg-highlight:color-mix(in srgb,var(--cds-fill-warning) 33%,transparent)"
+  },
+  {
+   "name": "kbd",
+   "light": "边框 #ebebeb（底边 2px），背景 #f3f3f3",
+   "dark": "边框 #222，背景 #242424",
+   "source": ":where(.prose) kbd{border:1px solid var(--cds-border);border-bottom-width:2px;background:var(--cds-bg-neutral)}"
+  },
+  {
+   "name": "focus-ring / fill-accent",
+   "light": "#257de0",
+   "dark": "#257de0",
+   "source": "--cds-fill-accent:var(--cds-role-accent-fill)=role-accent-450=blue-450"
+  },
+  {
+   "name": "scrollbar-thumb",
+   "light": "rgba(11,11,11,.35)",
+   "dark": "rgba(255,255,255,.35)",
+   "source": "html[data-docs-page] body{scrollbar-color:var(--cds-alpha-4) transparent}"
+  },
+  {
+   "name": "brand-clay（Claude 陶土色）",
+   "light": "#d97757",
+   "dark": "#d97757（无暗色覆盖）",
+   "source": ".cds-root{--cds-clay:#d97757}；文档页只用于 Spark logo：svg fill=\"var(--cds-clay, #d97757)\""
+  },
+  {
+   "name": "brand-clay-emphasized / fill-brand",
+   "light": "#ba5b3c（hover 为 #d97757）；icon-only 为 #c6613f",
+   "dark": "同左",
+   "source": "--cds-clay-emphasized:#ba5b3c；--cds-fill-brand:var(--cds-clay-emphasized)；--cds-fill-brand-icon-only:#c6613f"
+  },
+  {
+   "name": "--cds-text-primary",
+   "light": "#000000e6",
+   "dark": "#ffffffed",
+   "source": "未主题化块（覆盖基础值 neutral-900 / 暗 gray-50）"
+  },
+  {
+   "name": "--cds-text-secondary",
+   "light": "#00000099",
+   "dark": "#ffffff91",
+   "source": "未主题化块"
+  },
+  {
+   "name": "--cds-text-muted",
+   "light": "#00000077",
+   "dark": "#ffffff66",
+   "source": "未主题化块"
+  },
+  {
+   "name": "--cds-border",
+   "light": "#00000014",
+   "dark": "#ffffff0a",
+   "source": "未主题化块"
+  },
+  {
+   "name": "--cds-border-line / --cds-border-line-muted",
+   "light": "rgba(0,0,0,.12) ≈ #e0e0e0 / rgba(0,0,0,.10) ≈ #e6e6e6",
+   "dark": "rgba(255,255,255,.12) ≈ #353535 / rgba(255,255,255,.10) ≈ #303030",
+   "source": "color-mix(in srgb,var(--cds-wash-ink) 12%|10%,transparent)；未主题化 --cds-wash-ink 亮 #000 / 暗 #fff"
+  },
+  {
+   "name": "--cds-border-strong / --cds-border-stronger",
+   "light": "rgba(11,11,11,.20) ≈ #cecece / rgba(11,11,11,.40) ≈ #9d9d9d",
+   "dark": "rgba(255,255,255,.20) ≈ #474747 / .40 ≈ #757575",
+   "source": "--cds-border-strong:var(--cds-alpha-3)；--cds-border-stronger:hsl(from var(--cds-neutral-900) h s l / 40%)"
+  },
+  {
+   "name": "--cds-surface-1 / -2 / -3 / -popover / -sidebar",
+   "light": "#fff / #fff / #fff / #fff / #fafafa",
+   "dark": "#191919 / #1f1f1f / #1f1f1f / #303030 / #1f1f1f",
+   "source": "未主题化块"
+  },
+  {
+   "name": "--cds-alpha-1..5（neutral-900 的 5/10/20/35/50%）",
+   "light": "rgba(11,11,11,.05/.10/.20/.35/.50)",
+   "dark": "rgba(255,255,255,.05/.10/.20/.35/.50)",
+   "source": ".cds-root --cds-alpha-N:hsl(from var(--cds-neutral-900) h s l / N%)；暗色 --cds-neutral-900:var(--cds-gray-0)"
+  },
+  {
+   "name": "--cds-bg-neutral / --cds-fill-ghost-hover / --cds-fill-ghost-selected",
+   "light": "alpha-1 rgba(11,11,11,.05) / #0000000d / #0000001a",
+   "dark": "rgba(255,255,255,.05) / #ffffff13 / #ffffff26",
+   "source": "bg-neutral 来自基础块；fill-ghost-* 来自未主题化块"
+  },
+  {
+   "name": "--cds-text-accent / --cds-bg-accent / --cds-border-accent",
+   "light": "#1757ac / rgba(37,125,224,.12) / rgba(37,125,224,.222)",
+   "dark": "#6aabf1 / 同 / 同",
+   "source": "role-accent → blue 色阶（:where(:root,:host) --cds-role-accent-600:var(--cds-blue-600) 等）"
+  },
+  {
+   "name": "--cds-text-warning / -danger / -success",
+   "light": "#895902 / #a42528 / #006c10",
+   "dark": "#e49c06 / #fa8080 / #53c556",
+   "source": "未主题化块（yellow-550、role-danger-600、role-success-600；暗 role-warning-300、#fa8080、green-300）"
+  },
+  {
+   "name": "--cds-border-warning / -danger / -success",
+   "light": "#fbb3154a / #dc3c3d39 / #10a12241",
+   "dark": "#fbb31527 / #dc3c3d39 / #10a12239",
+   "source": "未主题化块"
+  },
+  {
+   "name": "gray 色阶原值",
+   "light": "0 #fff,10 #fcfcfc,20 #f9f9f9,50 #efefef,100 #e0e0e0,200 #c2c2c2,300 #a4a4a4,400 #878787,500 #6b6b6b,600 #515151,700 #383838,800 #202020,830 #1a1a1a,850 #151515,900 #0b0b0b",
+   "dark": "色阶本身不变；暗色下 neutral-N 映射反转（neutral-0→gray-900，neutral-900→gray-0）",
+   "source": ":where(:root,:host),:where([data-cds-unthemed]){--cds-gray-*}"
+  }
+ ],
+ "evidence": [
+  "<html … class=\"h-screen antialiased bg-page … cds-root text-primary\" lang=\"en-US\" data-theme=\"claude\" … style=\"--cds-page-bg:var(--cds-surface-1);font-size:100%\" data-platform=\"web\" data-font=\"anthropic\" data-page-bg=\"surface-1\" data-cds-ground=\"page\">",
+  "<script>(function(){var m;try{m=JSON.parse(localStorage.getItem(\"LSS-userThemeMode\"));m=m&&m.value||m}catch(e){}if(m!==\"light\"&&m!==\"dark\")m=\"system\";document.documentElement.dataset.mode=m})()</script>",
+  "@media screen{[data-mode=dark] .cds-root:not([data-mode=light]):not([data-mode=system]),.cds-root[data-mode=dark]{…}}  /  @media screen and (prefers-color-scheme:dark){[data-mode=system] .cds-root:not([data-mode=light]):not([data-mode=dark]),.cds-root[data-mode=system],.cds-root:not([data-mode]):not([data-mode] *){…}}",
+  ".cds-root:not(:is([data-cds-theme],[data-cds-theme] *):where(:not([data-cds-unthemed],[data-cds-unthemed] *))){--cds-border:#00000014;…--cds-wash-ink:#000;--cds-surface-1:var(--cds-gray-0);--cds-surface-2:var(--cds-gray-0);--cds-surface-sidebar:#fafafa;--cds-fill-ghost-hover:#0000000d;--cds-fill-ghost-selected:#0000001a;--cds-text-warning:var(--cds-yellow-550);--cds-text-primary:#000000e6;--cds-text-secondary:#0009;--cds-text-muted:#0007;…}",
+  "暗色（未主题化）：--cds-border:#ffffff0a;--cds-wash-ink:#fff;--cds-surface-1:#191919;--cds-surface-2:#1f1f1f;--cds-surface-popover:#303030;--cds-surface-sidebar:#1f1f1f;--cds-fill-ghost-hover:#ffffff13;--cds-fill-ghost-selected:#ffffff26;--cds-text-danger:#fa8080;--cds-text-primary:#ffffffed;--cds-text-secondary:#ffffff91;--cds-text-muted:#fff6",
+  "基础暗色块：--cds-neutral-0:var(--cds-gray-900);--cds-neutral-900:var(--cds-gray-0);--cds-text-accent:var(--cds-role-accent-300);--cds-fill-ghost-hover:hsl(from var(--cds-neutral-900) h s l / 7.5%)",
+  ".cds-root{--cds-text-accent:var(--cds-role-accent-600);--cds-bg-neutral:var(--cds-alpha-1);--cds-alpha-1:hsl(from var(--cds-neutral-900) h s l / 5%);--cds-border-strong:var(--cds-alpha-3);--cds-clay:#d97757;--cds-clay-emphasized:#ba5b3c;--cds-fill-brand-icon-only:#c6613f}",
+  ":where(:root,:host),:where([data-cds-unthemed]){--cds-gray-0:#fff;--cds-gray-10:#fcfcfc;…--cds-gray-900:#0b0b0b;--cds-blue-300:#6aabf1;--cds-blue-450:#257de0;--cds-blue-600:#1757ac;--cds-role-accent-600:var(--cds-blue-600);--cds-role-accent-300:var(--cds-blue-300)}",
+  "@layer components{.docs-prose{color:var(--cds-text-secondary)} .docs-prose :is(h1,h2,h3,h4,h5,strong,b,th,dt):not(…){color:var(--cds-text-primary)} …:is(strong,b):not(th *){color:color-mix(in oklab, currentColor, var(--cds-text-primary))}}",
+  "<div data-cds=\"Prose\" data-prose-font=\"sans\" data-prose-heading-font=\"serif\" data-prose-spacing=\"lg\" class=\"prose [&_li::marker]:[--cds-text-secondary:currentColor] docs-prose\">",
+  ":where(.prose) a{color:var(--cds-text-link-color,var(--cds-text-accent));text-decoration-line:underline;--_text-link-line:color-mix(in srgb, currentColor 40%, color-mix(in srgb, var(--cds-text-link-color,transparent) 41.67%, transparent));text-underline-offset:3px} :where(.prose) :is(a,…):is(:hover,:focus-visible){--_text-link-line:currentColor}",
+  ":where(.prose) code:not(pre code){font-size:.9em;color:var(--cds-prose-code-color,color-mix(in oklab, currentColor, var(--cds-text-primary,currentColor)));background:var(--cds-fill-ghost-hover);border:var(--_inline-code-kept-line,0px) solid var(--cds-border);border-radius:4px;padding:1px 4px}",
+  "<div class=\"overflow-hidden rounded-card border bg-surface-2 … group/codegroup prose-block\"> … <div class=\"flex items-center justify-between gap-2 border-b px-4 py-1 … not-prose\"><div class=\"flex min-w-0 items-center gap-2 text-caption text-muted\"> … <div data-not-prose=\"true\" class=\"docs-code docs-code-scroll\"><pre class=\"shiki\">",
+  ".shiki{--shiki-light:#1f2328;--shiki-dark:#f3f7f6;background:0 0!important} .shiki .l3{--shiki-light:#0a3069} .shiki .dn{--shiki-dark:#ce9178} .shiki .lk{--shiki-light:#cf222e} .shiki .li{--shiki-light:#8250df} .shiki .dt{--shiki-dark:#dcdcaa} .shiki .lg{--shiki-light:#6e7781} .shiki .d7{--shiki-dark:#6a9955} .shiki .line.highlighted{background-color:var(--cds-bg-accent);border-left:2px solid var(--cds-border-accent)}",
+  ":where(.prose) table{border-collapse:separate;border:var(--_prose-table-line,1px) solid var(--cds-border);border-radius:var(--_prose-table-corner,var(--cds-radius,.375rem))} :where(.prose) th{background:var(--_prose-cell-fill,var(--cds-alpha-1,currentColor))}",
+  ":where(.prose) hr{border:0;border-block-start:max(var(--cds-toolbar-line,0px), .5px) solid var(--cds-border-line-muted,…)} :where(.prose) blockquote{border-inline-start:4px solid var(--cds-border-line-muted,…);color:var(--cds-text-secondary)}",
+  "<aside data-cds=\"Aside\" data-prose-box=\"\" data-icon-layout=\"first-line\" role=\"note\" class=\"flex items-start gap-xs rounded-card px-lg py-md … ground-over bg-surface-1 layers-1-[color:var(--cds-banner-neutral-tint)] ground-fill-banner-neutral text-primary shadow-[inset_0_0_0_var(--cds-ring-inner)_var(--cds-banner-neutral-ring,var(--cds-ring-color)),…] [--cds-prose-code-color:initial] [--cds-prose-marker-color:var(--cds-text-secondary)] [--cds-prose-struck-color:initial] [--cds-text-link-color:initial] …\">",
+  ".cds-root{--cds-banner-neutral-tint:var(--cds-bg-neutral);--cds-banner-neutral-ring:transparent} .layers-1-\\[color\\:var\\(--cds-banner-neutral-tint\\)\\]{background-image:linear-gradient(in srgb, var(--cds-banner-neutral-tint) 0 0)}",
+  "extended-thinking 页：<div role=\"note\" class=\"prose-block\"><div data-cds=\"Card\" class=\"… ground-fill-none after:shadow-ring-warning\"><span class=\"cds-card-fill … bg-warning/15\"></span>…<div class=\"flex items-center gap-xs px-lg py-xs text-body not-last:border-b bg-warning text-warning\">",
+  ".bg-warning\\/15{background-color:color-mix(in oklab, var(--cds-bg-warning) 15%, transparent)} .after\\:shadow-ring-warning:after{--tw-shadow:inset 0 0 0 1px var(--tw-shadow-color,var(--cds-border-warning))}",
+  ".docs-nav-row{color:var(--cds-text-secondary)} :is(a.docs-nav-row,…):hover{background-color:var(--cds-fill-ghost-hover)} .docs-nav-row:is([data-selected],[aria-current]){background-color:var(--cds-fill-ghost-selected);color:var(--cds-text-primary)} / HTML: <a class=\"hit-row hit-row-main docs-nav-row\" data-selected=\"true\" … href=\"/docs/en/build-with-claude/prompt-caching\">",
+  "<aside aria-label=\"Docs navigation\" class=\"lg:flex hidden w-56 xl:w-66 … fixed flex-none flex-col border-e print:hidden\">（无 bg 类）；<header class=\"fixed … h-14 … border-b bg-surface-1 …\">",
+  "[data-toc=rail] a{color:var(--cds-text-secondary)} :is([data-toc=rail] a,…)[aria-current]{color:var(--cds-text-primary)}",
+  "Spark logo: <svg … viewBox=\"0 0 100 100\" … fill=\"var(--cds-clay, #d97757)\" aria-hidden=\"true\">",
+  "全部 CSS 中唯一的 ::selection：.tiptap.ProseMirror-hideselection ::selection{background:0 0}",
+  "dark 与 system-dark 逐变量比对：未主题化块 37 个变量差异 0；基础块 226 个变量差异 0"
+ ],
+ "open_questions": [
+  "文档站没有自定义 ::selection。Typora 主题的选区色需要自己定：可以沿用系统默认，或参考 --cds-bg-accent rgba(37,125,224,.12)（偏淡，可能需要加深）。",
+  "callout 实际只有 neutral 一种外观（4 篇文档页抽样，全部是同一组 class），note/tip/warning/danger 只靠 Anthropicons 私有字体图标区分（U+E0B3、U+E097 等）。info/tip/danger 的彩色方案是从 --cds-bg-*/--cds-border-*/--cds-text-* token 推出来的，属于推测；文档站里只有一个 warning 卡片实例（extended-thinking 页的弃用提示卡）。",
+  "html 上的 data-theme=\"claude\" 在 CSS 中没有任何匹配规则，页面也没有 data-cds-theme 属性，所以实际生效的是「未主题化」中性灰配色（白 / #191919），没有用 Claude 暖米色。如果用户心目中的「Claude 风格」带暖色底（比如 #faf9f5），那与该站现状不符，需要跟用户确认按实测还原，还是加入品牌暖色。",
+  "文档页内联 SVG 的样式里出现了 var(--cds-surface-1, #fcfcfb)、var(--cds-border-stronger, #9c9c9b) 这类微暖的 fallback 值，但只是 fallback，实际渲染以 token 为准。",
+  "暗色下 --cds-border 只有 #ffffff0a（叠在 #191919 上约 #222），分割线非常淡。Typora 里如果显得太弱，可以考虑改用 --cds-border-line-muted（#303030）。",
+  "color-mix(in oklab, …) 的 strong / inline code 颜色是按「同色相、alpha 取平均」近似换算的（亮约 #404040，暗约 #c5c5c5），和浏览器实际渲染可能有 ±1 的误差。",
+  "暗色下 mark 的高亮色 --cds-bg-highlight 依赖 --cds-fill-warning。本次只确认基础暗色块没有重定义 --cds-bg-highlight，--cds-fill-warning 在暗色下是否被覆盖没有逐一核实，相关取值标为推测。"
+ ]
+}

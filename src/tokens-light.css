@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Claude Docs —— 亮色 token
+   数值依据 docs/design-spec.md（站点 platform.claude.com/docs 的「未主题化」中性灰配色）。
+   约定：
+   - 会叠在其他面上的 fill / border / 半透明背景一律写带 alpha 的原值；
+   - 必须不透明的只有 --bg-color、侧栏、代码卡片、弹层这类「底面」；
+   - 分片（10…50）里不写字面颜色，全部引用这里的变量。
+   ========================================================================== */
+:root {
+  /* ---- 底面（不透明） ---- */
+  --claude-bg: #ffffff;
+  --claude-surface-code: #ffffff;          /* 代码卡片 */
+  --claude-surface-popover: #ffffff;       /* 弹层、下拉、对话框 */
+  --claude-surface-sidebar: #ffffff;       /* 侧栏与页面同色，只靠右边线区分 */
+
+  /* ---- 文字 ---- */
+  --claude-text: #666666;                  /* 正文（站点 text-secondary #0009） */
+  --claude-text-strong: #191919;           /* 标题、th、alert 文字（text-primary #000000e6） */
+  --claude-text-emphasis: #404040;         /* 源码模式的代码文字（40-ui .cm-s-typora-default .cm-comment / .cm-code） */
+  --claude-text-muted: #888888;            /* 行号、删除线、语法字符（text-muted #0007） */
+  --claude-text-label: #666666;            /* 代码卡片标签栏文字（text-stays-secondary） */
+
+  /* ---- 线（带 alpha） ---- */
+  --claude-border: rgba(0, 0, 0, 0.08);            /* #00000014：表格行线、侧栏分割线、kbd */
+  --claude-border-card: rgba(0, 0, 0, 0.08);       /* 代码卡片、表格外框、标签栏分割线 */
+  --claude-border-line: rgba(0, 0, 0, 0.10);       /* hr、blockquote 左线 */
+  --claude-border-strong: rgba(11, 11, 11, 0.20);  /* 虚线框、拖拽占位 */
+
+  /* ---- 填充（带 alpha） ---- */
+  --claude-fill-subtle: rgba(11, 11, 11, 0.05);    /* 表头、neutral alert、kbd、YAML */
+  --claude-fill-hover: rgba(0, 0, 0, 0.05);        /* 行内 code 底、hover 行（#0000000d） */
+  --claude-fill-selected: rgba(0, 0, 0, 0.10);     /* 当前项、激活 tab（#0000001a） */
+  --claude-fill-primary: #191919;                  /* 大纲指示条、主按钮 */
+  --claude-on-primary: #ffffff;
+
+  /* ---- 强调色 ---- */
+  --claude-accent: #1757ac;                        /* 链接 */
+  --claude-accent-fill: #257de0;                   /* 复选框、焦点环 */
+  --claude-accent-bg: rgba(37, 125, 224, 0.12);    /* IMPORTANT alert 底 */
+  --claude-accent-text: #1757ac;                   /* IMPORTANT alert 文字 */
+  --claude-warning-bg: rgba(251, 179, 21, 0.12);
+  --claude-warning-text: #895902;
+  --claude-danger-bg: rgba(220, 60, 61, 0.12);
+  --claude-danger-text: #a42528;
+  --claude-success-bg: rgba(16, 161, 34, 0.14);   /* 备用（design-spec 表中标为备用，当前未引用） */
+  --claude-success-text: #006c10;                  /* 备用 */
+  --claude-brand: #d97757;                         /* 品牌陶土色，备用，当前未引用 */
+
+  /* ---- 高亮、选区、搜索 ---- */
+  --claude-mark-bg: rgba(251, 179, 21, 0.33);
+  --claude-mark-text: currentColor;
+  --claude-mark-link: #1757ac;                     /* 高亮里的链接、脚注引用 */
+  --claude-selection: #c9dff7;
+  --claude-code-selection: #c9dff7;
+  --claude-search-hit-bg: rgba(251, 179, 21, 0.33);
+  --claude-search-hit-text: currentColor;
+  --claude-scrollbar: rgba(11, 11, 11, 0.35);
+
+  /* ---- 代码（GitHub Light，取自站点 Shiki 输出） ---- */
+  --claude-code-fg: #1f2328;
+  --claude-code-keyword: #cf222e;
+  --claude-code-operator: #cf222e;
+  --claude-code-string: #0a3069;
+  --claude-code-number: #0550ae;
+  --claude-code-atom: #0550ae;
+  --claude-code-comment: #6e7781;
+  --claude-code-def: #8250df;
+  --claude-code-variable: #1f2328;
+  --claude-code-variable-2: #1f2328;
+  --claude-code-type: #953800;
+  --claude-code-builtin: #0550ae;
+  --claude-code-property: #1f2328;
+  --claude-code-json-key: #116329;
+  --claude-code-tag: #116329;
+  --claude-code-bracket: #1f2328;
+  --claude-code-attribute: #0550ae;
+  --claude-code-meta: #8250df;
+  --claude-code-qualifier: #8250df;
+  --claude-code-header: #0550ae;
+  --claude-code-quote: #116329;
+  --claude-code-link: #0a3069;
+  --claude-code-hr: #6e7781;
+  --claude-code-error: #82071e;
+  --claude-code-negative: #82071e;
+  --claude-code-positive: #116329;
+  --claude-code-linenumber: rgba(0, 0, 0, 0.467);
+  --claude-code-matching-bracket-bg: rgba(0, 0, 0, 0.10);
+
+  /* ---- 字体 ---- */
+  --claude-font-sans: "ClaudeDocs CJK Quote", "ClaudeDocs Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --claude-font-serif: "ClaudeDocs CJK Quote", "ClaudeDocs Source Serif", "PingFang SC", ui-serif, Georgia, "Hiragino Sans GB", "Noto Sans CJK SC", serif;
+  --claude-font-strong: "ClaudeDocs CJK Quote", "ClaudeDocs Inter", "ClaudeDocs CJK Strong", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --claude-font-mono: "ClaudeDocs Plex Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+
+  /* ---- 字重（直接写 font-weight，不用 font-variation-settings） ---- */
+  --claude-weight-body: 400;
+  --claude-weight-heading: 520;
+  --claude-weight-th: 580;
+  --claude-weight-strong: 600;             /* alert 标题、summary、定义名等 UI 加粗 */
+  --claude-weight-strong-latin: 500;       /* 正文 strong 的拉丁部分：站点 strong 实际渲染为 medium；中文经 CJK Strong face 固定 Semibold */
+  --claude-weight-ui-active: 500;          /* 大纲、文件树当前项 */
+
+  /* ---- 节奏 ---- */
+  --claude-flow: 1.125rem;                 /* 1rem × 1.6/1.4：行高 1.6 下的块间距基准 */
+  --claude-line-height: 1.6;
+  --claude-font-smoothing: auto;           /* 亮色让中文 #666 不发虚 */
+  --claude-radius: 8px;
+  --claude-radius-card: 12px;
+
+  /* ---- 代码块（站点 13px / 19px，按 15px 根字号换算成 rem） ---- */
+  --claude-code-size: .8667rem;
+  --claude-code-leading: 1.4615;
+  --claude-code-gutter: calc(2 * .6 * var(--claude-code-size) + 1rem);   /* 行号列：两位数字（Plex Mono 字宽 .6em）+ 左右内边距 */
+
+  /* ---- 版心（站点 article.lg:max-w-4xl.lg:p-8；编辑区、导出、源码模式共用） ---- */
+  --claude-page-width: 64rem;              /* 用户要求加宽：1024px（16px 根字号），含左右内边距，正文列 960px；用 rem 写，随「自定义字号」等比缩放 */
+  --claude-page-padding-x: 2rem;
+
+  /* ---- 原生控件配色：复选框、输入框等表单控件按此绘制 ---- */
+  --claude-color-scheme: light;
+
+  /* ---- Typora 原生变量 ----
+     能对应上 --claude-* 的一律引用（Typora 用 getComputedStyle 读取，拿到的是替换后的值）；
+     --bg-color 保持字面值：Typora 原生代码会把它缓存成冷启动时的窗口底色。 */
+  --bg-color: #ffffff;
+  --text-color: var(--claude-text-strong);
+  --side-bar-bg-color: var(--claude-surface-sidebar);
+  --control-text-color: var(--claude-text);
+  --control-text-hover-color: var(--claude-text-strong);
+  --item-hover-bg-color: var(--claude-fill-hover);
+  --item-hover-text-color: inherit;
+  --active-file-bg-color: var(--claude-fill-selected);
+  --active-file-text-color: var(--claude-text-strong);
+  --active-file-border-color: transparent;
+  --window-border: 1px solid rgba(0, 0, 0, 0.08);
+  --border-color: #ebebeb;
+  --primary-color: var(--claude-accent-fill);
+  --primary-btn-border-color: var(--claude-fill-primary);
+  --primary-btn-text-color: var(--claude-on-primary);
+  --focus-ring-color: var(--claude-accent-fill);
+  --select-text-bg-color: var(--claude-selection);
+  --select-text-font-color: auto;
+  --md-char-color: var(--claude-text-muted);
+  --meta-content-color: var(--claude-text-muted);
+  --heading-char-color: #cecece;
+  --blur-text-color: #cecece;
+  --search-select-bg-color: #fbb315;
+  --search-select-text-color: #191919;
+  --rawblock-edit-panel-bd: var(--claude-fill-subtle);
+  --panel-border-color: #cecece;
+  --drag-placeholder-color: #cecece;
+  --table-border-color: #cecece;
+  --active-toggle-btn-color: var(--claude-fill-selected);
+  --monospace: var(--claude-font-mono);
+
+  /* ---- mermaid ----
+     Typora 读取 --mermaid-theme 后去掉引号，把结果当作 mermaid 主题名：
+     - 内置名（default / neutral / base …）会忽略下面这些变量；
+     - 其他非空名（如 claude-docs）mermaid 不认识，会回落到 default，紫色节点不变；
+     - 空串时 Typora 改用 theme:"base"，并把 --node-fill 等变量作为 themeVariables 传入，只有这样配色和字体才会生效。
+     所以这里写空字符串 ""。 */
+  --mermaid-theme: "";
+  --mermaid-font-family: var(--claude-font-sans);
+  --mermaid-background: #ffffff;
+  --node-fill: #f3f3f3;
+  --cluster-fill: #fafafa;
+  --node-text-color: #191919;
+  --claude-print-mermaid-filter: none;     /* 亮色打印不处理；build.sh 生成暗色打印块时会剔掉这一行 */
+}

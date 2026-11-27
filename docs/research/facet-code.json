@@ -1,0 +1,374 @@
+{
+ "key": "code",
+ "summary": "代码块由 Shiki 生成，双主题，颜色挂在 class 上（不用内联 style）：每个 token span 带 lX（亮色，GitHub Light）和 dX（暗色，VS Code Dark+）两个 class，class 只给 CSS 变量 --shiki-light / --shiki-dark 赋值。暗色默认前景改成了 #f3f7f6；.shiki 自身背景透明，底色来自卡片。卡片：圆角 12px，1px 半透明边框，亮色白底 / 暗色 #1f1f1f，内边距 16px，字号 13px，行高 19px，字体 anthropicMono 并关闭连字。共三种外壳：多语言 pill tab 头部、带语言名或 Output 标签的头部、无头部（复制按钮悬停时出现在右上角）。inline code：0.9em，内边距 1px 4px，圆角 4px，5% 底色，0.5px 边框。kbd：0.8125em，1px 边框且底边 2px，圆角 8px。另外，嵌入在字符串里的 JSON/YAML token 颜色 = 40% 原色 + 60% 字符串色，已用数值验算。",
+ "tokens": [
+  {
+   "name": "code-block-bg",
+   "light": "#ffffff",
+   "dark": "#1f1f1f",
+   "source": ".bg-surface-2 → --cds-surface-2；亮 var(--cds-gray-0)=#fff，暗 #1f1f1f（unthemed 块，选择器 .cds-root:not(:is([data-cds-theme],...))，页面无 data-cds-theme 属性所以它生效）"
+  },
+  {
+   "name": "page-bg（对照用）",
+   "light": "#ffffff",
+   "dark": "#191919",
+   "source": "main.bg-surface-1 → --cds-surface-1：亮 var(--cds-gray-0)，暗 #191919"
+  },
+  {
+   "name": "code-block-border",
+   "light": "1px solid #00000014（白底上约 #ebebeb）",
+   "dark": "1px solid #ffffff0a（#1f1f1f 上约 #282828）",
+   "source": ".border{border-width:1px} + html :where(.cds-root) *{border-color:var(--cds-border)}；--cds-border 亮 #00000014 / 暗 #ffffff0a"
+  },
+  {
+   "name": "code-block-radius",
+   "light": "12px",
+   "dark": "",
+   "source": ".rounded-card{border-radius:calc(var(--cds-radius) + .25rem)}，--cds-radius=.5rem（.cds-root，祖先无 data-size）"
+  },
+  {
+   "name": "code-block-padding",
+   "light": "16px 16px 16px 16px",
+   "dark": "",
+   "source": ".docs-code{padding-block:calc(.25rem*4);padding-left:calc(.25rem*4)} + .docs-code [data-code-source]{padding-right:calc(.25rem*4)}"
+  },
+  {
+   "name": "code-font-size",
+   "light": "13px (.8125rem)",
+   "dark": "",
+   "source": ".docs-code{font-size:var(--cds-font-size-code)} → calc(.8125rem * var(--cds-rem-scale,1))"
+  },
+  {
+   "name": "code-line-height",
+   "light": "19px (1.1875rem，约 1.46)",
+   "dark": "",
+   "source": ".docs-code{line-height:var(--cds-leading-code)} → calc(1.1875rem*…)"
+  },
+  {
+   "name": "code-font-family",
+   "light": "\"anthropicMono\", \"anthropicMono Fallback\", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace, \"SF Mono\", Menlo, Consolas, monospace",
+   "dark": "",
+   "source": ".docs-code{font-family:var(--cds-font-mono)} → var(--font-anthropic-mono,\"SF Mono\"), \"SF Mono\", ui-monospace, Menlo, Consolas, monospace；--font-anthropic-mono 由 .LaA-xG_variable 定义；pre 的 preflight 规则里 --default-mono-font-family 也是 var(--cds-font-mono)"
+  },
+  {
+   "name": "code-font-features",
+   "light": "font-variant-ligatures:none; font-feature-settings:\"calt\" 0, \"liga\" 0; hyphens:none",
+   "dark": "",
+   "source": ".font-mono,[class*=font-mono],code,pre,kbd,samp{…} ; code,kbd,samp,pre{hyphens:none}"
+  },
+  {
+   "name": "code-default-fg",
+   "light": "#1f2328",
+   "dark": "#f3f7f6",
+   "source": ".shiki{--shiki-light:#1f2328;--shiki-dark:#f3f7f6;background:0 0!important}"
+  },
+  {
+   "name": "code-overflow",
+   "light": "overflow-x:auto，不换行；纯文本块（.code-block-wrap）为 white-space:pre-wrap + overflow-wrap:break-word",
+   "dark": "",
+   "source": ".docs-code-scroll{overflow-x:auto} ; .code-block-wrap pre{white-space:pre-wrap;overflow-wrap:break-word}"
+  },
+  {
+   "name": "plain-text-block-fg（非 shiki 纯文本块，推测）",
+   "light": "#00000099（约 #666）",
+   "dark": "#ffffff91",
+   "source": "推测：没有专门规则，继承 .docs-prose{color:var(--cds-text-secondary)}"
+  },
+  {
+   "name": "code-header-bar",
+   "light": "padding 4px 16px；border-bottom 1px #00000014；flex，两端对齐",
+   "dark": "border-bottom 1px #ffffff0a",
+   "source": "div.flex.items-center.justify-between.gap-2.border-b.px-4.py-1"
+  },
+  {
+   "name": "code-header-label（语言名/Output）",
+   "light": "12px / 17px，#00000099（白底上约 #666666）",
+   "dark": "#ffffff91（#1f1f1f 上约 #9e9e9e）",
+   "source": ".text-caption → --cds-font-size-caption .75rem / --cds-leading-caption 1.0625rem；.text-muted{--cds-text-muted:var(--cds-text-stays-secondary,…)}"
+  },
+  {
+   "name": "code-tab（pill tab）尺寸",
+   "light": "高 28px，padding 0 10px，14px / 20px，font-weight 435（Anthropic Sans 可变字体），tab 之间无间距",
+   "dark": "",
+   "source": "data-size=sm：--cds-h-control--sm 1.75rem、--cds-pad-md .625rem、--cds-font-size-body .875rem、--cds-leading-body 1.25rem；.font-medium → --cds-font-weight-control:435"
+  },
+  {
+   "name": "code-tab 文字色（未激活与激活相同）",
+   "light": "#000000e6（约 #1a1a1a）",
+   "dark": "#ffffffed（约 #efefef）",
+   "source": "tab 上有 [--cds-text-muted:var(--cds-text-primary)]! 覆盖 .text-muted，CSS 推导结果是所有 tab 都用主文字色（未在浏览器验证）"
+  },
+  {
+   "name": "code-tab-active-pill",
+   "light": "背景 #0000001a（约 #e5e5e5），圆角 7px，左右各内缩 1px，与 tab 等高",
+   "dark": "背景 #ffffff26（#1f1f1f 上约 #404040）",
+   "source": "data-[active]:before:bg-fill-ghost-selected；before:rounded → --cds-radius sm=.4375rem；before:inset-x-px inset-y-0"
+  },
+  {
+   "name": "code-tab-hover-pill",
+   "light": "#0000000d",
+   "dark": "#ffffff13",
+   "source": "[&:not([data-active])]:hover:before:bg-fill-ghost-hover"
+  },
+  {
+   "name": "copy-button",
+   "light": "28×28px，圆角 7px，图标 20px，颜色 #00000099；悬停背景 #0000001a",
+   "dark": "颜色 #ffffff91；悬停背景 #ffffff13",
+   "source": "Button data-size=sm icon-only ghost；aspect-square w-control；--cds-fill-button-ghost-hover=color-mix(wash-ink 10% / 暗 7.5%)，wash-ink 亮 #000 / 暗 #fff"
+  },
+  {
+   "name": "copy-button 位置（无头部块）",
+   "light": "absolute，top 12px，right 12px；md 及以上默认 opacity 0，悬停或 focus-within 时为 1",
+   "dark": "",
+   "source": "div.absolute.top-3.right-3.md:opacity-0.md:group-hover:opacity-100"
+  },
+  {
+   "name": "highlighted-line（当前页未使用）",
+   "light": "背景 rgba(37,125,224,.12)（约 #e5effb）；左边框 2px rgba(37,125,224,.222)",
+   "dark": "同值（在 #1f1f1f 上背景约 #202a36）",
+   "source": ".shiki .line.highlighted{background-color:var(--cds-bg-accent);border-left:2px solid var(--cds-border-accent)}；accent-450=#257de0"
+  },
+  {
+   "name": "line-numbers（当前页未使用）",
+   "light": "宽 2rem，间距 1rem，右对齐，颜色 #00000077",
+   "dark": "#ffffff66",
+   "source": ".line-numbers .line:before{…color:var(--cds-text-muted)}；--cds-text-muted 亮 #0007 / 暗 #fff6"
+  },
+  {
+   "name": "syntax-keyword-control（return/if/for/await/in）",
+   "light": "#cf222e",
+   "dark": "#c586c0",
+   "source": "class lk dl"
+  },
+  {
+   "name": "syntax-keyword-storage（const/new/import/def/func/var/async）",
+   "light": "#cf222e",
+   "dark": "#569cd6",
+   "source": "class lk d4"
+  },
+  {
+   "name": "syntax-operator（= == => -> :: ** as）",
+   "light": "#cf222e",
+   "dark": "#f3f7f6（无暗色 class，用默认色）",
+   "source": "class lk"
+  },
+  {
+   "name": "syntax-string",
+   "light": "#0a3069",
+   "dark": "#ce9178",
+   "source": "class l3 dn"
+  },
+  {
+   "name": "syntax-number",
+   "light": "#0550ae",
+   "dark": "#b5cea8",
+   "source": "class l1 di"
+  },
+  {
+   "name": "syntax-comment",
+   "light": "#6e7781",
+   "dark": "#6a9955",
+   "source": "class lg d7"
+  },
+  {
+   "name": "syntax-function（定义与调用）",
+   "light": "#8250df",
+   "dark": "#dcdcaa",
+   "source": "class li dt（create、builder、prewarm_cache）"
+  },
+  {
+   "name": "syntax-builtin-function（print/echo/puts）",
+   "light": "#0550ae",
+   "dark": "#dcdcaa",
+   "source": "class l1 dt"
+  },
+  {
+   "name": "syntax-shell-command（curl）",
+   "light": "#953800",
+   "dark": "#dcdcaa",
+   "source": "class lj dt"
+  },
+  {
+   "name": "syntax-variable（普通标识符/成员）",
+   "light": "#1f2328",
+   "dark": "#9cdcfe",
+   "source": "class dc（没有亮色 class）"
+  },
+  {
+   "name": "syntax-parameter / 关键字参数（Python model=、Go 字段）",
+   "light": "#953800",
+   "dark": "#9cdcfe",
+   "source": "class lj dc"
+  },
+  {
+   "name": "syntax-property（JSON key）",
+   "light": "#116329",
+   "dark": "#9cdcfe",
+   "source": "class l5 dc"
+  },
+  {
+   "name": "syntax-object-key（TS/Ruby 的 key:）与 CLI flag（-H、-d）",
+   "light": "#0550ae",
+   "dark": "#569cd6",
+   "source": "class l1 d4"
+  },
+  {
+   "name": "syntax-constant（全大写常量、TS const 变量）",
+   "light": "#0550ae",
+   "dark": "#4fc1ff",
+   "source": "class l1 d3（CLAUDE_OPUS_5_5、SYSTEM_PROMPT）；只有 l1 时暗色为默认色"
+  },
+  {
+   "name": "syntax-language-constant（null/None/nil）",
+   "light": "#0550ae",
+   "dark": "#569cd6",
+   "source": "class l1 d4"
+  },
+  {
+   "name": "syntax-type/class（用户类型）",
+   "light": "#953800",
+   "dark": "#4ec9b0",
+   "source": "class lj d2（TextBlockParam、Promise、MessageParam）"
+  },
+  {
+   "name": "syntax-support-class / 命名空间",
+   "light": "#0550ae",
+   "dark": "#4ec9b0",
+   "source": "class l1 d2（Anthropic、Client、Model、str）；只有 d2 时亮色为 #1f2328（Java 类名）"
+  },
+  {
+   "name": "syntax-primitive-type（Java void）",
+   "light": "#cf222e",
+   "dark": "#4ec9b0",
+   "source": "class lk d2"
+  },
+  {
+   "name": "syntax-punctuation / 括号",
+   "light": "#1f2328",
+   "dark": "#f3f7f6",
+   "source": "不包 span，或 span 没有颜色 class"
+  },
+  {
+   "name": "syntax-tag（XML/HTML 标签名）",
+   "light": "#116329",
+   "dark": "#569cd6",
+   "source": "class l5 d4（claude-prompting-best-practices 页的 document、source 等）"
+  },
+  {
+   "name": "syntax-tag-bracket（< > </）",
+   "light": "#1f2328",
+   "dark": "#808080",
+   "source": "class d9（d9 = gray）"
+  },
+  {
+   "name": "syntax-attribute（XML 属性名）",
+   "light": "#0550ae",
+   "dark": "#9cdcfe",
+   "source": "class l1 dc（index）"
+  },
+  {
+   "name": "syntax-escape / 续行符（\\）",
+   "light": "#cf222e",
+   "dark": "#d7ba7d",
+   "source": "class lk ds"
+  },
+  {
+   "name": "syntax-generic-bracket（Java List<…>）",
+   "light": "#953800",
+   "dark": "#f3f7f6",
+   "source": "class lj"
+  },
+  {
+   "name": "syntax-invalid（推测）",
+   "light": "#82071e",
+   "dark": "#f44747",
+   "source": "CSS 中定义了 .shiki .lh / .dw，按 GitHub Light / Dark+ 主题惯例推测，页面上未见实例"
+  },
+  {
+   "name": "syntax-regex（推测）",
+   "light": "#0a3069",
+   "dark": "#d16969",
+   "source": "CSS 中定义了 .shiki .dp=#d16969，按 Dark+ 惯例推测"
+  },
+  {
+   "name": "syntax-embedded-in-string（字符串里的 JSON/YAML/HTTP 头）",
+   "light": "key #0d444f、标点 #122b4f、数字 #083d85、转义 #592a51",
+   "dark": "key #baafae / #9e959e、标点 #ddbaaa、数字 #c4a98b、转义 #d2a17a",
+   "source": "class l4 dj / l4 dd / l6 dv / l2 dk / ld dq；数值验证：= 0.4×原 token 色 + 0.6×字符串色（例：0.4×#1f2328+0.6×#0a3069=#122b4f）"
+  },
+  {
+   "name": "inline-code-font",
+   "light": "等宽（同代码块字体链），0.9em，line-height 1，关闭连字",
+   "dark": "",
+   "source": ":where(.prose) code:not(pre code){font-family:var(--cds-font-mono…);font-size:.9em;line-height:1}"
+  },
+  {
+   "name": "inline-code-color",
+   "light": "#000000bf（白底上约 #404040）",
+   "dark": "#ffffffbf（#191919 上约 #c5c5c5）",
+   "source": "color-mix(in oklab, currentColor, var(--cds-text-primary))；正文 currentColor 是 text-secondary（亮 #0009 / 暗 #ffffff91），text-primary 亮 #000000e6 / 暗 #ffffffed，两者 50/50 混合；标题/strong 里就是 text-primary"
+  },
+  {
+   "name": "inline-code-bg",
+   "light": "#0000000d（约 #f2f2f2）",
+   "dark": "#ffffff13（#191919 上约 #2a2a2a）",
+   "source": "background:var(--cds-fill-ghost-hover)"
+  },
+  {
+   "name": "inline-code-border",
+   "light": "0.5px solid #00000014",
+   "dark": "0.5px solid #ffffff0a",
+   "source": "border:var(--_inline-code-kept-line) solid var(--cds-border)；.cds-root{--_inline-code-kept-line:.5px}"
+  },
+  {
+   "name": "inline-code-box",
+   "light": "圆角 4px，padding 1px 4px，white-space:pre-wrap，overflow-wrap:break-word",
+   "dark": "",
+   "source": ":where(.prose) code:not(pre code){border-radius:4px;padding:1px 4px;white-space:pre-wrap;overflow-wrap:break-word}"
+  },
+  {
+   "name": "kbd（prose 内）",
+   "light": "等宽 0.8125em；padding .0625em .375em；边框 1px #00000014，底边 2px；圆角 8px；背景 rgba(11,11,11,.05)（约 #f3f3f3）；颜色继承",
+   "dark": "边框 #ffffff0a；背景 #ffffff0d（#191919 上约 #252525）",
+   "source": ":where(.prose) kbd{font-family:var(--_prose-font-mono);font-size:.8125em;border:1px solid var(--cds-border);border-bottom-width:2px;border-radius:var(--cds-radius,.25rem);background:var(--cds-bg-neutral);padding:.0625em .375em}；th kbd{background:transparent}"
+  },
+  {
+   "name": "kbd-keycap（UI 中 ⌘K 键帽，正文未用）",
+   "light": "18×18px（1em+6px，12px 字号），圆角 4px，背景透明，边框 1px currentColor 18%，颜色 #000000bf，line-height 1",
+   "dark": "边框 currentColor 22%，颜色 #ffffffe6",
+   "source": "kbd.h-[calc(1em+6px)].rounded-[var(--cds-keycap-radius,4px)]；--cds-shortcut-cap-ink / -line / -fill"
+  },
+  {
+   "name": "code-block-margin-top（参考）",
+   "light": "1em（data-prose-spacing=lg）",
+   "dark": "",
+   "source": ".prose[data-prose-spacing=lg]{--_prose-flow:1em}；:where(.prose-block){margin-block-start:var(--_prose-flow)}"
+  }
+ ],
+ "evidence": [
+  "<pre class=\"shiki\"><code>client <span class=\"lk\">=</span> anthropic.Anthropic()\n<span class=\"lj dc\">    model</span><span class=\"lk\">=</span><span class=\"l3 dn\">\"claude-opus-5-5\"</span>,\n<span class=\"lj dc\">    max_tokens</span><span class=\"lk\">=</span><span class=\"l1 di\">1024</span>,  …  <span class=\"l1 dt\">print</span>(…)",
+  ".shiki{--shiki-light:#1f2328;--shiki-dark:#f3f7f6;background:0 0!important}.shiki,.shiki span:not(.line){color:var(--shiki-light)!important}@media screen{[data-mode=dark] .shiki,[data-mode=dark] .shiki span:not(.line){color:var(--shiki-dark)!important}}@media screen and (prefers-color-scheme:dark){[data-mode=system] .shiki,:root:not([data-mode]) .shiki,…{color:var(--shiki-dark)!important}}",
+  ".shiki .l1{--shiki-light:#0550ae} .l3{#0a3069} .l5{#116329} .lc{#57606a} .lg{#6e7781} .lh{#82071e} .li{#8250df} .lj{#953800} .lk{#cf222e} ; .shiki .d2{--shiki-dark:#4ec9b0} .d3{#4fc1ff} .d4{#569cd6} .d7{#6a9955} .d9{gray} .dc{#9cdcfe} .di{#b5cea8} .dl{#c586c0} .dn{#ce9178} .ds{#d7ba7d} .dt{#dcdcaa} .dw{#f44747}（文件 0yuzads_mjbiw.css）",
+  "<div class=\"overflow-hidden rounded-card border bg-surface-2 … group/codegroup prose-block\"><div data-cds=\"Tabs\"><div class=\"flex items-center justify-between gap-2 border-b px-4 py-1 … not-prose\"> … role=\"tablist\" aria-label=\"Code block tabs\" data-size=\"sm\" … <button … data-cds-tab-variant=\"pill\" class=\"… h-control px-md … text-body font-medium text-muted data-[active]:text-primary … before:rounded … data-[active]:before:bg-fill-ghost-selected … [--cds-text-muted:var(--cds-text-primary)]!\">",
+  "<div data-copy-scope=\"\" class=\"overflow-hidden rounded-card border bg-surface-2 … group relative prose-block\"><div class=\"flex items-center justify-between gap-2 border-b px-4 py-1 …\"><div class=\"flex min-w-0 items-center gap-2 text-caption text-muted\">Output</div>",
+  "<div class=\"absolute top-3 right-3 print:hidden opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100\"><button … data-size=\"sm\" aria-label=\"Copy code\" …>",
+  ".docs-code{height:100%;padding-block:calc(var(--spacing,.25rem) * 4);padding-left:calc(var(--spacing,.25rem) * 4);font-size:var(--cds-font-size-code);line-height:var(--cds-leading-code);font-family:var(--cds-font-mono);position:relative}.docs-code [data-code-source]{width:100%;padding-right:calc(var(--spacing,.25rem) * 4);display:block}",
+  ".cds-root{--cds-font-size-code:calc(.8125rem * var(--cds-rem-scale,1));--cds-leading-code:calc(1.1875rem * var(--cds-rem-scale,1));--cds-font-mono:var(--cds-font-mono-override,) var(--font-anthropic-mono,\"SF Mono\"), \"SF Mono\", ui-monospace, Menlo, Consolas, monospace}",
+  ".rounded-card{border-radius:calc(var(--cds-radius) + calc(.25rem * var(--cds-rem-scale,1)))} ; .cds-root{--cds-radius:calc(.5rem * var(--cds-rem-scale,1))} ; .cds-root [data-size=sm]{--cds-radius:calc(.4375rem*…)}",
+  "unthemed 亮色：.cds-root:not(:is([data-cds-theme],[data-cds-theme] *):where(…)){--cds-border:#00000014; --cds-surface-1:var(--cds-gray-0); --cds-surface-2:var(--cds-gray-0); --cds-fill-ghost-hover:#0000000d; --cds-fill-ghost-selected:#0000001a; --cds-text-primary:#000000e6; --cds-text-secondary:#0009; --cds-text-muted:#0007}；暗色（prefers-color-scheme:dark 且无 data-mode）：--cds-border:#ffffff0a; --cds-surface-1:#191919; --cds-surface-2:#1f1f1f; --cds-fill-ghost-hover:#ffffff13; --cds-fill-ghost-selected:#ffffff26; --cds-text-primary:#ffffffed; --cds-text-secondary:#ffffff91; --cds-text-muted:#fff6",
+  "<html … class=\"… cds-root text-primary\" data-theme=\"claude\" style=\"--cds-page-bg:var(--cds-surface-1);font-size:100%\" data-font=\"anthropic\">（没有 data-mode，也没有 data-cds-theme）",
+  ":where(.prose) code:not(pre code){font-family:var(--cds-font-mono,…);font-size:.9em;line-height:1;color:var(--cds-prose-code-color,color-mix(in oklab, currentColor, var(--cds-text-primary,currentColor)))} {background:var(--cds-fill-ghost-hover,…)} {border:var(--_inline-code-kept-line,0px) solid var(--cds-border,…)} {border-radius:4px;padding:1px 4px;white-space:pre-wrap;overflow-wrap:break-word} ; .cds-root{--_inline-code-kept-line:.5px}",
+  ".docs-prose{color:var(--cds-text-secondary)}（0yuzads_mjbiw.css @layer components）",
+  ":where(.prose) kbd{font-family:var(--_prose-font-mono);font-size:.8125em;border:1px solid var(--cds-border,currentColor)} {border-bottom-width:2px;border-radius:var(--cds-radius,.25rem);background:var(--cds-bg-neutral,currentColor)} {padding:.0625em .375em} ; .cds-root{--cds-bg-neutral:var(--cds-alpha-1);--cds-alpha-1:hsl(from var(--cds-neutral-900) h s l / 5%)}",
+  ".shiki .line{width:calc(100% + 2rem);margin-left:-1rem;padding-left:1rem;padding-right:1rem;display:inline-block} ; .shiki .line.highlighted{background-color:var(--cds-bg-accent);border-left:2px solid var(--cds-border-accent);padding-left:calc(1rem - 2px)}",
+  "XML 实例（claude-prompting-best-practices 页，只读 curl 分析）：'l5 d4' → document/source/documents，'d9' → < > </，'l1 dc' → index",
+  "嵌入 token：[l3 dn| -d '][l6 dv|{] [l4 dj|\"model\"][l6 dv|: ][l3 dn|\"claude-opus-5-5\"] [l4 dj|\"max_tokens\"][l6 dv|: ][l2 dk|1024]（bash curl -d 的 JSON 字符串内部）"
+ ],
+ "open_questions": [
+  "SSR 输出的 HTML 里没有 data-cds-theme，因此按 CSS 特异性取的是 unthemed 那组值（暗色卡片 #1f1f1f，边框 #ffffff0a）。如果运行时 JS 加上了 data-cds-theme，会改用 themed 值：暗色 surface-2 为 gray-830=#1a1a1a、surface-1 为 #151515，边框为 alpha-2，即亮色 rgba(11,11,11,.1)、暗色 rgba(255,255,255,.1)。建议用浏览器 DevTools 实测确认。",
+  "代码 tab 上的 [--cds-text-muted:var(--cds-text-primary)]! 让未激活 tab 的文字也变成主文字色，只靠 pill 背景区分激活态。这是纯 CSS 推导，没在浏览器里看过。不过 Typora 没有多代码 tab，影响不大。",
+  "代码字体 anthropicMono 是站点私有 woff2（AnthropicMono_Roman_Web）。Typora 主题能否打包取决于授权，否则只能退到 SF Mono / Menlo。",
+  "Typora 的 CodeMirror 5 只有 cm-keyword 一种关键字 class，区分不了控制流关键字（暗色 #c586c0）和声明关键字（暗色 #569cd6），需要选一个，推测选 #569cd6。cm-variable / cm-def / cm-property / cm-type 与 Shiki 语义的对应也是近似。字符串内嵌 token 的 40/60 混色在 Typora 里无法复现。",
+  "暗色模式下正文背景是 #191919，代码卡片是 #1f1f1f；亮色下两者都是 #ffffff，只靠 #00000014 边框分隔。正文文字色是否就是 text-secondary（#0009）属于正文排版维度，这里只用来推导 inline code 颜色，需要和那个维度的结果交叉核对。"
+ ]
+}

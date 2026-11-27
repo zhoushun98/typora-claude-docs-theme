@@ -1,0 +1,353 @@
+{
+ "key": "components",
+ "summary": "正文组件整体是中性灰白，没有暖色。亮色页底 #fff，暗色 #191919。正文用 text-secondary（#666/#9b9b9b），标题和表头用 text-primary（#191919/#eee）。表格：1px #00000014 外框加 8px 圆角（separate 模式）；表头底色 alpha-1（≈#f3f3f3/#242424），字重 600，字号与正文相同；单元格内边距 .4375em .75em；只有行间横线，无斑马纹；外层 .prose-scroll 只负责横向滚动。Callout 是无边框的填充块：圆角 12px，内边距 12px 16px，20px 图标配 14px/20px 文字，没有标题。Note 和 Tip 都是中性灰底，只是图标不同；Warning 用暖黄底配 #895902 文字。blockquote 是 4px 左边线，hr 是 0.5px 细线。右侧 TOC：14px 灰字，当前项变黑、加粗到 435，并配 2px 左侧指示条。左侧导航行高 28px、圆角 8px，选中项底色 #0000001a。以上数值来自静态 CSS 和无头浏览器对线上页面计算样式的交叉验证。",
+ "tokens": [
+  {
+   "name": "page-bg（正文/侧栏共用底色）",
+   "light": "#ffffff",
+   "dark": "#191919",
+   "source": "html style --cds-page-bg:var(--cds-surface-1) → --cds-gray-0(#fff)；暗色静态块 --cds-surface-1:#191919（计算值）"
+  },
+  {
+   "name": "prose-body-text-color",
+   "light": "rgba(0,0,0,.6) #0009 ≈ #666666",
+   "dark": "rgba(255,255,255,.57) #ffffff91 ≈ #9b9b9b",
+   "source": ".docs-prose{color:var(--cds-text-secondary)}；静态 --cds-text-secondary:#0009 / #ffffff91"
+  },
+  {
+   "name": "prose-strong-heading-th-color",
+   "light": "rgba(0,0,0,.9) #000000e6 ≈ #191919",
+   "dark": "#ffffffed ≈ #eeeeee",
+   "source": ".docs-prose :is(h1,h2,h3,h4,h5,strong,b,th,dt){color:var(--cds-text-primary)}（strong 另混合为 #000000bf≈#404040 / #ffffffbf≈#c5c5c5）"
+  },
+  {
+   "name": "text-muted",
+   "light": "#0007 ≈ #888888",
+   "dark": "#fff6 ≈ #757575",
+   "source": "--cds-text-muted 静态值"
+  },
+  {
+   "name": "prose-font-size/line-height",
+   "light": "15px / 21px（UI 文本 text-body 14px/20px，footnote 13px/17px，caption 12px/17px）",
+   "dark": "",
+   "source": ".docs-prose 计算值；--cds-font-size-body calc(.875rem)、--cds-leading-body 1.25rem"
+  },
+  {
+   "name": "prose-flow（块间距）",
+   "light": "15px（盒内 callout/blockquote/td 内为 11.25px）",
+   "dark": "",
+   "source": "--_prose-flow:15px；:where(.prose[data-prose-spacing=lg]) :is([data-prose-box],blockquote,details,th,td)>*{--_prose-flow:var(--_prose-flow-base)} = 11.25px"
+  },
+  {
+   "name": "font-weight-medium / semibold / heading",
+   "light": "medium=435；th=600 且 wght 580；h1-h4 serif=520",
+   "dark": "",
+   "source": "计算值 font-weight:435（font-medium）、th font-variation-settings \"wght\" 580、h2 font-weight 520"
+  },
+  {
+   "name": "table-border",
+   "light": "1px solid rgba(0,0,0,.078) #00000014 ≈ #ebebeb",
+   "dark": "1px solid #ffffff0a ≈ #222222",
+   "source": ":where(.prose) table{border:var(--_prose-table-line,1px) solid var(--cds-border)}；--cds-border:#00000014 / #ffffff0a"
+  },
+  {
+   "name": "table-radius / 模式",
+   "light": "外框 8px，th 角 7px；border-collapse:separate; border-spacing:0; width:100%",
+   "dark": "",
+   "source": ":where(.prose) table{border-radius:var(--_prose-table-corner,var(--cds-radius))}；--cds-radius:calc(.5rem*1)=8px；th 角 calc(var(--cds-radius) - 1px)"
+  },
+  {
+   "name": "table-th-bg",
+   "light": "rgba(11,11,11,.05) ≈ #f3f3f3",
+   "dark": "rgba(255,255,255,.05) ≈ #242424",
+   "source": ":where(.prose) th{background:var(--_prose-cell-fill,var(--cds-alpha-1))}；--cds-alpha-1:hsl(from #0b0b0b h s l / 5%) / hsl(from #fff h s l / 5%)"
+  },
+  {
+   "name": "table-th-font",
+   "light": "15px（与正文同）/21px，600（wght 580），左对齐，颜色 text-primary #191919",
+   "dark": "颜色 #eeeeee",
+   "source": ":where(.prose) th{font-weight:var(--cds-font-weight-bold,600)} + .docs-prose th 颜色规则"
+  },
+  {
+   "name": "table-cell-padding",
+   "light": ".4375em .75em = 6.5625px 11.25px；vertical-align:top",
+   "dark": "",
+   "source": ":where(.prose) th,:where(.prose) td{padding:var(--_prose-cell-block,.4375em) var(--_prose-cell-inline,.75em);vertical-align:top}"
+  },
+  {
+   "name": "table-row-divider",
+   "light": "tbody 第 2 行起 border-top 1px #00000014；thead 底 1px 同色",
+   "dark": "1px #ffffff0a ≈ #222222",
+   "source": ":where(.prose) td:where(tbody>tr:not(:first-child)>td){border-block-start:1px solid var(--cds-border)}"
+  },
+  {
+   "name": "table-td-color / 斑马纹",
+   "light": "td 颜色 #666（text-secondary）；无斑马纹（第 2 行背景透明）",
+   "dark": "#9b9b9b；无斑马纹",
+   "source": "计算值 tbody_r2 background transparent"
+  },
+  {
+   "name": "table-wrapper",
+   "light": "div.prose-scroll：overflow-x:auto，本身无边框/圆角，margin-top 15px",
+   "dark": "",
+   "source": ":where(.prose) .prose-scroll{overflow-x:auto}；未设 data-prose-tables=flat，故 --_prose-flat 不生效"
+  },
+  {
+   "name": "callout-neutral-bg（Note/Tip）",
+   "light": "#fff 上叠 rgba(11,11,11,.05) ≈ #f3f3f3",
+   "dark": "#191919 上叠 rgba(255,255,255,.05) ≈ #242424",
+   "source": "aside class: bg-surface-1 layers-1-[color:var(--cds-banner-neutral-tint)] ground-fill-banner-neutral；--cds-banner-neutral-tint:var(--cds-bg-neutral)=alpha-1"
+  },
+  {
+   "name": "callout-neutral-border",
+   "light": "无（ring 为 transparent）",
+   "dark": "无",
+   "source": "shadow-[inset_0_0_0_var(--cds-ring-inner)_var(--cds-banner-neutral-ring,...)]；--cds-banner-neutral-ring:transparent"
+  },
+  {
+   "name": "callout-radius",
+   "light": "12px",
+   "dark": "",
+   "source": ".rounded-card{border-radius:calc(var(--cds-radius) + .25rem)} = 8+4"
+  },
+  {
+   "name": "callout-padding / gap",
+   "light": "12px 16px（py-md px-lg）；图标与正文间距 8px（gap-xs）；flex，图标对齐首行（data-icon-layout=first-line）",
+   "dark": "",
+   "source": "aside class: flex items-start gap-xs rounded-card px-lg py-md；--cds-pad-md 12px、--cds-pad-lg 16px、--cds-gap-xs 8px"
+  },
+  {
+   "name": "callout-text",
+   "light": "14px/20px sans，颜色 text-primary #191919（比正文更深）；段间距 11.25px；链接仍为蓝色",
+   "dark": "#eeeeee",
+   "source": "aside class: font-sans text-body text-primary [--cds-text-link-color:initial] [--cds-prose-marker-color:var(--cds-text-secondary)]"
+  },
+  {
+   "name": "callout-icon",
+   "light": "20px Anthropicons-Variable，wght 433，颜色同文字；Note=U+E0B3（右下折角的便签）、Tip=U+E097（灯泡）、Warning=U+E109（带感叹号三角）",
+   "dark": "颜色同文字",
+   "source": "<span data-cds=\"Icon\" style=\"font-size:calc(1.25rem * ...);font-weight:433.3\">；字形经 canvas 光栅化识别"
+  },
+  {
+   "name": "callout-title",
+   "light": "文档站的 callout 没有标题行（不渲染 Note/Tip 字样）",
+   "dark": "",
+   "source": "aside 只含 icon span 和 div.min-w-0.flex-1 正文"
+  },
+  {
+   "name": "callout-warning-bg",
+   "light": "color-mix(#fbb315 12%) ≈ #fff6e3",
+   "dark": "color-mix(#fbb315 8%) ≈ #2b2519",
+   "source": "ground-fill-warning layers-1-warning；.layers-1-warning{background-image:linear-gradient(in srgb, var(--cds-bg-warning) 0 0)}"
+  },
+  {
+   "name": "callout-warning-text/icon/link/marker",
+   "light": "#895902",
+   "dark": "#e49c06",
+   "source": "aside class: text-warning [--cds-text-link-color:var(--cds-text-warning)] [--cds-prose-marker-color:currentColor] [--cds-prose-code-color:currentColor]"
+  },
+  {
+   "name": "callout-warning-border",
+   "light": "#fbb3154a（≈#fee9bb），但宽度 var(--cds-flat-edge,0)=0，实际不可见",
+   "dark": "#fbb31527（≈#3b3018），同样不可见",
+   "source": "shadow-[inset_0_0_0_var(--cds-flat-edge,0)_var(--cds-border-warning)]"
+  },
+  {
+   "name": "callout-accent 变体（推测用于 [!IMPORTANT]）",
+   "light": "底 color-mix(#257de0 12%) ≈ #e4effb，文字 #1757ac",
+   "dark": "底 ≈ #192430，文字 #6aabf1",
+   "source": "CSS 中存在 .ground-fill-accent/.layers-1-accent/[--cds-text-link-color:var(--cds-text-accent)]；本次抓取的页面未见实际使用"
+  },
+  {
+   "name": "callout-danger 变体（推测用于 [!CAUTION]）",
+   "light": "底 color-mix(#dc3c3d 12%) ≈ #fbe7e7，文字 #a42528",
+   "dark": "底 color-mix(#dc3c3d 20%) ≈ #402020，文字 #fa8080",
+   "source": "CSS 中存在 .ground-fill-danger/.layers-1-danger/shadow-[...--cds-border-danger]；文档页未见实际使用"
+  },
+  {
+   "name": "callout-success 变体（备用）",
+   "light": "底 ≈ #ddf2e0，文字 #006c10",
+   "dark": "底 ≈ #172919，文字 #53c556",
+   "source": "--cds-bg-success color-mix(#10a122 14%/12%)、--cds-text-success"
+  },
+  {
+   "name": "blockquote",
+   "light": "左边线 4px solid #0000001a ≈ #e5e5e5；padding-left 1em(15px)；margin-left .5em(7.5px)；文字 #666；内部段距 11.25px；无背景",
+   "dark": "左边线 #ffffff1a ≈ #303030；文字 #9b9b9b",
+   "source": ":where(.prose) blockquote{border-inline-start:4px solid var(--cds-border-line-muted,...);margin-inline:.5em 0;padding-inline-start:1em;color:var(--cds-text-secondary)}"
+  },
+  {
+   "name": "hr",
+   "light": "border-top max(.5px, toolbar-line)=0.5px 发丝线（DPR1 下渲染为 1px），颜色 #0000001a ≈ #e5e5e5；margin 30px .375em 0",
+   "dark": "#ffffff1a ≈ #303030",
+   "source": ":where(.prose) hr{border:0;border-block-start:max(var(--cds-toolbar-line,0px), .5px) solid var(--cds-border-line-muted)}；margin-block:calc(flow * x-break) 0"
+  },
+  {
+   "name": "img（Markdown 图片）",
+   "light": "max-width:100%; height:auto；无圆角、无边框",
+   "dark": "",
+   "source": ":where(.prose) img{max-width:100%;height:auto}"
+  },
+  {
+   "name": "frame（文档 <Frame> 图片容器）",
+   "light": "figure>Card：底色 fill-card color-mix(#000 3%) ≈ #f7f7f7，圆角 11px，内边距 14px，图片居中，无边框",
+   "dark": "color-mix(#fff 3%) ≈ #202020",
+   "source": "<figure><div data-cds=\"Card\" data-size=\"sm\" class=\"... rounded-card ... items-center\"><span class=\"cds-card-fill ...\">；计算 card_fill #00000008"
+  },
+  {
+   "name": "figcaption",
+   "light": ".875em(13.125px)，居中，#666，margin-top 7.5px",
+   "dark": "#9b9b9b",
+   "source": ":where(.prose) figcaption{font-size:.875em;color:var(--cds-text-secondary);margin-block-start:calc(var(--_prose-flow) * .5);text-align:center}"
+  },
+  {
+   "name": "task-list",
+   "light": "li.task-list-item 无圆点；checkbox margin-inline -1.375em .5em、下移 .1em、accent-color #257de0；已勾选项：删除线、文字 #666、删除线颜色 #888",
+   "dark": "accent #257de0；删除线颜色 #757575",
+   "source": ":where(.prose) li>input[type=checkbox]:first-child{margin-inline:-1.375em .5em;translate:0 .1em;accent-color:var(--cds-fill-accent)}；checked li 规则"
+  },
+  {
+   "name": "footnotes",
+   "light": ".footnotes 字号 .875em、颜色 #666；sup 字号 .75em、line-height 0；脚注引用为蓝色下划线链接",
+   "dark": "#9b9b9b / 链接 #6aabf1",
+   "source": ":where(.prose) .footnotes{font-size:.875em;color:var(--cds-text-secondary)}；:where(.prose) sup{font-size:.75em;line-height:0}"
+  },
+  {
+   "name": "link",
+   "light": "#1757ac，下划线颜色 #1757ac66 ≈ #a2bcde，underline-offset 3px",
+   "dark": "#6aabf1，下划线 #6aabf166 ≈ #39536f",
+   "source": "计算值；--cds-text-accent #1757ac / #6aabf1"
+  },
+  {
+   "name": "kbd",
+   "light": "mono .8125em；边框 1px #00000014，下边 2px；圆角 8px；底 alpha-1 ≈ #f3f3f3；padding .0625em .375em",
+   "dark": "边框 #ffffff0a，底 ≈ #242424",
+   "source": ":where(.prose) kbd{font-size:.8125em;border:1px solid var(--cds-border);border-bottom-width:2px;border-radius:var(--cds-radius);background:var(--cds-bg-neutral)}"
+  },
+  {
+   "name": "mark / del",
+   "light": "mark：底 color-mix(#fbb315 33%) ≈ #fee6b2，圆角 2px，padding 0 .125em；del：删除线，线色 #888",
+   "dark": "mark ≈ #634b17；del 线色 #757575",
+   "source": ":where(.prose) mark{background:var(--cds-bg-highlight,#fab21954);border-radius:2px;padding-inline:.125em}"
+  },
+  {
+   "name": "details（可映射 Accordion）",
+   "light": "边框 1px #00000014，圆角 8px，padding .5em .875em，上外边距 30px；summary 字重 600",
+   "dark": "边框 #ffffff0a",
+   "source": "注入 <details> 后的计算值（prose 内置规则）"
+  },
+  {
+   "name": "docs-accordion（参考）",
+   "light": "无外框，项与项之间 1px #00000014 分隔线（divide-y）；行高 40px，按钮 padding 9px 12px（左右各外扩 -12px），15px/22px，字重 435，颜色 #191919；hover 底 #0000000d，圆角 8px",
+   "dark": "分隔线 #ffffff0a；hover 底 #ffffff13",
+   "source": "data-cds=Accordion class=\"divide-y\" style=\"--accordion-px:var(--cds-pad-md);--accordion-radius:var(--cds-radius)\""
+  },
+  {
+   "name": "heading-anchor",
+   "light": "紧跟标题文字右侧的 24×24 幽灵按钮，垂直居中（top-1/2），默认 opacity 0，h1–h4 hover 时变为 1；图标 U+E09A（链条）16px，颜色 text-primary；仅 lg 以上显示；没有 # 符号",
+   "dark": "图标 #eeeeee",
+   "source": ":is(h1,h2,h3,h4):hover .docs-heading-link{opacity:1}；<span class=\"relative hidden h-[1em] w-0 align-middle lg:inline-block\"><button ... absolute top-1/2 opacity-0>"
+  },
+  {
+   "name": "steps（Markdown 无法表达）",
+   "light": "序号圆 28px，底 fill-control ≈ #e6e6e6，14px 字重 435，#191919；竖向连接线 1px #00000014；列间距 16px；每步底部留 24px；步骤标题为 h3",
+   "dark": "圆底 #ffffff1a ≈ #303030，连接线 #ffffff0a",
+   "source": "<ol class=\"... list-none p-0\"><li class=\"m-0 flex gap-md p-0\"><span class=\"flex size-7 ... rounded-full bg-fill-control ...\">1</span><span class=\"w-px flex-1 bg-border\">"
+  },
+  {
+   "name": "tabs（Markdown 无法表达）",
+   "light": "pill 样式：每个 tab 高 28px，padding 0 12px，14px 字重 435；选中项 ::before 底 #0000001a ≈ #e5e5e5、圆角 8px；hover 底 #0000000d；tab 栏与面板间距 8px",
+   "dark": "选中底 #ffffff26 ≈ #3b3b3b；hover 底 #ffffff13",
+   "source": "button[data-cds-tab-variant=pill] class: before:rounded data-[active]:before:bg-fill-ghost-selected hover:before:bg-fill-ghost-hover"
+  },
+  {
+   "name": "toc-link",
+   "light": "14px/20px，#666，padding 4px 0 4px 12px，条目间距 8px，嵌套项缩进 12px（ms-3）；hover 变为 #191919；没有 On this page 标题",
+   "dark": "#9b9b9b；hover 变为 #eeeeee",
+   "source": "[data-toc=rail] a{padding-block:var(--spacing);color:var(--cds-text-secondary);padding-inline-start:calc(var(--spacing)*3)}；ul class=\"gap-xs text-body\""
+  },
+  {
+   "name": "toc-active",
+   "light": "文字 #191919，字重 435（font-medium）；最左侧 2px 竖条，颜色 fill-primary #191919，round 1px，用 clip-path 动画滑动；没有底轨线",
+   "dark": "文字 #eeeeee；竖条 #efefef",
+   "source": ":is([data-toc=rail] a)[aria-current]{color:var(--cds-text-primary)}；<div class=\"absolute inset-y-0 start-0 bg-fill-primary ... w-0.5\" style=\"clip-path: inset(... round 1px)\">"
+  },
+  {
+   "name": "toc-container",
+   "light": "宽 224px，sticky top 56px，上下 padding 32px",
+   "dark": "",
+   "source": "<nav class=\"sticky pt-8 pb-8 top-[calc(3.5rem+...)]\" aria-label=\"Table of contents\">"
+  },
+  {
+   "name": "nav-row（文件树行）",
+   "light": "高 28px，padding 0 8px，圆角 8px，14px/20px，颜色 #666，字重 400，gap 8px",
+   "dark": "#9b9b9b",
+   "source": ".docs-nav-row{height:var(--cds-h-control);padding-inline:var(--cds-pad-sm);font-size:var(--cds-font-size-body);color:var(--cds-text-secondary)} + border-radius:var(--cds-radius)"
+  },
+  {
+   "name": "nav-row-hover",
+   "light": "底 #0000000d ≈ #f2f2f2（文字色不变）",
+   "dark": "#ffffff13 ≈ #2a2a2a",
+   "source": "@media (hover:hover){a.docs-nav-row:hover{background-color:var(--cds-fill-ghost-hover)}}"
+  },
+  {
+   "name": "nav-row-selected",
+   "light": "底 #0000001a ≈ #e5e5e5，文字 #191919，字重仍为 400，没有左侧竖条",
+   "dark": "底 #ffffff26 ≈ #3b3b3b，文字 #eeeeee",
+   "source": ".docs-nav-row:is([data-selected],[aria-current]){background-color:var(--cds-fill-ghost-selected);color:var(--cds-text-primary)}"
+  },
+  {
+   "name": "nav-group-label",
+   "light": "与链接行同尺寸（28px），字重 435，颜色 #191919，不可点击，无大写、无小字号",
+   "dark": "#eeeeee",
+   "source": "<div class=\"hit-row hit-row-main docs-nav-row font-medium text-primary\">Context management</div>"
+  },
+  {
+   "name": "nav-container",
+   "light": "aside 宽 264px（xl:w-66，lg 下 224px）；右边框 1px #00000014；底色同页面；内层左右各 8px；分组间距 16px，行间距 4px；顶部是 Search（⌘K）按钮，下方一条 border-t 分隔线",
+   "dark": "右边框 #ffffff0a ≈ #222222",
+   "source": "aside.lg:flex.w-56.xl:w-66.fixed 计算 border-right 1px；div.flex.flex-col.gap-md.px-sm > div.flex.flex-col.hit-gap-y-1(row-gap 4px)"
+  }
+ ],
+ "evidence": [
+  ":where(.prose) table{width:var(--_prose-noscope) 100%;border-collapse:var(--_prose-noscope) separate;border-spacing:var(--_prose-noscope) 0;border:var(--_prose-noscope) var(--_prose-table-line,1px) solid var(--cds-border,currentColor)}",
+  ":where(.prose) table{border-radius:var(--_prose-noscope) var(--_prose-table-corner,var(--cds-radius,.375rem));text-align:var(--_prose-noscope) start;font:var(--_prose-noscope) inherit}",
+  ":where(.prose) th,:where(.prose) td{padding:var(--_prose-noscope) var(--_prose-cell-block,.4375em) var(--_prose-cell-inline,.75em);vertical-align:var(--_prose-noscope) top}",
+  ":where(.prose) th{background:var(--_prose-noscope) var(--_prose-cell-fill,var(--cds-alpha-1,currentColor))}",
+  ":where(.prose) td:where(tbody>tr:not(:first-child)>td),:where(.prose) th:where(tbody>tr:not(:first-child)>th){border-block-start:var(--_prose-noscope) 1px solid var(--cds-border,currentColor)}",
+  ":where(.prose) .prose-scroll{overflow-x:var(--_prose-noscope) auto}  /* flat 表格开关 --_prose-flat 只在 .prose[data-prose-tables=flat] 上定义，文档页未启用 */",
+  "<div class=\"prose-scroll relative print:overflow-visible\"><table><thead><tr><th>Request</th>...",
+  "<aside data-cds=\"Aside\" data-prose-box=\"\" data-icon-layout=\"first-line\" role=\"note\" class=\"flex items-start gap-xs rounded-card px-lg py-md font-sans text-body font-normal break-words ground-over bg-surface-1 layers-1-[color:var(--cds-banner-neutral-tint)] ground-fill-banner-neutral text-primary shadow-[inset_0_0_0_var(--cds-ring-inner)_var(--cds-banner-neutral-ring,var(--cds-ring-color)),0_0_0_var(--cds-ring-outer)_var(--cds-banner-neutral-ring,var(--cds-ring-color))] [--cds-prose-code-color:initial] [--cds-prose-marker-color:var(--cds-text-secondary)] ...\"><span class=\"flex min-h-[1lh] shrink-0 items-center\"><span data-cds=\"Icon\" style=\"font-size:calc(1.25rem * var(--cds-rem-scale, 1));font-weight:433.3\" aria-hidden=\"true\">&#xE0B3;</span></span><div class=\"min-w-0 flex-1 ground-next\"><p>...",
+  "<aside data-cds=\"Aside\" ... class=\"... rounded-card px-lg py-md ... ground-over bg-page ground-from-page ground-fill-warning layers-1-warning text-warning shadow-[inset_0_0_0_var(--cds-flat-edge,0)_var(--cds-border-warning)] [--cds-prose-code-color:currentColor] [--cds-prose-marker-color:currentColor] [--cds-text-link-color:var(--cds-text-warning)] ...\">（computer-use-tool 页，图标 U+E109）",
+  "Markdown 源 prompt-caching.md: 284:<Note> ... 805:<Tip>；渲染结果：Note→U+E0B3，Tip→U+E097，均为 ground-fill-banner-neutral",
+  "--cds-banner-neutral-ring:transparent ; --cds-banner-neutral-tint:var(--cds-bg-neutral) ; .layers-1-warning{background-image:linear-gradient(in srgb, var(--cds-bg-warning) 0 0)} ; .rounded-card{border-radius:calc(var(--cds-radius) + calc(.25rem * var(--cds-rem-scale,1)))}",
+  "CSS 中同时存在 .shadow-\\[inset_0_0_0_var\\(--cds-flat-edge\\,0\\)_var\\(--cds-border-accent|danger|success|warning\\)\\] 与 [--cds-text-link-color:var(--cds-text-accent|danger|success|warning)]，说明 Aside 有 accent/danger/success/warning 变体",
+  ":where(.prose) blockquote{border-inline-start:var(--_prose-noscope) 4px solid var(--cds-border-line-muted,var(--cds-border,currentColor))} ; :where(.prose) blockquote{margin-inline:var(--_prose-noscope) .5em 0;color:var(--_prose-noscope) var(--cds-text-secondary,currentColor);padding-inline-start:var(--_prose-noscope) 1em}",
+  ":where(.prose) hr{border:var(--_prose-noscope) 0;border-block-start:var(--_prose-noscope) max(var(--cds-toolbar-line,0px), .5px) solid var(--cds-border-line-muted,var(--cds-border,currentColor))} ; :where(.prose) hr{margin-block:var(--_prose-noscope) calc(var(--_prose-flow) * var(--_prose-x-break)) 0;margin-inline:var(--_prose-noscope) .375em}",
+  ":where(.prose) img:not(:where(.katex *)),...{max-width:var(--_prose-noscope) 100%;height:var(--_prose-noscope) auto} ; :where(.prose) figcaption{font-size:var(--_prose-noscope) .875em;color:var(--_prose-noscope) var(--cds-text-secondary,currentColor);margin-block-start:var(--_prose-noscope) calc(var(--_prose-flow) * .5)} ; :where(.prose) figcaption{text-align:var(--_prose-noscope) center}",
+  ":where(.prose) li.task-list-item{list-style-type:var(--_prose-noscope) none;padding-inline-start:var(--_prose-noscope) 0} ; :where(.prose) li>input[type=checkbox]:first-child{margin-inline:var(--_prose-noscope) -1.375em .5em;translate:var(--_prose-noscope) 0 .1em;accent-color:var(--_prose-noscope) var(--cds-fill-accent,currentColor);pointer-events:var(--_prose-noscope) none}",
+  ":where(.prose) .footnotes{font-size:var(--_prose-noscope) .875em;color:var(--_prose-noscope) var(--cds-text-secondary,currentColor)} ; :where(.prose) sup,:where(.prose) sub{font-size:var(--_prose-noscope) .75em;line-height:var(--_prose-noscope) 0}",
+  ":where(.prose) kbd{border-bottom-width:var(--_prose-noscope) 2px;border-radius:var(--_prose-noscope) var(--cds-radius,.25rem);background:var(--_prose-noscope) var(--cds-bg-neutral,currentColor)} ; :where(.prose) mark{background:var(--_prose-noscope) var(--cds-bg-highlight,#fab21954);color:var(--_prose-noscope) inherit;border-radius:var(--_prose-noscope) 2px;padding-inline:var(--_prose-noscope) .125em}",
+  "@media (hover:hover){:is(h1,h2,h3,h4):hover .docs-heading-link{opacity:1}}（0yuzads_mjbiw.css）；hydrate 后 <h2 id=\"...\">文字<span class=\"relative hidden h-[1em] w-0 align-middle lg:inline-block\"><button data-cds=\"Button\" data-cds-icon-only data-cds-ghost data-size=\"xs\" class=\"... h-control w-control absolute top-1/2 opacity-0 ...\">（图标 U+E09A）",
+  "[data-toc=rail] a,[data-toc=quietRail] a{padding-block:var(--spacing,.25rem);color:var(--cds-text-secondary);padding-inline-start:calc(var(--spacing,.25rem) * 3)} ; :is([data-toc=rail] a,[data-toc=quietRail] a)[aria-current]{color:var(--cds-text-primary)}",
+  "<ul role=\"list\" data-toc=\"rail\" class=\"relative flex flex-col overflow-hidden gap-xs text-body\"><div class=\"absolute inset-y-0 start-0 bg-fill-primary transition-[clip-path] duration-400 ... w-0.5\" style=\"clip-path: inset(0px 0px calc(100% - 28px) round 1px);\"></div><li><a href=\"#how-prompt-caching-works\" aria-current=\"location\" class=\"font-medium\">...</a></li>...<li class=\"ms-3\">",
+  ".docs-nav-row{height:var(--cds-h-control);align-items:center;gap:var(--cds-gap-xs);min-width:0;padding-inline:var(--cds-pad-sm);font-size:var(--cds-font-size-body);line-height:var(--tw-leading,var(--cds-leading-body));color:var(--cds-text-secondary);display:flex} ; .docs-nav-row,.docs-nav-link{border-radius:var(--cds-radius)}",
+  "@media (hover:hover){:is(a.docs-nav-row,button.docs-nav-row,a>.docs-nav-row):hover{background-color:var(--cds-fill-ghost-hover)}} ; .docs-nav-row:is([data-selected],[aria-current]),.docs-nav-row:is([data-selected],[aria-current]):hover{background-color:var(--cds-fill-ghost-selected);color:var(--cds-text-primary)}",
+  "<div class=\"flex flex-col hit-gap-y-1\"><div class=\"hit-row hit-row-main docs-nav-row font-medium text-primary\">Context management</div><a class=\"hit-row hit-row-main docs-nav-row\" data-selected=\"true\" data-testid=\"docs-sidebar-page-link\" href=\"/docs/en/build-with-claude/prompt-caching\">",
+  "<ol class=\"clear-end list-none p-0 [:is(h2,h3,h4)+&amp;]:mt-pad-xl\" role=\"list\"><li class=\"m-0 flex gap-md p-0\"><div class=\"flex flex-col items-center\" aria-hidden=\"true\"><span class=\"flex size-7 shrink-0 items-center justify-center rounded-full bg-fill-control font-sans text-body font-medium text-primary\">1</span><span class=\"w-px flex-1 bg-border print:hidden\"></span></div><div class=\"min-w-0 flex-1 pb-xl\"><h3 class=\"mt-0 flex min-h-7 items-center\">",
+  "静态 token（亮）：--cds-border:#00000014 ; --cds-text-primary:#000000e6;--cds-text-secondary:#0009;--cds-text-muted:#0007 ; --cds-fill-ghost-hover:#0000000d;--cds-fill-ghost-hover--mix:#000 5%;--cds-fill-ghost-selected:#0000001a",
+  "静态 token（暗）：--cds-border:#ffffff0a ; --cds-text-primary:#ffffffed;--cds-text-secondary:#ffffff91;--cds-text-muted:#fff6 ; --cds-fill-ghost-hover:#ffffff13 ; --cds-fill-ghost-selected:#ffffff26",
+  "@font-face{font-family:Anthropicons-Variable;src:url(../media/anthropicons-variable.39-3jredenkcx.woff2)format(\"woff2-variations\");font-weight:400 700;font-display:block}（12ggbe_6_8u7k.css）",
+  "方法说明：最终值来自 headless Chromium（playwright chromium_headless_shell-1255，视口 1440×900）加载线上页面后的 getComputedStyle；暗色通过 Emulation.setEmulatedMedia prefers-color-scheme:dark 获得（html data-mode=system）；blockquote/任务列表/脚注/figure/kbd/mark/details 是临时注入到 .docs-prose 中测得的（只改浏览器内存中的 DOM，没有写任何文件）"
+ ],
+ "open_questions": [
+  "文档站只观察到 Note（中性灰底+便签图标）、Tip（中性灰底+灯泡）、Warning（暖黄底+三角）三种用法。IMPORTANT→accent、CAUTION→danger 只是根据 CSS 中存在的 Aside 变体类推测的，没有在页面上见到实际使用；<Info>/<Check> 在文档站怎么渲染也未验证。",
+  "文档站 callout 没有标题行，Typora 的 GitHub alert 默认会渲染 Note/Tip 等标题。需要决定是隐藏标题、只留图标贴近原站，还是保留标题。",
+  "图标来自专有字体 Anthropicons-Variable（woff2），主题里大概率不能直接引用。需要用自绘或开源的 SVG 替代：便签（右下折角）、灯泡、警告三角、链条。字形是用光栅化 ASCII 识别的，只能确定形状，具体图标名未知。",
+  "hr 原站是 0.5px 发丝线（max(.5px, toolbar-line)），Retina 下会更细。Typora 用 .5px 还是 1px 需要定夺。",
+  "内容 Tabs 未选中项的计算颜色也是 text-primary（#191919）。类名里有 text-muted，但被变量覆盖了；如果后续要做类似样式，建议再核对 hover 和未选中态。",
+  "Card(sm)/Frame 计算圆角是 11px，Aside 是 12px（都用 rounded-card），差异来源没有深究。",
+  "anthropicSans/anthropicSerif/anthropicMono 都是专有字体；字体替换方案和代码块样式不在本维度范围内，需要其他维度给出。",
+  "原站正文宽 832px（article max-w-4xl 减去 32px 内边距），TOC 宽 224px，左侧栏 264px，供版心宽度参考；Typora 的侧栏只有一栏（文件树/大纲二选一），左右导航的装饰需要合并到同一侧栏。"
+ ]
+}

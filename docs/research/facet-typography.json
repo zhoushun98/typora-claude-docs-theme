@@ -1,0 +1,313 @@
+{
+ "key": "typography",
+ "summary": "文档页正文容器为 <div data-cds=\"Prose\" data-prose-font=\"sans\" data-prose-heading-font=\"serif\" data-prose-spacing=\"lg\" class=\"prose … docs-prose\">。命中两个分支：正文用 sans（anthropicSans），h1–h6 全部用 serif（anthropicSerif，h1–h3 的 display 字体也指向 serif）；首页 Prose 没有 heading-font 属性，所以首页标题走 sans/Display。字号 15px，行高 21px（中日韩为 22px），字重 400，字间距 normal。段落间距 15px：因为 --_prose-flow 用 @property 注册为 <length>，1em 在 .prose 上就固定为 15px，标题外边距是 15px 的倍数（h1 45 / h2 37.5 / h3 30 / h4–h6 25 px，标题后 10px）。docs-prose 把正文设成 secondary 色（#0009，叠白底约 #666），标题设成 primary（#000000e6，约 #191919）。strong 的 font-weight 是 600，但 wght 轴实际是 500。暗色模式把 wght 调细：正文 360、标题 480、粗体 460。正文列最宽 832px（896px 容器减去左右各 32px 内边距）。",
+ "tokens": [
+  {
+   "name": "prose-branch（分支判定）",
+   "light": "正文 sans + 标题 serif；触发条件：Prose 容器上 data-prose-font=\"sans\"（无 sans 专属规则，用 .prose 默认值 --_prose-font-body:var(--_prose-face-sans)）且 data-prose-heading-font=\"serif\"（.prose[data-prose-heading-font=serif] 把 heading 和 heading-display 都指向 --_prose-face-serif）",
+   "dark": "同左",
+   "source": "page-content.html 中的 div[data-cds=Prose]；.prose / .prose[data-prose-heading-font=serif]"
+  },
+  {
+   "name": "body-font-family",
+   "light": "\"anthropicSans\", anthropicSansRomanFallback, \"anthropicSansRomanFallback Fallback\", system-ui, Segoe UI, Roboto, Helvetica, Arial, Hiragino Sans, PingFang TC, PingFang SC, Apple SD Gothic Neo, (Kohinoor/Noto 印度、泰、埃塞俄比亚等文种回退…), sans-serif, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans\", \"Apple SD Gothic Neo\", sans-serif",
+   "dark": "",
+   "source": ".prose font-family:var(--_prose-font-body) → --_prose-face-sans:var(--cds-font-sans,inherit) → .cds-root --cds-font-sans:var(--font-anthropic-sans,var(--cds-font-system)), var(--cds-font-system) → html.FrpeUG_variable --font-anthropic-sans"
+  },
+  {
+   "name": "heading-font-family（h1–h6）",
+   "light": "\"anthropicSerif\", \"anthropicSerif Fallback\", Georgia, Arial Hebrew, Noto Sans Hebrew, Times New Roman, Times, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans CJK JP, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, (印度等文种回退…), serif, ui-serif, Georgia, \"Times New Roman\", serif",
+   "dark": "",
+   "source": "h1–h6 font-family:var(--_prose-font-heading)；h1–h3 用 var(--_prose-font-heading-display)，两者都等于 --_prose-face-serif:var(--cds-font-voice,…) → .cds-root --cds-font-voice:var(--font-anthropic-serif,ui-serif), ui-serif, Georgia, \"Times New Roman\", serif → .Iptpla_variable"
+  },
+  {
+   "name": "mono-font-family（inline code / pre / kbd）",
+   "light": "\"anthropicMono\", \"anthropicMono Fallback\", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace, \"SF Mono\", ui-monospace, Menlo, Consolas, monospace",
+   "dark": "",
+   "source": ".cds-root --cds-font-mono:var(--cds-font-mono-override,) var(--font-anthropic-mono,\"SF Mono\"), \"SF Mono\", ui-monospace, Menlo, Consolas, monospace；.LaA-xG_variable --font-anthropic-mono"
+  },
+  {
+   "name": "display-font-family（文档正文未使用）",
+   "light": "\"anthropicSansDisplay\", 后接 --cds-font-sans 整串",
+   "dark": "",
+   "source": ".cds-root --cds-font-sans-display:var(--font-anthropic-sans-display,var(--cds-font-sans)), var(--cds-font-sans)；只在 heading-font=sans 时用于 h1–h3（首页 Prose 属于这种情况）"
+  },
+  {
+   "name": "font-feature-settings（@font-face 描述符）",
+   "light": "anthropicSans 正体：\"dlig\" 0, \"pnum\" 1；anthropicSans 斜体：\"dlig\" 0；anthropicSansDisplay 正体：\"dlig\" 0, \"ss01\" 1, \"ss02\" 1；Display 斜体：\"dlig\" 0；anthropicSerif 正体/斜体：dlig 0（原文没有引号）；anthropicMono：无",
+   "dark": "",
+   "source": "3xgxqk93k3ccw.css @font-face"
+  },
+  {
+   "name": "mono-ligatures",
+   "light": "font-variant-ligatures:none; font-feature-settings:\"calt\" 0, \"liga\" 0",
+   "dark": "",
+   "source": "0yuzads_mjbiw.css .font-mono,[class*=font-mono],code,pre,kbd,samp"
+  },
+  {
+   "name": "font-files（woff2，wght 范围 300–800）",
+   "light": "Sans 正体 AnthropicInterface_Variable.p.3ekoa4bk15g_7.woff2；Sans 斜体 AnthropicSans_Italic_Variable.42x6t4exnaymg.woff2；RomanFallback AnthropicSans_Roman_Variable-s.1xbi9ae2qm606.woff2；Display AnthropicSansMicro_Display_Variable.3synzsrmpq6cz.woff2；Serif 正体 AnthropicSerif_Roman_Variable-s.p.1_d8rpzr0vc2p.woff2；Serif 斜体 AnthropicSerif_Italic_Variable.30dzoafr8vuje.woff2；Mono AnthropicMono_Roman_Web-s.1it2pwgutr6qb.woff2 / AnthropicMono_Italic_Web-s.08720h73zn67y.woff2",
+   "dark": "",
+   "source": "@font-face src:url(../media/…)；CSS 位于 /_next/static/immutable/chunks/，推测字体绝对路径为 /_next/static/immutable/media/<文件名>"
+  },
+  {
+   "name": "root-font-size / rem 基准",
+   "light": "16px（html style font-size:100%；--cds-rem-scale 全文件未定义，按 1 计）",
+   "dark": "",
+   "source": "<html style=\"…;font-size:100%\">；calc(x * var(--cds-rem-scale,1))"
+  },
+  {
+   "name": "body-font-size",
+   "light": "15px（.9375rem）",
+   "dark": "15px",
+   "source": ".prose font-size:var(--_prose-size) → var(--cds-font-size-prose,1rem) → .cds-root --cds-font-size-prose:.9375rem（祖先链没有 data-size）"
+  },
+  {
+   "name": "body-line-height",
+   "light": "21px（1.3125rem，约 1.4 倍）；:lang(zh/ja/ko) 时为 22px（1.375rem）",
+   "dark": "同左",
+   "source": ".prose line-height:var(--_prose-leading) → var(--cds-leading-prose,1.5) → .cds-root --cds-leading-prose:1.3125rem；.cds-root:lang(zh) --cds-leading-prose:1.375rem"
+  },
+  {
+   "name": "body-font-weight",
+   "light": "400；font-variation-settings:\"GRAD\" 0（不覆盖 wght，即 wght 400）",
+   "dark": "font-weight 400 + font-variation-settings:\"wght\" 360, \"GRAD\" 0",
+   "source": ".prose font-weight:var(--cds-font-weight-body,…)=400；--cds-font-axis-wght:var(--cds-font-axis-wght-body,…)：亮色为 initial，落到空的 regular；暗色为 var(--cds-font-wght-body), → \"wght\" 360,"
+  },
+  {
+   "name": "letter-spacing（正文/标题）",
+   "light": "normal（prose 和标题规则都没有设置 letter-spacing）",
+   "dark": "normal",
+   "source": "在 2cd114lk 中检索 letter-spacing：prose 范围只有 code 伪元素上的 letter-spacing:0"
+  },
+  {
+   "name": "body-text-color",
+   "light": "#0009（rgba(0,0,0,.6)），叠白底约 #666666",
+   "dark": "#ffffff91（rgba(255,255,255,.569)），叠 #191919 约 #9c9c9c",
+   "source": ".docs-prose{color:var(--cds-text-secondary)} → .cds-root:not([data-cds-theme]…) --cds-text-secondary:#0009 / 暗色 #ffffff91"
+  },
+  {
+   "name": "heading-text-color（h1–h5）",
+   "light": "#000000e6（rgba(0,0,0,.9)），约 #191919",
+   "dark": "#ffffffed，约 #efefef",
+   "source": ".docs-prose :is(h1,h2,h3,h4,h5,strong,b,th,dt){color:var(--cds-text-primary)}；--cds-text-primary:#000000e6 / #ffffffed"
+  },
+  {
+   "name": "h6-color",
+   "light": "与正文同为 secondary：#0009，约 #666666",
+   "dark": "#ffffff91，约 #9c9c9c",
+   "source": "docs-prose 的 primary 规则不含 h6；prose h6{color:var(--cds-text-secondary)}"
+  },
+  {
+   "name": "page-background",
+   "light": "#ffffff",
+   "dark": "#191919",
+   "source": "main.bg-surface-1；未主题化 --cds-surface-1:var(--cds-gray-0)=#fff / 暗色 #191919"
+  },
+  {
+   "name": "heading-font-weight（h1–h6，serif）",
+   "light": "520（不覆盖 wght，即 wght 520）",
+   "dark": "font-weight 520 + font-variation-settings:\"wght\" 480, \"GRAD\" 0",
+   "source": "--_prose-heading-weight:var(--cds-prose-weight-heading-serif,520)，.cds-root 上为 520（Windows 为 580）；暗色 --cds-prose-axis-wght-heading-serif:\"wght\" 480,；--_prose-held 依赖仅 Linux 定义的 --cds-reply-weight-floor，在 macOS 上无效，回退为空"
+  },
+  {
+   "name": "h1",
+   "light": "26.25px（1.75em）/ line-height 1.25（32.81px）/ margin-top 45px（作为 header 内首子元素时为 0）/ margin-bottom 0",
+   "dark": "同左",
+   "source": "--_prose-h1-size:1.75em；--_prose-h1-leading:1.25；--_prose-h1-space:3 × --_prose-flow 15px"
+  },
+  {
+   "name": "h2",
+   "light": "20.625px（1.375em）/ 1.25（25.78px）/ margin-top 37.5px / margin-bottom 0",
+   "dark": "同左",
+   "source": "--_prose-h2-size:1.375em；--_prose-h2-leading:1.25；--_prose-h2-space:2.5"
+  },
+  {
+   "name": "h3",
+   "light": "16.875px（1.125em）/ 1.3（21.94px）/ margin-top 30px / margin-bottom 0",
+   "dark": "同左",
+   "source": "--_prose-h3-size:1.125em；--_prose-h3-leading:1.3；--_prose-h3-space:2"
+  },
+  {
+   "name": "h4",
+   "light": "15px（1em）/ 1.3（19.5px）/ margin-top 25px / margin-bottom 0",
+   "dark": "同左",
+   "source": "--_prose-h4-size:1em；--_prose-h4-leading:1.3；--_prose-h4-space:1.667"
+  },
+  {
+   "name": "h5",
+   "light": "13.125px（.875em）/ 1.3 / margin-top 25px / margin-bottom 0",
+   "dark": "同左",
+   "source": "--_prose-h5-size:.875em；--_prose-h5-space:1.667"
+  },
+  {
+   "name": "h6",
+   "light": "13.125px（.875em）/ 1.3 / margin-top 25px / margin-bottom 0 / secondary 色",
+   "dark": "同左",
+   "source": "--_prose-h6-size:.875em；--_prose-h6-space:1.667"
+  },
+  {
+   "name": "heading 后续元素的上间距",
+   "light": "10px（15 × .667）",
+   "dark": "同左",
+   "source": ":is(h1…h6)+p/ul/ol/pre/table/… {margin-block-start:calc(var(--_prose-flow) * var(--_prose-x-after-heading))}，--_prose-x-after-heading:.667"
+  },
+  {
+   "name": "paragraph-spacing（flow）",
+   "light": "块元素 margin-top 15px、margin-bottom 0（首子元素为 0）；flow 在 .prose 上算死为 15px 后继承",
+   "dark": "同左",
+   "source": ".prose[data-prose-spacing=lg]{--_prose-flow:1em}；@property --_prose-flow{syntax:\"<length>\";inherits:true}；p,ul,ol,dl,blockquote,pre,table,figure,details{margin-block-start:var(--_prose-flow);margin-block-end:0}"
+  },
+  {
+   "name": "列表/表格/hr 之后的间距",
+   "light": "30px（15 × 2）；之后若是标题，取 max(2, h-space) × 15",
+   "dark": "同左",
+   "source": ":is(ul,ol,dl)+X / :is(table,.prose-scroll)+X / hr+X → calc(var(--_prose-flow) * var(--_prose-x-break | --_prose-x-after-table))，两者都是 2"
+  },
+  {
+   "name": "ul/ol 缩进",
+   "light": "padding-left 2em = 30px；li padding-left .5em = 7.5px",
+   "dark": "同左",
+   "source": "ul,ol{padding-inline-start:2em}；li{padding-inline-start:.5em}"
+  },
+  {
+   "name": "li 间距",
+   "light": "li margin-top 5px（15 × .333）；li>p、li>ul/ol/pre/table 等 margin-top 5px；li 首子元素为 0（但 li 内首个 ul/ol/pre 等保留 5px）",
+   "dark": "同左",
+   "source": "li{margin-block-start:calc(var(--_prose-flow) * var(--_prose-x-li-child));margin-block-end:0}，--_prose-x-li-child:.333"
+  },
+  {
+   "name": "list-marker",
+   "light": "ul：disc → circle → square；ol：decimal → lower-alpha → lower-roman；marker 颜色等于正文颜色（约 #666666）",
+   "dark": "marker 颜色等于正文颜色（约 #9c9c9c）",
+   "source": "ul{list-style-type:disc}；ul>li>ul{circle}；ul>li>ul>li>ul{square}；ol>li>ol{lower-alpha}；ol>li>ol>li>ol{lower-roman}；li::marker{color:var(--cds-prose-marker-color,var(--cds-text-secondary,…))}，容器上 [&_li::marker]:[--cds-text-secondary:currentColor]"
+  },
+  {
+   "name": "task-list",
+   "light": "li.task-list-item：list-style none，padding-left 0；checkbox margin-inline:-1.375em .5em，translate:0 .1em",
+   "dark": "",
+   "source": "li.task-list-item / li>input[type=checkbox]:first-child"
+  },
+  {
+   "name": "blockquote",
+   "light": "border-left 4px solid rgba(0,0,0,.1)（约 #e6e6e6）；margin-left .5em（7.5px），右侧 0；padding-left 1em（15px）；文字为 secondary 色；内部块间距 11.25px（flow-base .75em）；内部标题间距统一按 h4 的 1.667",
+   "dark": "border-left 4px solid rgba(255,255,255,.1)（约 #303030）",
+   "source": "blockquote{border-inline-start:4px solid var(--cds-border-line-muted,…);margin-inline:.5em 0;padding-inline-start:1em;color:var(--cds-text-secondary)}；--cds-border-line-muted:color-mix(in srgb, var(--cds-wash-ink) 10%, transparent)；wash-ink 亮色 #000、暗色 #fff"
+  },
+  {
+   "name": "hr",
+   "light": "border:0；border-top 1px solid rgba(0,0,0,.1)（约 #e6e6e6）；margin 30px 5.625px 0（上 30、左右 .375em、下 0），下一个元素上间距 30px",
+   "dark": "border-top 1px solid rgba(255,255,255,.1)（约 #303030）",
+   "source": "hr{border:0;border-block-start:max(var(--cds-toolbar-line,0px), .5px) solid var(--cds-border-line-muted,…)}；--cds-toolbar-line:1px；hr{margin-block:calc(var(--_prose-flow) * var(--_prose-x-break)) 0;margin-inline:.375em}"
+  },
+  {
+   "name": "img",
+   "light": "max-width:100%；height:auto；display:block；vertical-align:middle；figure>img margin 0；figcaption .875em、secondary 色、居中、margin-top 7.5px",
+   "dark": "",
+   "source": "prose img:not(.katex *){max-width:100%;height:auto}；preflight img{display:block;vertical-align:middle}；figcaption{font-size:.875em;margin-block-start:calc(var(--_prose-flow) * .5);text-align:center}"
+  },
+  {
+   "name": "em / i",
+   "light": "font-style:italic（Sans 有独立斜体文件，不是合成斜体）",
+   "dark": "",
+   "source": "em,i{font-style:italic}"
+  },
+  {
+   "name": "strong / b",
+   "light": "font-weight 600，但 font-variation-settings:\"wght\" 500, \"GRAD\" 0（实际渲染为 wght 500）；颜色 color-mix(oklab, secondary 50%, primary)，约 rgba(0,0,0,.75)，即 #404040",
+   "dark": "font-weight 600 + \"wght\" 500, \"wght\" 460, \"GRAD\" 0（后一个生效，为 460）；约 rgba(255,255,255,.75)，即 #c5c5c5",
+   "source": "strong{font-weight:var(--cds-font-weight-bold,600)}；--_prose-bold-held:var(--cds-prose-quiet) \"wght\" var(--cds-font-weight-semibold,580), var(--cds-font-axis-wght-semibold,)；docs-prose 对 strong 设 --cds-font-weight-semibold:var(--cds-font-weight-medium)=500；颜色规则 color-mix(in oklab, currentColor, var(--cds-text-primary))"
+  },
+  {
+   "name": "link-color",
+   "light": "#1757ac",
+   "dark": "#6aabf1",
+   "source": "a{color:var(--cds-text-link-color,var(--cds-text-accent))}；--cds-text-accent:var(--cds-role-accent-600) → --cds-blue-600 #1757ac；暗色 role-accent-300 → --cds-blue-300 #6aabf1（--cds-text-link-color 全局未定义）"
+  },
+  {
+   "name": "link-underline",
+   "light": "underline；text-underline-offset 3px；thickness 未设置（auto，由字体决定）；颜色为链接色的 40%，叠白底约 #a2bcde；hover/focus 时为 100% currentColor；border-radius 2px；transition color, text-decoration-color, box-shadow 60ms cubic-bezier(.165,.84,.44,1)",
+   "dark": "40% 的 #6aabf1，叠 #191919 约 #39536f；hover 为 #6aabf1",
+   "source": "a{text-decoration-line:underline;text-underline-offset:3px;text-decoration-color:var(--_text-link-line,currentColor)}；--_text-link-line:color-mix(in srgb, currentColor 40%, color-mix(in srgb, var(--cds-text-link-color,transparent) 41.67%, transparent))；:hover → currentColor"
+  },
+  {
+   "name": "inline-code（附带）",
+   "light": "mono 字体，.9em（13.5px），line-height 1，padding 1px 4px，radius 4px，背景 #0000000d（约 #f2f2f2），颜色同 strong（约 #404040），white-space:pre-wrap",
+   "dark": "背景 #ffffff13（约 #2a2a2a），颜色约 #c5c5c5",
+   "source": "code:not(pre code){font-family:var(--cds-font-mono…);font-size:.9em;line-height:1;background:var(--cds-fill-ghost-hover);border-radius:4px;padding:1px 4px}；未主题化 --cds-fill-ghost-hover:#0000000d / 暗色 #ffffff13"
+  },
+  {
+   "name": "lead（h1 下方导语）",
+   "light": "16.875px（1.125em）/ line-height 1.5（25.3px）/ secondary 色 / margin-top 12px（mt-sm）；整个 header margin-bottom 28px（mb-lg）",
+   "dark": "secondary 色约 #9c9c9c",
+   "source": "div[data-cds=ProseLead].prose-lead.mt-sm；.prose-lead{font-size:1.125em;line-height:1.5;color:var(--cds-text-secondary)}；--cds-gap-sm:.75rem；--cds-gap-lg:1.75rem"
+  },
+  {
+   "name": "content-max-width（正文列）",
+   "light": "视口 ≥1024px：article max-width 896px（56rem），padding 32px，正文列最宽 832px；视口 <1024px：max-width 1024px（64rem），左右 padding 24px、上下 32px，正文列最宽 976px",
+   "dark": "同左",
+   "source": "article#content-container.mx-auto.max-w-5xl.px-6.py-8.lg:max-w-4xl.lg:p-8；--container-5xl:64rem；--container-4xl:56rem；--spacing:.25rem"
+  },
+  {
+   "name": "page-layout（左右留白）",
+   "light": "左侧固定导航 224px（lg ≥1024）/ 264px（xl ≥1280）；右侧目录列 13rem=208px（lg）/ 14rem=224px（xl）/ 18rem=288px（≥1470px）；页面框架 max-width 1536px，lg 起右内边距 16px；article 在剩余列内 mx-auto 居中",
+   "dark": "同左",
+   "source": "lg:ps-56 xl:ps-66；lg:grid-cols-[minmax(0,1fr)_13rem] xl:…_14rem min-[91.875rem]:…_18rem；max-w-screen-2xl(--breakpoint-2xl:96rem)；lg:pe-4"
+  },
+  {
+   "name": "variable-font wght token（--cds-font-wght-*）",
+   "light": "已定义但亮色下不生效：body \"wght\" 360、control 395、header 480、badge 480；regular/medium/semibold/bold 为 normal；--cds-font-axis-wght-*：regular/medium/semibold/bold 为空，body/control/header/badge 为 initial",
+   "dark": "regular \"wght\" 360、medium 460、semibold 540、bold 560；--cds-font-axis-wght-X:var(--cds-font-wght-X), 全部接通；serif 标题轴 \"wght\" 480",
+   "source": ".cds-root token 表；@media screen [data-mode=dark] .cds-root / prefers-color-scheme:dark + .cds-root:not([data-mode])"
+  },
+  {
+   "name": "font-weight token（数值）",
+   "light": "regular 400 / body 400 / control 435 / medium 500 / badge 500 / header 520 / prose-heading-serif 520 / semibold 580 / bold 600",
+   "dark": "同左（暗色只改 wght 轴）",
+   "source": ".cds-root{--cds-font-weight-*}"
+  },
+  {
+   "name": "rendering 杂项",
+   "light": "-webkit-font-smoothing:antialiased；-moz-osx-font-smoothing:grayscale；body font-optical-sizing:auto；.prose overflow-wrap:break-word；prose 内 text-wrap-style:auto；GRAD 轴恒为 0（--cds-font-grad 未定义）；--font-opsz-axis 未定义（为空）",
+   "dark": "",
+   "source": "html.antialiased；0yuzads body{font-optical-sizing:auto}；.prose{overflow-wrap:break-word}；.prose{--cds-text-wrap-style:auto}"
+  }
+ ],
+ "evidence": [
+  "<div data-cds=\"Prose\" data-prose-font=\"sans\" data-prose-heading-font=\"serif\" data-prose-spacing=\"lg\" class=\"prose [&amp;_li::marker]:[--cds-text-secondary:currentColor] docs-prose\">（page-content.html；首页为 data-prose-font=\"sans\" data-size=\"sm\"，没有 heading-font）",
+  "<article id=\"content-container\" class=\"mx-auto w-full min-w-0 max-w-5xl px-6 py-8 lg:max-w-4xl lg:p-8 print:max-w-none print:pb-0 [--docs-gutter:calc(var(--spacing)*6)] lg:[--docs-gutter:calc(var(--spacing)*8)] lg:[--docs-gutter-end:0px]\">",
+  "<html … class=\"h-screen antialiased bg-page … FrpeUG_variable e7TD-G_variable LaA-xG_variable Iptpla_variable cds-root text-primary\" lang=\"en-US\" data-theme=\"claude\" … style=\"--cds-page-bg:var(--cds-surface-1);font-size:100%\" data-font=\"anthropic\">（页面没有任何 data-cds-theme 属性，因此走 .cds-root:not(:is([data-cds-theme],…)) 未主题化分支）",
+  "@layer components{.prose{--_prose-size:var(--cds-font-size-prose,1rem);--_prose-leading:var(--cds-leading-prose,1.5);--_prose-flow-base:.75em;--_prose-flow:var(--_prose-flow-base);--_prose-x-after-heading:.667;--_prose-x-break:2;--_prose-x-after-table:2;--_prose-x-li-child:.333;--_prose-x-after-lead:2.5;--_prose-h1-size:1.75em;--_prose-h2-size:1.375em;--_prose-h3-size:1.125em;--_prose-h4-size:1em;--_prose-h5-size:.875em;--_prose-h6-size:.875em;--_prose-h1-leading:1.25;--_prose-h2-leading:1.25;--_prose-h3-leading:1.3;…--_prose-h1-space:3;--_prose-h2-space:2.5;--_prose-h3-space:2;--_prose-h4-space:1.667;…--_prose-face-sans:var(--cds-font-sans,inherit);--_prose-face-sans-display:var(--cds-font-sans-display,var(--_prose-face-sans));--_prose-face-serif:var(--cds-font-voice,ui-serif, Georgia, \"Times New Roman\", serif);--_prose-font-body:var(--_prose-face-sans);--_prose-font-heading:var(--_prose-font-body);--_prose-font-heading-display:var(--_prose-face-sans-display);…font-family:var(--_prose-font-body);font-size:var(--_prose-size);line-height:var(--_prose-leading);font-weight:var(--cds-font-weight-body,var(--cds-font-weight-regular,400));--cds-font-axis-wght:var(--cds-font-axis-wght-body,var(--cds-font-axis-wght-regular,));font-variation-settings:var(--font-opsz-axis,) var(--cds-font-axis-wght,) \"GRAD\" var(--cds-font-grad,0);overflow-wrap:break-word}",
+  ".prose[data-prose-spacing=lg]{--_prose-flow:1em}  ＋  @property --_prose-flow{syntax:\"<length>\";inherits:true;initial-value:0}  @property --_prose-flow-base{syntax:\"<length>\";inherits:true;initial-value:0}",
+  ".prose[data-prose-heading-font=serif]{--_prose-font-heading:var(--_prose-face-serif);--_prose-font-heading-display:var(--_prose-font-heading);--_prose-heading-weight:var(--cds-prose-weight-heading-serif,520);--_prose-heading-axis-wght:var(--cds-prose-axis-wght-heading-serif,)}",
+  "@scope(.prose) to (.not-prose,[data-not-prose]){h1,h2,h3,h4,h5,h6{font-family:var(--_prose-font-heading);margin-block-start:calc(var(--_prose-flow) * var(--_prose-h-space));margin-block-end:0} h1,h2,h3{font-family:var(--_prose-font-heading-display)} h1{--_prose-h-space:var(--_prose-h1-space);font-size:var(--_prose-h1-size);line-height:var(--_prose-h1-leading)} … h6{…;color:var(--cds-text-secondary,currentColor)}}",
+  "h1,…,h6{--_prose-role:var(--_prose-heading-weight,var(--cds-font-weight-semibold,580));--_prose-held:var(--cds-prose-quiet) \"wght\" calc(var(--_prose-role) + 0 * var(--cds-reply-weight-floor)),;--_prose-axis:var(--_prose-held,) var(--_prose-heading-axis-wght,var(--cds-font-axis-wght-semibold,));--_prose-head-weight:var(--cds-prose-quiet) max(var(--_prose-role), var(--cds-reply-weight-floor,0));…font-weight:var(--_prose-head-weight,var(--_prose-role));--cds-font-axis-wght:var(--_prose-head-axis,var(--_prose-axis))}  ；.cds-root.cds-root{--cds-prose-quiet:}  ；--cds-reply-weight-floor:600 只出现在 :root:root:where([data-cds-linux],[data-cds-linux] *)",
+  ".cds-root{…--cds-font-size-body:calc(.875rem * var(--cds-rem-scale,1));--cds-font-size-prose:.9375rem;…--cds-font-weight-regular:400;--cds-font-weight-medium:500;--cds-font-weight-semibold:580;--cds-font-weight-bold:600;--cds-font-weight-body:400;--cds-font-weight-control:435;--cds-font-weight-header:520;--cds-font-weight-badge:500;--cds-font-wght-regular:normal;--cds-font-wght-medium:normal;--cds-font-wght-semibold:normal;--cds-font-wght-bold:normal;--cds-font-wght-body:\"wght\" 360;--cds-font-wght-control:\"wght\" 395;--cds-font-wght-header:\"wght\" 480;--cds-font-wght-badge:\"wght\" 480;--cds-font-axis-wght-regular:;--cds-font-axis-wght-medium:;--cds-font-axis-wght-semibold:;--cds-font-axis-wght-bold:;--cds-font-axis-wght-body:initial;…--cds-leading-prose:1.3125rem;…}  ；.cds-root{…--cds-prose-weight-heading-serif:520;--cds-prose-axis-wght-heading-serif:}",
+  "@media screen{[data-mode=dark] .cds-root:not([data-mode=light]):not([data-mode=system]),.cds-root[data-mode=dark]{…--cds-text-primary:var(--cds-gray-50);--cds-text-secondary:var(--cds-gray-200);…--cds-font-wght-regular:\"wght\" 360;--cds-font-wght-medium:\"wght\" 460;--cds-font-wght-semibold:\"wght\" 540;--cds-font-wght-bold:\"wght\" 560;--cds-font-axis-wght-regular:var(--cds-font-wght-regular),;…--cds-font-axis-wght-body:var(--cds-font-wght-body),;…}}  ；同一暗色选择器另有 {--cds-prose-axis-wght-heading-serif:\"wght\" 480,}  （@media (prefers-color-scheme:dark) + .cds-root:not([data-mode]) 有相同内容）",
+  ".cds-root{--cds-font-mono:var(--cds-font-mono-override,) var(--font-anthropic-mono,\"SF Mono\"), \"SF Mono\", ui-monospace, Menlo, Consolas, monospace;--cds-font-sans:var(--font-anthropic-sans,var(--cds-font-system)), var(--cds-font-system);--cds-font-sans-display:var(--font-anthropic-sans-display,var(--cds-font-sans)), var(--cds-font-sans);--cds-font-voice:var(--font-anthropic-serif,ui-serif), ui-serif, Georgia, \"Times New Roman\", serif}  ；:root{--cds-font-system:ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans\", \"Apple SD Gothic Neo\", sans-serif}",
+  "@font-face{font-feature-settings:\"dlig\" 0, \"pnum\" 1;unicode-range:U+0-A3,U+A5-3C8,U+3CA-DFFF,U+E140-10FFFF;font-family:anthropicSans;src:url(../media/AnthropicInterface_Variable.p.3ekoa4bk15g_7.woff2)format(\"woff2\");font-display:swap;font-weight:300 800;font-style:normal}  @font-face{font-feature-settings:\"dlig\" 0, \"ss01\" 1, \"ss02\" 1;…font-family:anthropicSansDisplay;src:url(../media/AnthropicSansMicro_Display_Variable.3synzsrmpq6cz.woff2)…}  @font-face{font-feature-settings:dlig 0;font-family:anthropicSerif;src:url(../media/AnthropicSerif_Roman_Variable-s.p.1_d8rpzr0vc2p.woff2)…;font-weight:300 800;font-style:normal}",
+  ".Iptpla_variable{--font-anthropic-serif:\"anthropicSerif\", \"anthropicSerif Fallback\", Georgia, Arial Hebrew, Noto Sans Hebrew, Times New Roman, Times, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans CJK JP, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, …, serif}  .FrpeUG_variable{--font-anthropic-sans:\"anthropicSans\", anthropicSansRomanFallback, anthropicSansRomanFallback Fallback, system-ui, Segoe UI, Roboto, Helvetica, Arial, Hiragino Sans, PingFang TC, PingFang SC, Apple SD Gothic Neo, …, sans-serif}  .LaA-xG_variable{--font-anthropic-mono:\"anthropicMono\", \"anthropicMono Fallback\", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace}",
+  "0yuzads_mjbiw.css: @layer components{.docs-prose{color:var(--cds-text-secondary)} .docs-prose :is(h1,h2,h3,h4,h5,strong,b,th,dt):not(:where(.not-prose,[data-not-prose],a,[data-cds]:not([data-cds=Prose],[data-cds=Tabs],[data-cds^=Accordion])) *){color:var(--cds-text-primary)} …:is(strong,b):not(th *){color:color-mix(in oklab, currentColor, var(--cds-text-primary))} …:is(strong,b):not(th *){--cds-font-weight-semibold:var(--cds-font-weight-medium);--cds-font-axis-wght-semibold:var(--cds-font-axis-wght-medium,)}}",
+  ".cds-root:not(:is([data-cds-theme],[data-cds-theme] *):where(:not([data-cds-unthemed],[data-cds-unthemed] *))){--cds-border:#00000014;--cds-text-primary:#000000e6;--cds-text-secondary:#0009;--cds-surface-1:var(--cds-gray-0);--cds-fill-ghost-hover:#0000000d;--cds-wash-ink:#000}  暗色：{--cds-border:#ffffff0a;--cds-text-primary:#ffffffed;--cds-text-secondary:#ffffff91;--cds-surface-1:#191919;--cds-fill-ghost-hover:#ffffff13;--cds-wash-ink:#fff}",
+  "strong,b,dt,summary{font-weight:var(--cds-font-weight-bold,600);--cds-font-axis-wght:var(--cds-font-axis-wght-bold,);font-variation-settings:var(--font-opsz-axis,) var(--cds-font-axis-wght,) \"GRAD\" var(--cds-font-grad,0)}  th,strong:where(:not([class*=font])),b:where(:not([class*=font])){--_prose-bold-held:var(--cds-prose-quiet) \"wght\" var(--cds-font-weight-semibold,580), var(--cds-font-axis-wght-semibold,);--cds-font-axis-wght-bold:var(--_prose-bold-held,var(--_prose-bold-axis));…}",
+  "p,ul,ol,dl,blockquote,pre,table,figure,details,:where(.math-display),…{margin-block-start:var(--_prose-flow);margin-block-end:0}  p:where(:is(h1,h2,h3,h4,h5,h6)+p),…{margin-block-start:calc(var(--_prose-flow) * var(--_prose-x-after-heading))}  p:where(:is(ul,ol,dl)+p),…{margin-block-start:calc(var(--_prose-flow) * var(--_prose-x-break))}  :is(ul,ol,dl)+h1…{margin-block-start:calc(var(--_prose-flow) * max(var(--_prose-x-break), var(--_prose-h-space)))}  :first-child:not(summary,li>:where(ul,ol,dl,blockquote,pre,table,figure,details,…)){margin-block-start:0}",
+  "ul,ol{padding-inline-start:2em} ul{list-style-type:disc} ol{list-style-type:decimal} li{margin-block-start:calc(var(--_prose-flow) * var(--_prose-x-li-child));margin-block-end:0;padding-inline-start:.5em} li>p,li>ul,li>ol,…{margin-block-start:calc(var(--_prose-flow) * var(--_prose-x-li-child))} li::marker{color:var(--cds-prose-marker-color,var(--cds-text-secondary,currentColor))} ul>li>ul{list-style-type:circle} ul>li>ul>li>ul{list-style-type:square} ol>li>ol{list-style-type:lower-alpha} ol>li>ol>li>ol{list-style-type:lower-roman}  ；.\\[\\&_li\\:\\:marker\\]\\:\\[--cds-text-secondary\\:currentColor\\] li::marker{--cds-text-secondary:currentColor}",
+  "blockquote{border-inline-start:4px solid var(--cds-border-line-muted,var(--cds-border,color-mix(in oklab, currentColor 10%, transparent)))} blockquote{color:var(--cds-text-secondary,currentColor);margin-inline:.5em 0;padding-inline-start:1em}  ；@supports (color:color-mix(in lab, red, red)){.cds-root{--cds-border-line-muted:color-mix(in srgb, var(--cds-wash-ink) 10%, transparent)}}  ；:where(.prose[data-prose-spacing=lg]) :is([data-prose-box],blockquote,details,th,td)>*{--_prose-flow:var(--_prose-flow-base)}",
+  "hr{border:0;border-block-start:max(var(--cds-toolbar-line,0px), .5px) solid var(--cds-border-line-muted,…)} hr{margin-block:calc(var(--_prose-flow) * var(--_prose-x-break)) 0;margin-inline:.375em}  ；.cds-root{--cds-toolbar-line:1px}  ；img:not(:where(.katex *)),video:not(…),svg:not(…){max-width:100%;height:auto}  ；preflight img,svg,video,…{vertical-align:middle;display:block}",
+  "a,:where(.prose-link){color:var(--cds-text-link-color,var(--cds-text-accent));--_text-link-line:currentColor;border-radius:2px;text-decoration-line:underline} @supports(color-mix){a,…{--_text-link-line:color-mix(in srgb, currentColor 40%, color-mix(in srgb, var(--cds-text-link-color,transparent) 41.67%, transparent))}} a,…{transition-property:color,text-decoration-color,box-shadow;transition-duration:var(--cds-dur-fast,60ms);transition-timing-function:var(--cds-ease-out);text-underline-offset:3px;text-decoration-color:var(--_text-link-line,currentColor)} :is(a,…):is(:hover,:focus-visible){--_text-link-line:currentColor}  ；.cds-root{--cds-text-accent:var(--cds-role-accent-600)}；:where(:root,:host){--cds-role-accent-600:var(--cds-blue-600);--cds-blue-600:#1757ac;--cds-blue-300:#6aabf1}",
+  "code:not(pre code){font-family:var(--cds-font-mono,ui-monospace, monospace);font-size:.9em;line-height:1;color:var(--cds-prose-code-color,color-mix(in oklab, currentColor, var(--cds-text-primary,currentColor)))} code:not(pre code){background:var(--cds-fill-ghost-hover,…)} code:not(pre code){border-radius:4px;padding:1px 4px;white-space:pre-wrap;overflow-wrap:break-word}",
+  ".cds-root:lang(zh),.cds-root:lang(ja),.cds-root:lang(ko){--cds-leading-prose:1.375rem}",
+  ".max-w-5xl{max-width:var(--container-5xl)} @media (min-width:64rem){.lg\\:max-w-4xl{max-width:var(--container-4xl)} .lg\\:p-8{padding:calc(var(--spacing) * 8)} .lg\\:ps-56{padding-inline-start:calc(var(--spacing) * 56)}} .px-6{padding-inline:calc(var(--spacing) * 6)} @media (min-width:80rem){.xl\\:ps-66{…*66}} --container-4xl:56rem --container-5xl:64rem --spacing:.25rem --breakpoint-2xl:96rem；.lg\\:grid-cols-\\[minmax\\(0\\,1fr\\)_13rem\\]、.xl\\:…_14rem、.min-\\[91\\.875rem\\]\\:…_18rem",
+  "0yuzads_mjbiw.css: .font-mono,[class*=font-mono],code,pre,kbd,samp{font-variant-ligatures:none;font-feature-settings:\"calt\" 0, \"liga\" 0} body{font-optical-sizing:auto}  ；2cd114lk: .antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}",
+  "<div data-cds=\"ProseLead\" class=\"prose-lead mt-sm\"><p>Cache prompt prefixes with <code>cache_control</code> …</p>；<header class=\"mb-lg max-sm:flex max-sm:flex-col print:block\">；.prose-lead{color:var(--cds-text-secondary,currentColor);font-size:1.125em;line-height:1.5}；--cds-gap-sm:calc(.75rem*…) --cds-gap-lg:calc(1.75rem*…)"
+ ],
+ "open_questions": [
+  "Typora macOS 用的是 WebKit。@font-face 里的 font-feature-settings 描述符（anthropicSans 的 \"pnum\" 1、Display 的 ss01/ss02）在 WebKit 上是否生效没有验证（推测支持有限）。建议在 body/标题元素上直接写 font-feature-settings。anthropicSerif 原文 `dlig 0` 没有引号，按规范属于无效值。",
+  "Anthropic 字体是专有字体。woff2 推测位于 https://platform.claude.com/_next/static/immutable/media/<文件名>，尚未下载。主题是否内置这些字体涉及授权，需要和用户确认；也可以改用本机已安装的字体，或退回 Georgia / PingFang SC / SF Mono。",
+  "serif 标题字体栈遇到中文时会落到 PingFang SC 等黑体（栈里没有宋体），所以中文标题在原站上实际是无衬线的。Typora 主题要照样保留，还是加入 Songti SC 之类，需要设计决定。",
+  "字重依赖 variable font 的 wght 轴：strong 是 font-weight 600 配 wght 500，标题 520，暗色 360/480/460。如果回退到非可变字体，font-variation-settings 会被忽略：strong 按 600 渲染，520 会取最接近的 500 或 600。主题里是直接写 font-weight:500，还是保留 600 加 font-variation-settings，需要权衡。",
+  "暗色模式由 JS 写入的 data-mode，或没有 data-mode 时的 prefers-color-scheme:dark 触发。Typora 需要单独做 *-dark.css。暗色数值已在 tokens 的 dark 列给出，基于 [data-mode=dark] 分支解析，未在浏览器中实测。",
+  "代码块（docs-code / shiki）、callout（Banner）、表格（docs-table、prose-scroll 的 gutter 外扩）、Card/figure 包装不在本维度范围，只附带了 inline code。",
+  "@scope 版和 :where(.prose) 兜底版规则的取值完全一致。结论按两者等价处理，没有在浏览器里核对 computed style。"
+ ]
+}

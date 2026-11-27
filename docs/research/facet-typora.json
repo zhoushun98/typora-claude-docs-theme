@@ -1,0 +1,737 @@
+{
+ "key": "typora",
+ "summary": "Typora 1.14.15（macOS）样式加载顺序：bootstrap → mermaid.css → base.css → base-control.css → mac.css → codemirror.css → 主题 → base.user.css → {主题}.user.css。主题优先覆盖 :root 变量（--bg-color、--text-color、--monospace、--select-text-bg-color，以及侧栏、激活项、hover 系列）；正文规则用 #write 限定，字号统一用 rem。代码块的 CodeMirror 主题类是 .cm-s-inner，数学块和 HTML 块编辑器也用这个类；源码模式用 .cm-s-typora-default。GitHub Alert 渲染为 div.md-alert，不是 blockquote。文件名必须匹配 ^[^\\sA-Z]+\\.css。暗色有两种做法：单独做一个 -dark.css，在偏好设置里分别指定；或在主文件顶层写 prefers-color-scheme 媒体查询。导出 HTML 时，主题里的 @font-face 会被剥离。",
+ "tokens": [
+  {
+   "name": "--bg-color",
+   "light": "窗口和编辑区背景。modal、popover、dropdown、input、#toc-dropmenu、1.14 新增的 .ty-editor-toolbar 都复用这个变量",
+   "dark": "默认 #ffffff。body 的计算背景色还决定 macOS 原生窗口和标题栏的底色，并用来判断明暗（亮度 (299R+587G+114B)/256000 < 0.5 即视为暗色），所以必须是不透明色",
+   "source": "base.css :root；main.js setTheme → bridge window.setBackground"
+  },
+  {
+   "name": "--text-color",
+   "light": "正文和控件文字色；mermaid 的 noteTextColor 与 textColor 也拿它兜底",
+   "dark": "默认 #333333",
+   "source": "base.css :root"
+  },
+  {
+   "name": "--select-text-bg-color",
+   "light": "选区背景：::selection、.in-text-selection、.CodeMirror-selected/.CodeMirror-selectedtext（后两者带 !important）",
+   "dark": "默认 #B5D6FC（Windows 的 window.css 里是 #dae3ea）。改这个变量就能同时改正文和代码块的选区",
+   "source": "base.css :root；base-control.css .CodeMirror-selected"
+  },
+  {
+   "name": "--select-text-font-color",
+   "light": "选区文字色",
+   "dark": "默认 auto（是无效值，实际继承原色）；CodeMirror 选区以 !important 引用",
+   "source": "base.css :root"
+  },
+  {
+   "name": "--monospace",
+   "light": "code/pre/samp/tt、源码模式、rawblock、.md-tag、.md-comment 用的等宽字体",
+   "dark": "默认 \"Lucida Console\",Consolas,\"Courier\",monospace，需要覆盖",
+   "source": "base.css :root；官方 Custom-Font 文档"
+  },
+  {
+   "name": "--title-bar-height",
+   "light": "macOS 无缝标题栏的高度，#typora-source、#md-notification、#toc-dropmenu、#md-searchpanel 的偏移都用它",
+   "dark": "默认 20px，body.mac-os-11 下为 28px。只读取，不要覆盖",
+   "source": "base.css :root / .mac-os-11"
+  },
+  {
+   "name": "--side-bar-bg-color",
+   "light": "#typora-sidebar 和 #typora-quick-open 的背景",
+   "dark": "默认 var(--bg-color)；github 主题设为 #fafafa，night 主题设为 #2E3033",
+   "source": "base-control.css :root"
+  },
+  {
+   "name": "--control-text-color / --control-text-hover-color",
+   "light": "文件树 .file-node-content 的文字色及其 hover 色",
+   "dark": "默认都是 var(--text-color)；github 设为 #777，night 设为 #b7b7b7/#eee",
+   "source": "base-control.css :root"
+  },
+  {
+   "name": "--active-file-bg-color / --active-file-text-color / --active-file-border-color",
+   "light": "当前文件（文件树、文件列表）、侧栏搜索结果、快速打开选中项的背景、文字和左边框",
+   "dark": "默认 #eee / inherit / #777；文件树激活项是 4px 左边框",
+   "source": "base-control.css .file-tree-node.active>.file-node-background"
+  },
+  {
+   "name": "--item-hover-bg-color / --item-hover-text-color",
+   "light": "大纲项、下拉菜单、侧栏底部按钮、.btn-default 的 hover 状态",
+   "dark": "默认 rgba(229,229,229,.59) / inherit",
+   "source": "base-control.css :root；base.css .outline-item:hover"
+  },
+  {
+   "name": "--primary-color / --primary-btn-border-color / --primary-btn-text-color",
+   "light": "主按钮、输入框 focus 边框、文件树和大纲 .select 的 outline、排序按钮",
+   "dark": "默认 #428bca / #285e8e / #fff",
+   "source": "base-control.css :root"
+  },
+  {
+   "name": "--window-border",
+   "light": "侧栏 tabs/footer、文件列表分隔线、下拉分隔线、表格网格弹窗",
+   "dark": "默认 1px solid #e9e9e9。这是完整的 border 简写，不是单纯的颜色",
+   "source": "base-control.css :root"
+  },
+  {
+   "name": "--md-char-color",
+   "light": "光标进入后显示的 Markdown 语法字符（.md-meta，比如 ** # []）",
+   "dark": "默认 #C7C5C5",
+   "source": "base-control.css .md-meta"
+  },
+  {
+   "name": "--meta-content-color",
+   "light": "图片和链接地址等 .md-content 元内容、图片加载提示",
+   "dark": "默认 #5b808d",
+   "source": "base-control.css .md-content"
+  },
+  {
+   "name": "--heading-char-color",
+   "light": "h3–h6 获得焦点时左侧那个 'h3' 小标签的颜色",
+   "dark": "默认 #ddd",
+   "source": "base-control.css h3.md-focus:before"
+  },
+  {
+   "name": "--search-select-bg-color / --search-select-text-color",
+   "light": "查找时的当前命中项：.md-search-select、::highlight(search-select)、代码块内的 cm-search-hit",
+   "dark": "默认 #000 / #fff；night 主题设为 #428bca",
+   "source": "base-control.css"
+  },
+  {
+   "name": "--blur-text-color",
+   "light": "专注模式下非焦点块的文字色（以 !important 生效）",
+   "dark": "默认 #C8C8C8；暗色主题要改成接近背景的暗灰（night 用 #686868）",
+   "source": "base-control.css .on-focus-mode；Change-Styles-in-Focus-Mode 文档"
+  },
+  {
+   "name": "--focus-ring-color",
+   "light": ".btn:focus、.md-hr:focus、侧栏拖放边框",
+   "dark": "默认 #6eace2",
+   "source": "base-control.css :root"
+  },
+  {
+   "name": "--panel-border-color / --rawblock-edit-panel-bd / --drag-placeholder-color / --active-toggle-btn-color / --table-border-color",
+   "light": "依次对应：图表/TOC 编辑虚线框、HTML 块编辑面板背景、表格拖拽占位、搜索选项按钮、插入表格网格",
+   "dark": "默认 #777777 / #f5f6f7 / #c7c5c5 / #ddd / #ccc；暗色要逐个覆盖（night 把 rawblock 设为 #333）",
+   "source": "base-control.css :root"
+  },
+  {
+   "name": "--sidebar-width",
+   "light": "侧栏宽度",
+   "dark": "默认 270px。用户拖动侧栏时，JS 会把它写到 html 的内联样式里，主题不要假设它是固定值",
+   "source": "base-control.css；main.js setProperty('--sidebar-width')"
+  },
+  {
+   "name": "--border-color",
+   "light": "1.14 新增的 #ty-preview-pill 和 #ty-preview-open-menu、#write div.md-toc-tooltip 的边框",
+   "dark": "基础 CSS 里没有定义，只靠 fallback rgba(0,0,0,.14~.18)；暗色主题最好显式定义",
+   "source": "base-control.css var(--border-color,…)"
+  },
+  {
+   "name": "--mermaid-theme",
+   "light": "mermaid 主题选择",
+   "dark": "默认 default，可选值 base/default/dark/forest/neutral/night。设成列表外的值时，会读取 --node-fill、--cluster-fill、--node-text-color、--mermaid-background（兜底 --bg-color）、--mermaid-font-family 生成自定义主题；--node-fill 为 hex 时还用它判断明暗",
+   "source": "lib/diagram/css/mermaid.css；main.js；Draw-Diagrams 文档"
+  },
+  {
+   "name": "--mermaid-font-family / --mermaid-sequence-numbers / --mermaid-flowchart-curve / --mermaid--gantt-left-padding / --sequence-theme",
+   "light": "依次是 mermaid 字体、时序图编号、流程图曲线、甘特图左边距、js-sequence 风格",
+   "dark": "默认 \"trebuchet ms\",verdana,arial,sans-serif / off / linear / 75 / simple（另一可选值 hand）",
+   "source": "mermaid.css；main.js getPropertyValue"
+  },
+  {
+   "name": "--typora-center-window-title",
+   "light": "macOS 固定侧栏时，窗口标题是否保持居中",
+   "dark": "值为 true 时标题不随侧栏宽度偏移；默认不设置",
+   "source": "main.js getPropertyValue('--typora-center-window-title')"
+  },
+  {
+   "name": "html",
+   "light": "rem 基准字号、窗口背景、全局字体。macOS 无缝模式下标题栏颜色也跟随它",
+   "dark": "base.css 默认 14px（github 为 16px，vercel 为 17px）。偏好里开启自定义字号时，JS 会写入 html 的内联 font-size，所以正文和标题必须用 rem",
+   "source": "base.css html；main.js useCustomFontSize"
+  },
+  {
+   "name": "body",
+   "light": "全局字体、颜色、行高",
+   "dark": "base.css 的 line-height 是 1.42857143；base-control.css 设置了 font-variant-ligatures:none 和 overflow-y:hidden（代码字体要连字的话，需在 code/.CodeMirror 上恢复）",
+   "source": "base.css / base-control.css body"
+  },
+  {
+   "name": "content",
+   "light": "写作区的滚动容器（position:absolute; overflow-y:auto）",
+   "dark": "背景图要放在这里；body 仍需设一个接近的纯色背景",
+   "source": "base-control.css content；Backgound 文档"
+  },
+  {
+   "name": "#write",
+   "light": "写作区。max-width、padding、正文字体和颜色放在这里，可以避免影响 UI",
+   "dark": "默认左右 padding 30px、padding-top 36px、padding-bottom 70px、min-height 100vh，没有 max-width（github 为 860px，≥1400px 时 1024px，≥1800px 时 1200px）。不要加 white-space:pre-wrap，否则 Tab 无法输入",
+   "source": "base.css / base-control.css #write；Write-Custom-Theme Basic Rules"
+  },
+  {
+   "name": "h1–h6 / .md-heading",
+   "light": "标题，DOM 是 <hN class='md-end-block md-heading' mdtype='heading'>",
+   "dark": "base.css 默认 h1 2rem、h2 1.8rem…h6 1rem，margin 1rem 0；用 #write h2 限定，避免影响对话框里的 h4",
+   "source": "base.css；main.js heading 渲染"
+  },
+  {
+   "name": "h3.md-focus:before … h6.md-focus:before",
+   "light": "标题获得焦点时左侧的 'h3'…'h6' 标签",
+   "dark": "content 为 'h3' 等，position absolute，left:-1.642857143rem，font-size 9px。主题若用 ::before 做标题装饰或自动编号，必须覆盖这组规则；#write 左 padding 太小会把标签裁掉",
+   "source": "base-control.css；Auto-Numbering 文档"
+  },
+  {
+   "name": "p / .md-p / .md-line",
+   "light": "段落；一段里的硬换行用 .md-line 表示",
+   "dark": "margin 1rem 0，line-height inherit",
+   "source": "base.css；Write-Custom-Theme 文档"
+  },
+  {
+   "name": "a / [md-inline=link] / [md-inline=url]",
+   "light": "链接",
+   "dark": "base.css 没设颜色（用 UA 默认蓝）",
+   "source": "base.css"
+  },
+  {
+   "name": "strong / em / del / u / mark / sub / sup",
+   "light": "行内格式",
+   "dark": "mark 默认 background #ff0、color #000；查找面板打开时 mark 变为 rgba(227,227,185,.49)",
+   "source": "base.css mark；base-control.css .on-search-panel-open mark"
+  },
+  {
+   "name": "code（行内）",
+   "light": "行内代码",
+   "dark": "只设了 font-family:var(--monospace)；背景、圆角、padding 都要主题自己写",
+   "source": "base.css code,pre,samp,tt"
+  },
+  {
+   "name": "kbd",
+   "light": "按键样式",
+   "dark": "默认 #fff 底、#242729 字、#adb3b9 边框；暗色要覆盖",
+   "source": "base.css kbd"
+  },
+  {
+   "name": "blockquote",
+   "light": "引用块",
+   "dark": "margin 1rem 0，没有左边框，需要主题自定义",
+   "source": "base.css blockquote"
+  },
+  {
+   "name": ".md-alert / .md-alert-note / -tip / -important / -warning / -caution",
+   "light": "GitHub Alert 容器，渲染为 div，不是 blockquote，所以 blockquote 的规则不会作用到它；导出 HTML 还会额外加一个同名类（如 note）",
+   "dark": "默认 padding 0 1em、border-left .25em；左边框色 #0969da / #1f883d / #8250df / #9a6700 / #cf222e（这是 GitHub 亮色配色）",
+   "source": "base.css；main.js `<div class=\"md-alert md-alert-${type}\">`"
+  },
+  {
+   "name": ".md-alert-text / .md-alert-text-{type} / .md-alert-text svg",
+   "light": "Alert 标题行（图标加文字）",
+   "dark": "font-size .9rem、bold；svg 的 fill 是 currentColor；文字色同上面 5 种（night 主题覆盖成了暗色版）",
+   "source": "base.css"
+  },
+  {
+   "name": ".md-alert-text-container::after",
+   "light": "Alert 标题文字",
+   "dark": "content: attr(data-text) 加 text-transform:capitalize。改 content 可以本地化标题，导出时会读取这个伪元素的计算值",
+   "source": "base.css；main.js getComputedStyle(... ':after').content"
+  },
+  {
+   "name": "ul / ol / li / .md-list-item",
+   "light": "列表",
+   "dark": "#write ol/ul 为 position:relative；li p margin .5rem 0",
+   "source": "base.css"
+  },
+  {
+   "name": ".md-task-list-item > input / .task-list-done / .task-list-not-done",
+   "light": "任务列表的复选框和完成状态",
+   "dark": "input 为 absolute，margin-left:-1.2em，margin-top:calc(1em - 10px)。自绘复选框的做法是 -webkit-appearance:none 加 ::before（参考 night）",
+   "source": "base.css；main.js task 列表渲染"
+  },
+  {
+   "name": "figure.md-table-fig > table.md-table / thead / th / td / tr",
+   "light": "表格",
+   "dark": "base.css 只设了 border-collapse、width 100%、text-align left；figure 是 overflow-x:auto；th 和 td 没有边框，需要主题加",
+   "source": "base.css；main.js `<figure class='md-table-fig table-figure'>`"
+  },
+  {
+   "name": ".ty-table-edit",
+   "light": "表格上方的编辑工具条",
+   "dark": "position absolute，背景透明；暗色要给背景（night 用 #363B40 加 border-top 1px gray）",
+   "source": "base-control.css；night.css"
+  },
+  {
+   "name": ".md-table-resize-popover / .md-grid-board / .typora-table-tracker / .typora-table-insert-marker",
+   "light": "表格尺寸弹窗、插入网格、行列拖拽和插入手柄",
+   "dark": "popover 背景默认 var(--bg-color)；网格颜色写死为 #dcdcdc、#c8caf4",
+   "source": "base-control.css"
+  },
+  {
+   "name": "div.md-hr > hr",
+   "light": "分割线",
+   "dark": "bootstrap 给 hr 设了 border-top 1px solid #eee、margin 20px 0；.md-hr:focus 有 outline",
+   "source": "lib/bootstrape/css/bootstrap.css；main.js hr 渲染"
+  },
+  {
+   "name": "img / .md-image / .md-image > .md-meta",
+   "light": "图片和图片源码提示",
+   "dark": "p>.md-image:only-child 的 img 居中显示；.md-meta 色 #5B469B",
+   "source": "base.css；base-control.css"
+  },
+  {
+   "name": ".md-toc / .md-toc-content / .md-toc-item / .md-toc-h1…h6 / .md-toc-inner / #write div.md-toc-tooltip",
+   "light": "[TOC] 目录块",
+   "dark": ".md-toc-item 色 #4183c4；.md-toc-inner 每级缩进递增 2em；tooltip 背景 var(--bg-color)，night 覆盖为 #363B40",
+   "source": "base.css；base-control.css"
+  },
+  {
+   "name": "sup.md-footnote / .md-def-footnote / .md-def-name / .md-def-content / .footnotes-area / .footnote-line / .reversefootnote / .md-def-link",
+   "light": "脚注引用、脚注定义、引用链接定义",
+   "dark": "sup.md-footnote 背景 rgba(238,238,238,.7)、色 #555，暗色要改；.footnotes opacity .8",
+   "source": "base.css；main.js div.footnotes.md-def-footnote"
+  },
+  {
+   "name": "pre.md-meta-block",
+   "light": "YAML Front Matter",
+   "dark": "默认 background #ccc、font-size .8rem，必须覆盖（github 用 #f7f7f7，night 用透明加虚线下边框）",
+   "source": "base.css"
+  },
+  {
+   "name": ".md-math-block / .mathjax-block / .md-mathblock-panel / mjx-container / .md-inline-math / #math-inline-preview",
+   "light": "公式（MathJax 4，SVG 输出）",
+   "dark": ".md-inline-math script 色 #8421A2；SVG 里的 a 用 currentColor；TeX 编辑器同样是 .cm-s-inner",
+   "source": "base.css；base-control.css；main.js theme:' inner null-scroll'"
+  },
+  {
+   "name": "pre.md-fences[lang=mermaid|flow|sequence] / .md-diagram-panel / .md-diagram-panel-preview / .md-diagram-panel-error / #write .md-focus .md-diagram-panel",
+   "light": "图表",
+   "dark": "错误文字色 #a94442；[mermaid-type=gantt] 会撑满视口宽度；night 给编辑态的面板加了 1px #ddd 边框",
+   "source": "base-control.css；night.css；template.less"
+  },
+  {
+   "name": ".md-htmlblock / .md-rawblock-tooltip / .md-htmlblock-panel-placeholder",
+   "light": "HTML 块和它的编辑面板",
+   "dark": "背景用 var(--rawblock-edit-panel-bd)；编辑器也是 .cm-s-inner",
+   "source": "base-control.css；main.js 'Input HTML here'"
+  },
+  {
+   "name": ".md-comment",
+   "light": "HTML 注释",
+   "dark": "色 #a27f03，opacity .6，等宽字体",
+   "source": "base.css"
+  },
+  {
+   "name": ".md-meta / .md-content / .md-expand / .md-tag / .md-link-title",
+   "light": "光标进入行内元素时显示的语法和原始 HTML 标签",
+   "dark": ".md-meta 默认 display:none，色 var(--md-char-color)；.md-tag 的 opacity 是 .6",
+   "source": "base-control.css；Write-Custom-Theme 文档"
+  },
+  {
+   "name": "pre.md-fences（及 .mock-cm）",
+   "light": "代码块外框。CodeMirror 初始化前它只是 pre.md-fences.mock-cm 纯文本，所以背景、字体、颜色要写在 .md-fences 上",
+   "dark": "font-size .9rem、overflow:visible、background inherit。不要设 overflow:hidden，会裁掉挂在下方的语言选择框",
+   "source": "base.css；Code-Block-Styles 文档；main.js renderFences"
+  },
+  {
+   "name": ".CodeMirror.cm-s-inner",
+   "light": "代码块的 CodeMirror 主题类（JS 里是 theme:' inner null-scroll'）",
+   "dark": "数学块 TeX 编辑器和 HTML 块编辑器也用这个类，深色代码块配色会连带把它们染成深色（vercel 为此单独覆盖了 .md-mathblock-panel）",
+   "source": "main.js；codemirror.css .CodeMirror.cm-s-inner{background:inherit}"
+  },
+  {
+   "name": ".md-fences-with-lineno / .CodeMirror-gutters / .CodeMirror-linenumber",
+   "light": "代码块行号（需在偏好里开启）",
+   "dark": "codemirror.css 在 base.css 之后加载，gutter 的 border-right:1px solid #ddd 会生效，github、night、vercel 都把它覆盖成了 none；行号色 #999",
+   "source": "codemirror.css；base.css"
+  },
+  {
+   "name": ".CodeMirror div.CodeMirror-cursor / .cm-s-inner .CodeMirror-cursor",
+   "light": "代码块光标",
+   "dark": "默认 border-left:1px solid #000，深色代码块里看不见，必须覆盖（night 用 #b8bfc6，vercel 用 #528bff）",
+   "source": "base-control.css；codeblock.dark.css"
+  },
+  {
+   "name": ".CodeMirror-selected / .CodeMirror-selectedtext",
+   "light": "代码块选区",
+   "dark": "默认 var(--select-text-bg-color) 带 !important，单独覆盖时也要加 !important",
+   "source": "base-control.css"
+  },
+  {
+   "name": ".CodeMirror-activeline-background",
+   "light": "当前行高亮",
+   "dark": ".cm-s-inner 下是 inherit（即不高亮）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".CodeMirror-matchingbracket / .CodeMirror-nonmatchingbracket",
+   "light": "括号匹配",
+   "dark": "默认 #0f0 / #f22，很刺眼，建议覆盖",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".CodeMirror-gutter-filler / .CodeMirror-scrollbar-filler",
+   "light": "滚动条角落的填充块",
+   "dark": "默认 #fff。深色代码块在不自动换行时，右下角会出现白块",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".md-fences .code-tooltip / .ty-cm-lang-input / .code-tooltip .ty-input:focus",
+   "light": "代码块的语言输入框",
+   "dark": "absolute，bottom:-2.5em，float right，background inherit，box-shadow 0 1px 1px rgba(0,28,36,.2)；内容为空时显示 placeholder。暗色要给背景（night 用 div.code-tooltip{background:#333}）",
+   "source": "base-control.css；Code-Block-Styles 文档"
+  },
+  {
+   "name": "#write.fences-no-line-wrapping",
+   "light": "偏好里关闭代码自动换行时的状态",
+   "dark": "pre 变为 white-space:pre，并 overflow-x:auto",
+   "source": "base.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-keyword",
+   "light": "关键字",
+   "dark": "默认 #770088（#708）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-atom",
+   "light": "原子值（true/null 等）",
+   "dark": "默认 #222299（#219）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-number",
+   "light": "数字",
+   "dark": "默认 #116644（#164）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-def",
+   "light": "定义名",
+   "dark": "默认 #0000ff",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-variable",
+   "light": "变量",
+   "dark": "默认 #000000",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-variable-2",
+   "light": "局部变量、参数",
+   "dark": "默认 #0055aa（#05a）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-variable-3 / .cm-type",
+   "light": "类型名",
+   "dark": "默认 #008855（#085）。内置的是 CodeMirror 5.26.0，mode 里同时出现 'variable-3' 和 'type' 两种 token，建议两个类一起写",
+   "source": "codemirror.css；lib/codemirror/mode.min.js"
+  },
+  {
+   "name": ".cm-s-inner .cm-string / .cm-string-2",
+   "light": "字符串、正则或模板字符串",
+   "dark": "默认 #aa1111（#a11）/ #ff5500（#f50）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-property",
+   "light": "属性",
+   "dark": "默认 #000000",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-operator",
+   "light": "运算符",
+   "dark": "默认 #981a1a",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-comment",
+   "light": "注释",
+   "dark": "默认 #aa5500（#a50）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-meta / .cm-qualifier",
+   "light": "元信息（装饰器、预处理指令）和限定符",
+   "dark": "默认 #555555",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-builtin",
+   "light": "内置函数和类型",
+   "dark": "默认 #3300aa（#30a）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-bracket",
+   "light": "括号",
+   "dark": "默认 #999977（#997）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-tag / .cm-attribute",
+   "light": "HTML/XML 标签和属性",
+   "dark": "默认 #117700（#170）/ #0000cc（#00c）",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-s-inner .cm-header / .cm-quote / .cm-hr / .cm-link",
+   "light": "代码块内 markdown 语言的标题、引用、分割线、链接",
+   "dark": "默认 #0000ff 加粗 / #009900 / #999999 / #0000cc 加下划线",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-error / .cm-invalidchar / .cm-negative / .cm-positive",
+   "light": "错误、非法字符、diff 删除和新增行",
+   "dark": "默认 red / red / #dd4444 / #229922；没限定在 .cm-s-inner 下",
+   "source": "codemirror.css"
+  },
+  {
+   "name": ".cm-punctuation / .cm-regexp / .cm-em / .cm-strong / .cm-strikethrough / .cm-tab",
+   "light": "标点、正则、强调、删除线、Tab（部分 mode 会产出）",
+   "dark": "基础 CSS 只给 em/strong/strikethrough 设了字形，没设颜色，按需补充",
+   "source": "codemirror.css；mode.min.js token 统计"
+  },
+  {
+   "name": "#typora-source / #typora-source .CodeMirror-lines",
+   "light": "源码模式容器",
+   "dark": "position fixed 铺满，background inherit；.CodeMirror-lines 的 max-width 是 800px，padding 为上 30 右 30 下 60 左 60；行号只在当前行和每 10 行显示",
+   "source": "base-control.css；Width-of-Writing-Area 文档"
+  },
+  {
+   "name": ".cm-s-typora-default .cm-header / .cm-property / .cm-header1 / .cm-header2",
+   "light": "源码模式中的标题",
+   "dark": "默认 #D94F8A；header1 2rem，header2 1.4rem",
+   "source": "base-control.css"
+  },
+  {
+   "name": ".cm-s-typora-default .cm-code / .cm-comment / .cm-string / .cm-link / .cm-tag / .cm-atom / .cm-number / .cm-variable-2",
+   "light": "源码模式中的行内代码和代码块、字符串、链接、HTML 标签、列表符号",
+   "dark": "默认 #4A5A9F（等宽）/ #7e86a9 / #C47A0F 加下划线 / #a94442 / #958486 / inherit",
+   "source": "base-control.css；night/sourcemode.dark.css"
+  },
+  {
+   "name": ".CodeMirror.cm-s-typora-default div.CodeMirror-cursor / .cm-s-typora-default .CodeMirror-activeline-background",
+   "light": "源码模式的光标和当前行",
+   "dark": "默认光标 border-left:3px solid #E4629A（粉色粗光标），当前行 rgba(204,204,204,.2)",
+   "source": "base-control.css"
+  },
+  {
+   "name": "#typora-sidebar",
+   "light": "侧栏（文件树、文件列表、大纲）",
+   "dark": "背景 var(--side-bar-bg-color)，border-right 1px solid rgba(0,0,0,.07)",
+   "source": "base-control.css"
+  },
+  {
+   "name": ".sidebar-tabs / .sidebar-tab.active / .info-panel-tab",
+   "light": "侧栏顶部的标签切换",
+   "dark": "border-bottom 用 var(--window-border)；github 和 night 都把它去掉了",
+   "source": "base-control.css；github.css"
+  },
+  {
+   "name": ".file-tree-node / .file-node-content / .file-node-title / .file-node-background / .file-tree-node.active>.file-node-background",
+   "light": "文件树节点和当前激活的文件",
+   "dark": "激活项背景 var(--active-file-bg-color)，加 4px 左边框 var(--active-file-border-color)；.select 状态显示 1px primary 色 outline",
+   "source": "base-control.css"
+  },
+  {
+   "name": ".file-list-item / .file-list-item.active / .file-list-item-summary / .file-list-item-count",
+   "light": "文件列表视图",
+   "dark": "border-bottom 用 var(--window-border)；激活项背景 var(--active-file-bg-color)",
+   "source": "base-control.css"
+  },
+  {
+   "name": "#outline-content / .outline-item / .outline-item:hover / .outline-label / .outline-expander / .outline-h1…h6 / .pin-outline .outline-active",
+   "light": "大纲面板；固定大纲时当前标题带 .outline-active",
+   "dark": "hover 背景 var(--item-hover-bg-color)，并用 ±28px 透明边框把背景撑到侧栏两边；每级缩进 1em；.outline-active 加粗",
+   "source": "base.css；base-control.css"
+  },
+  {
+   "name": ".sidebar-footer / .sidebar-footer-item:hover / #sidebar-files-menu / #file-library-search-input / .ty-search-item / .ty-search-item-line.active / .ty-file-search-match-text",
+   "light": "侧栏底部栏、文件菜单、侧栏搜索框和搜索结果",
+   "dark": "匹配文字高亮 rgba(248,192,116,.3)；激活的搜索结果背景 var(--active-file-bg-color)",
+   "source": "base-control.css；mac.css"
+  },
+  {
+   "name": "#md-searchpanel",
+   "light": "顶部的查找和替换栏",
+   "dark": "position fixed，background inherit，box-shadow rgba(0,0,0,.6) 0 0 .5em；无缝模式下 padding-top 28px",
+   "source": "base-control.css"
+  },
+  {
+   "name": ".md-search-hit / ::highlight(search-hit) / .cm-search-hit",
+   "light": "所有查找命中项。1.14 改用 CSS Custom Highlight API",
+   "dark": "默认 rgba(248,192,116,.3)；night 只覆盖了旧的 .md-search-hit",
+   "source": "base-control.css"
+  },
+  {
+   "name": ".md-search-select / ::highlight(search-select)",
+   "light": "当前查找命中项",
+   "dark": "颜色来自 var(--search-select-bg-color) 和 var(--search-select-text-color)",
+   "source": "base-control.css"
+  },
+  {
+   "name": "body.on-focus-mode … .md-end-block:not(.md-focus):not(.md-focus-container) * / li[cid]:not(.md-focus-container) / .CodeMirror.cm-s-inner:not(.CodeMirror-focused) * / #typora-source .CodeMirror-code>:not(.CodeMirror-activeline) * / .md-focus, .md-focus-container",
+   "light": "专注模式下的焦点块和非焦点块",
+   "dark": "非焦点块用 var(--blur-text-color)!important，图片和复选框 opacity .2；焦点块用 var(--text-color)",
+   "source": "base-control.css；Change-Styles-in-Focus-Mode 文档"
+  },
+  {
+   "name": "body.ty-on-typewriter-mode / #write.typewriter-mode",
+   "light": "打字机模式",
+   "dark": "#write.typewriter-mode 的 padding-top:50%!important；滚动由 JS 写入 #write-style 控制。主题不要给 #write 的 padding-top 加 !important",
+   "source": "base-control.css；main.js setTypeWriterMode"
+  },
+  {
+   "name": "#typora-quick-open / .typora-quick-open-item.active / .auto-suggest-container",
+   "light": "快速打开（Cmd+Shift+O）和自动补全",
+   "dark": "背景用 var(--side-bar-bg-color)；激活项用 var(--active-file-bg-color)；night 改成了 #525C65 和 #4D8BDB",
+   "source": "base-control.css；night.css"
+  },
+  {
+   "name": ".modal-content / .popover / .popover.bottom>.arrow:after / .dropdown-menu / #toc-dropmenu / .btn / .btn-primary / #md-notification / #ty-tooltip",
+   "light": "对话框、弹出层、按钮、通知、提示",
+   "dark": "大多用 var(--bg-color)；mac.css 里 .btn-primary 写死为 #007aff；暗色要检查 popover 箭头颜色",
+   "source": "base-control.css；mac.css；night.css"
+  },
+  {
+   "name": ".ty-editor-toolbar / .ty-editor-toolbar-btn / .ty-editor-toolbar-menu / #ty-preview-pill",
+   "light": "1.14 新增的编辑器底部浮动工具条（视图 → 工具栏）和预览胶囊",
+   "dark": "背景 var(--bg-color,#fff)，文字 var(--text-color,#44494f)；night 在工具条上局部重设了 --text-color:#e8f2fb",
+   "source": "base-control.css；night.css；Change Log 1.14"
+  },
+  {
+   "name": ".megamenu-content / .megamenu-menu / .megamenu-opened header / #top-titlebar / footer.ty-footer / #footer-word-count / .context-menu",
+   "light": "仅 Windows/Linux 使用：文件菜单、unibody 标题栏、状态栏、HTML 右键菜单",
+   "dark": "macOS 的 index.html 不加载 megamenu.css 和 window.css（body 带 .html-for-mac）。只做 macOS 主题可以不管，跨平台则需要覆盖",
+   "source": "index.html link 列表；megamenu.css；template.less"
+  },
+  {
+   "name": "body.html-for-mac / .mac-os / .mac-os-11 / .mac-seamless-mode / .pin-outline / .typora-sourceview-on / .typora-fullscreen / .ty-preview-mode",
+   "light": "平台和状态相关的 body 类，可以用来做条件样式",
+   "dark": "例如 .typora-sourceview-on #write{display:none}；.pin-outline content{left:var(--sidebar-width)}",
+   "source": "index.html；base-control.css；main.js classList"
+  },
+  {
+   "name": "@media print",
+   "light": "打印和 PDF 专用样式",
+   "dark": "base.css 已经在里面去掉了 #write 的上下 padding、设置了 -webkit-print-color-adjust:exact 等；github 在打印时把 html 设为 13px。macOS 下用暗色主题直接打印会提示 'So dark theme is not yet supported for printing'，需要提供浅色打印样式",
+   "source": "base.css；Write-Custom-Theme Print；Typora 二进制字符串"
+  },
+  {
+   "name": "body.typora-export / .typora-export-content / .typora-export #write",
+   "light": "导出 HTML、PDF、图片时的外层结构：body.typora-export > div.typora-export-content > div#write",
+   "dark": "base.css 给 body.typora-export 设了左右 padding 30px；li/p 为 white-space:pre-wrap；屏宽 ≤500px 时 padding 归零",
+   "source": "base.css；main.js 导出模板"
+  },
+  {
+   "name": "body.typora-print / body.for-image",
+   "light": "PDF 或打印导出、图片导出时额外加在 body 上的类",
+   "dark": "for-image 会隐藏滚动条",
+   "source": "main.js exportToHTML"
+  },
+  {
+   "name": ".typora-export-show-outline .typora-export-sidebar / .outline-item-active / .typora-export-collapse-outline",
+   "light": "导出 HTML 时带的侧边大纲",
+   "dark": "大纲宽 300px（≤1024px 时 240px，≤800px 时隐藏）；激活项加粗",
+   "source": "base.css"
+  },
+  {
+   "name": "@include-when-export url(...)",
+   "light": "只在导出时注入的远程 CSS，比如 webfont",
+   "dark": "github 用它引入 Google Fonts。原因是导出时主题里的 @font-face 会被正则剥离",
+   "source": "github.css；main.js /^\\s*@include-when-export\\s.+$/"
+  },
+  {
+   "name": "@import 'theme-dir/xxx.css'",
+   "light": "把主题拆成多个文件（night 拆成 mermaid、codeblock、sourcemode 三个 .dark.css）",
+   "dark": "导出时本地 @import 的 CSS 会被递归内联，但文件名为 sourcemode.dark.css 的会被跳过；url() 相对路径会改写为 file:// 绝对路径",
+   "source": "night.css；main.js 导出逻辑"
+  },
+  {
+   "name": "主题文件名规则",
+   "light": "文件放在 ~/Library/Application Support/abnerworks.Typora/themes/ 下，例如 claude-docs.css，菜单里显示为 'Claude Docs'",
+   "dark": "原生代码用正则 ^[^\\sA-Z]+\\.css 过滤，不能有大写字母和空白，*.user.css 不会出现在菜单里；从菜单名反推文件名的规则是 replace(/\\s*([A-Z])/g,'-$1') 后转小写",
+   "source": "Typora 二进制字符串；main.js setTheme；About-Themes 文档"
+  },
+  {
+   "name": "暗色主题声明方式",
+   "light": "做法一：另建 claude-docs-dark.css 作为独立主题，在偏好里为深色模式单独指定（原生设置项为 useSeparateDarkTheme 和 darkTheme）。做法二：在主题文件顶层写 @media (prefers-color-scheme: dark){:root{…}}",
+   "dark": "做法二只检查主题样式表顶层的 CSSMediaRule（type 4），命中后才调用 setIsSchemeAwareness。推测：写在 @import 子文件里的媒体查询不会被识别",
+   "source": "About-Themes 文档；main.js；二进制字符串"
+  },
+  {
+   "name": "主题字体子目录",
+   "light": "字体放在与主题同名的子目录里，用相对路径引用：src:url('./claude-docs/Font.woff2') format('woff2')；可以先写 local() 优先使用系统字体（github 的做法）",
+   "dark": "相对路径以主题 CSS 文件所在目录为基准。导出 HTML 时 @font-face 块会被剥离（正则 /@font\\-face\\s*{[^}]+}\\s*\\n/），导出结果只能靠 @include-when-export 或系统已装的字体",
+   "source": "github.css；vercel.css；main.js"
+  },
+  {
+   "name": "坑：作用域",
+   "light": "html、body 上的颜色和字体会波及对话框等 UI；对话框里也有 h4 等标签",
+   "dark": "正文规则一律加 #write 前缀；按官方建议用 h3 这类标签选择器，而不是 .md-header",
+   "source": "Write-Custom-Theme Basic Rules"
+  },
+  {
+   "name": "坑：未限定的 .cm-* 规则",
+   "light": "vercel 写了 .cm-comment{… !important} 这种未限定的规则",
+   "dark": "这会同时污染源码模式（.cm-s-typora-default）。代码块配色应写成 .cm-s-inner .cm-xxx",
+   "source": "vercel.css"
+  },
+  {
+   "name": "坑：Alert 首段",
+   "light": "[!NOTE] 标签和第一行内容在同一个 <p> 里（中间是 <br>）",
+   "dark": "推测：如果像 vercel 那样写 .md-alert>p:first-child{display:none}，会把第一行正文一起隐藏",
+   "source": "main.js alert_text 渲染返回 span + <br>"
+  },
+  {
+   "name": "坑：暗色 PDF 导出回退",
+   "light": "导出 PDF 时如果勾选了不带背景，当前又是暗色主题",
+   "dark": "推测：代码里有 forPrint && !forImage && 亮度<0.5 && noBackground 时把 exportTheme 设为 github 的逻辑",
+   "source": "main.js A() 附近 e.exportTheme='github'"
+  }
+ ],
+ "evidence": [
+  "index.html 加载顺序：bootstrap.css → lib/diagram/css/mermaid.css → mermaid-zenuml.css → font-awesome → ionicons → typora-icon → typora-file-icon → style/base.css → style/base-control.css → style/mac.css → style/codemirror.css → <link id=\"theme_css\"> → <link id=\"base_user_css\"> → <link id=\"theme_user_css\"> → <style id=\"write-style\">",
+  "base.css: :root{--bg-color:#ffffff;--text-color:#333333;--select-text-bg-color:#B5D6FC;--select-text-font-color:auto;--monospace:\"Lucida Console\",Consolas,\"Courier\",monospace;--title-bar-height:20px}.mac-os-11{--title-bar-height:28px}html{font-size:14px;...}",
+  "base-control.css: :root{--md-char-color:#C7C5C5;--meta-content-color:#5b808d;--blur-text-color:#C8C8C8;--drag-placeholder-color:#c7c5c5;--panel-border-color:#777777;--active-toggle-btn-color:#ddd;--table-border-color:#ccc;--primary-color:#428bca;--primary-btn-border-color:#285e8e;--primary-btn-text-color:#fff;--search-select-bg-color:#000;--search-select-text-color:#fff;--heading-char-color:#ddd;--color-popover-bg-color:#fafafa;--control-text-color:var(--text-color);--control-text-hover-color:var(--text-color);--window-border:1px solid #e9e9e9;--active-file-bg-color:#eee;--active-file-text-color:inherit;--active-file-border-color:#777;--focus-ring-color:#6eace2;--side-bar-bg-color:var(--bg-color);--item-hover-bg-color:rgba(229, 229, 229, 0.59);--item-hover-text-color:inherit;...;--sidebar-width:270px;--rawblock-edit-panel-bd:#f5f6f7}",
+  "base-control.css: #write {position:relative;left:0;right:0;min-height:100vh;padding-left:30px;padding-right:30px;background-color:inherit;...;padding-bottom:70px;transition:.4s padding-top} / #write.typewriter-mode {padding-top:50%!important} / body {font-variant-ligatures:none}",
+  "base-control.css: .CodeMirror-selected,.CodeMirror-selectedtext {background:#B5D6FC;background:var(--select-text-bg-color)!important;color:var(--select-text-font-color)!important;text-shadow:none}",
+  "base-control.css: .CodeMirror div.CodeMirror-cursor {border-left:1px solid #000;z-index:3} / .CodeMirror.cm-s-typora-default div.CodeMirror-cursor {border-left:3px solid #E4629A}",
+  "codemirror.css（在 base.css 之后加载）: .CodeMirror-gutter-filler,.CodeMirror-scrollbar-filler{background-color:#fff}.CodeMirror-gutters{border-right:1px solid #ddd;background:inherit;white-space:nowrap}.CodeMirror-linenumber{padding:0 3px 0 5px;text-align:right;color:#999}.cm-s-inner .cm-keyword{color:#708}... div.CodeMirror span.CodeMirror-matchingbracket{color:#0f0}",
+  "main.js: theme:\" inner null-scroll\"（代码块、'Input Math TeX here'、'Input HTML here' 三处共用）；源码模式 i(document.querySelector(\"#typora-source\"),{lineWrapping:!0,mode:\"gfm\",theme:\"typora-default\",...})",
+  "main.js alert 渲染: case o.blockquote:return r.isType(this.get(\"alert\"),\"note\",\"warning\",\"important\",\"tip\",\"caution\")?`<div class=\"md-alert md-alert-${this.get(\"alert\")}\" `+f(this)+\">\"+p(this)+\"</div>\":\"<blockquote \"...",
+  "main.js alert 标题: `<span md-inline='alert_text' class='md-alert-text md-alert-text-${e.inner}'><span class='md-alert-text-container' data-text=\"${e.inner}\">${m(e.inner)}</span><span class='md-meta md-after md-content' ...>`；导出: `<span class='md-alert-text md-alert-text-${e.inner}'>${m(e.inner)}${F}</span><br>`，其中 F 取自 getComputedStyle(.md-alert-text-container, ':after').content",
+  "base.css: .md-alert.md-alert-note{border-left-color:#0969da} ... .md-alert{padding:0 1em;margin-bottom:16px;color:inherit;border-left:.25em solid #000} ... .md-alert-text-container::after{content:attr(data-text);text-transform:capitalize;...}",
+  "main.js 表格、分割线、任务列表 DOM: <figure class='md-table-fig table-figure' contenteditable='false' ...><table class='md-table'> / <div tabindex='-1' contenteditable='false' ... class='md-hr md-end-block' ><hr /></div> / <li class='md-list-item task-list-item  md-task-list-item task-list-\"+(checked?\"done\":\"not-done\")+\"'><input type='checkbox' ...>",
+  "main.js setTheme: e=(e||File.option.curTheme||\"github\").replace(/\\s*([A-Z])/g,\"-$1\").replace(/^-/,\"\").toLowerCase() ... r.setAttribute(\"href\",a+\"/\"+e+\".css\") ... #base_user_css → a+\"/base.user.css\" ... #theme_user_css → a+\"/\"+e+\".user.css\"；useCustomFontSize 时 document.body.parentElement.style.fontSize=s+\"px\"",
+  "Typora 二进制 strings: ^[^\\sA-Z]+\\.css / .user.css / useSeparateDarkTheme / darkTheme / shouldUseDarkTheme / window.setIsSchemeAwareness / 'Sorry, current version of Typora won't print background color. So dark theme is not yet supported for printing. Please choose a light theme or export this document to PDF.'",
+  "main.js 暗色判定: n=function(){var e=document.getElementById(\"theme_css\");for(var t of document.styleSheets)if(t.href===e.href&&e.href)for(var n of t.rules)if(4===n.type&&/prefers\\-color\\-scheme/.exec(n.cssText||\"\"))return!0;return!1}；File.colorBrightness=(299*r[0]+587*r[1]+114*r[2])/256e3 ... bridge.callHandler(\"window.setBackground\",r),bridge.callHandler(\"window.setIsSchemeAwareness\",n())",
+  "main.js 导出处理主题 CSS: t=(t||\"\").replace(/@charset[^;\\n]+;?/g,\"\").replace(/@font\\-face\\s*{[^}]+}\\s*\\n/g,\"\").replace(/(^|;|\\n)[\\s]*@import(...)...  console.debug(\"fetch CSS from @import: \"+t) ... if(r.href.match(/sourcemode\\.dark\\.css/i))continue；@include-when-export: a=/^\\s*@include-when-export\\s+(url)?([('\"]+)([^\\)\"']+)([)'\"]+)/im",
+  "main.js 导出模板: <body class='${x.join(\" \")}'><div class='typora-export-content'>\\n${E}<div id='write' ...>；var x=[\"typora-export\"];r?(x.push(\"for-image\"),...):t&&(x.push(\"typora-print\"),...)",
+  "main.js mermaid: [\"base\",\"default\",\"dark\",\"forest\",\"neutral\"].indexOf(e)>-1||(n?s=function(e){var t=e.getPropertyValue(\"--node-fill\").trim(),n=File.colorBrightness<.5;...fontFamily:e.getPropertyValue(\"--mermaid-font-family\").trim()||'\"trebuchet ms\", verdana, arial, sans-serif',noteTextColor:e.getPropertyValue(\"--text-color\").trim(),primaryColor:t,background:e.getPropertyValue(\"--mermaid-background\").trim()||e.getPropertyValue(\"--bg-color\").trim(),noteBkgColor:e.getPropertyValue(\"--cluster-fill\").trim(),textColor:e.getPropertyValue(\"--node-text-color\").trim()||...",
+  "base-control.css 专注模式: .on-focus-mode .md-end-block:not(.md-focus):not(.md-focus-container) * {color:#C8C8C8!important;color:var(--blur-text-color)!important} ；h3.md-focus:before {content:'h3'} ... {color:var(--heading-char-color);border:1px solid;...left:-1.642857143rem;...font-size:9px}",
+  "base-control.css 1.14 新增: ::highlight(search-hit) {background-color:rgba(248,192,116,.3)} ::highlight(search-select) {background:var(--search-select-bg-color);color:var(--search-select-text-color)} ；.ty-editor-toolbar {...background-color:var(--bg-color,#fff);color:var(--text-color,#44494f);...}",
+  "base-control.css 语言框: .md-fences .code-tooltip {bottom:-2.5em;padding-left:20px;padding-right:20px;float:right} .code-tooltip {opacity:1;bottom:0;...position:absolute;right:0;background:inherit;border-radius:2px;z-index:20;box-shadow:0 1px 1px 0 rgba(0,28,36,.2)} .ty-cm-lang-input:empty:after {content:attr(placeholder)}",
+  "night.css: @import \"night/mermaid.dark.css\"; @import \"night/codeblock.dark.css\"; @import \"night/sourcemode.dark.css\"; :root{--bg-color:#363B40;--side-bar-bg-color:#2E3033;--text-color:#b8bfc6;--select-text-bg-color:#4a89dc;...}；mermaid.dark.css: :root{--mermaid-theme: night;}",
+  "github.css: @include-when-export url(https://fonts.googleapis.com/css?family=Open+Sans:...); @font-face{font-family:'Open Sans';src: local('Open Sans Regular'), local('OpenSans-Regular'), url('./github/open-sans-v17-latin-ext_latin-regular.woff2') format('woff2');...}；vercel.css: src: url(\"./vercel/Geist[wght].woff2\") format(\"woff2\")",
+  "vercel.css（作用域泄漏示例）: .cm-comment { color: #5c6370 !important; } .cm-header { color: #e06c63 !important; }（没有 .cm-s-inner 前缀）",
+  "Write-Custom-Theme（theme.typora.io/doc）: 'Put default font size into html, then for elements like h1 or p, use rem ... or else custom font size in preference panel will not work.' / 'adding white-space: pre-wrap; to selector #write will make \\t cannot be inserted by pressing Tab key' / 'code fences use codemirror theme .cm-s-inner, while in source code mode, codemirror theme is .cm-s-typora-default'",
+  "About-Themes: 'You can set separate themes for light mode and dark mode (on macOS / Windows)... Your theme can also use a media query for prefers color scheme' / 'for my-first-typora-theme.css, Typora will show \"My First Typora Theme\"'",
+  "Add-Custom-CSS 加载顺序: Typora's basic styles → CSS for current theme → base.user.css → {current-theme}.user.css",
+  "URL 状态: support.typora.io/About-Themes/ 200；/Write-Custom-Theme/ 404（实际地址 theme.typora.io/doc/Write-Custom-Theme/，200）；/Add-Custom-CSS/ 200；/Dark-Theme/ 404",
+  "CodeMirror 版本: .version=\"5.26.0\"；mode.min.js 中带引号的 token 出现次数：'variable-3' 57 次，'type' 56 次，'punctuation' 24 次，'regexp' 14 次"
+ ],
+ "open_questions": [
+  "官方文档只通过 curl 输出到 stdout 读取，没有存到 /tmp/claude-docs-recon/extra/：当前会话处于 plan 只读模式，不允许写文件。后续需要存档的话要在非 plan 模式下补抓。",
+  "support.typora.io/Write-Custom-Theme/ 和 /Dark-Theme/ 都返回 404。前者的实际地址是 theme.typora.io/doc/Write-Custom-Theme/；没有单独的暗色主题文档页，相关说明只在 About-Themes 的 'Use Themes Under Light Mode and Dark Mode' 一节。",
+  "主题本地的 @font-face 在 macOS 导出 PDF 时是否也会被剥离？导出 HTML 的代码路径里确认会被剥离，PDF 没有实测。如果会，PDF 里就只能用系统已装的字体，或者通过 @include-when-export 引入远程字体。",
+  "prefers-color-scheme 的识别只遍历主题主文件的顶层规则。推测：写在 @import 子文件里的 @media 不会触发 setIsSchemeAwareness，需要实测确认。",
+  "暗色方案选哪种：做 claude-docs.css 和 claude-docs-dark.css 两个文件，在偏好里分别指定（原生设置项为 useSeparateDarkTheme），还是在单个文件里用 prefers-color-scheme 自动切换？两种可以同时提供，需要用户决定。",
+  "要不要兼顾 Windows/Linux？如果要，需额外覆盖 .megamenu-*、#top-titlebar、footer.ty-footer、.context-menu 和 window.css 里的变量。",
+  "导出 HTML 时代码块是否保留 .cm-s-inner 的静态 DOM（从而沿用主题的 token 配色），没有逐行核实，属于推测。",
+  "Alert 首段同时包含标签和正文第一行，这一点是根据导出代码里 span 后面接 <br> 推断的，需要在 Typora 中用 Safari Web Inspector 实测 DOM 确认。"
+ ]
+}
