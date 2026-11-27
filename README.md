@@ -117,3 +117,8 @@ docs/design-spec.md   设计规格（数值依据）与研究记录
    defaults write abnerworks.Typora darkTheme -string "Night"
    ```
 2. 删除主题目录里的 `claude-docs.css`、`claude-docs-dark.css` 和 `claude-docs/`。
+
+## 许可证
+
+- 主题代码、脚本与文档：[MIT](LICENSE)。
+- `dist/claude-docs/fonts/` 下的字体：SIL Open Font License 1.1，授权文本见同目录的 `OFL-*.txt`，不受 MIT 约束。
